@@ -124,6 +124,18 @@ export default function RoasterDashboardPage() {
                 ⚙️ Оборудование ростерии
               </Link>
               <Link
+                href="/dashboard/roaster/partner-card"
+                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+              >
+                🏢 Карточка предприятия
+              </Link>
+              <Link
+                href="/dashboard/roaster/billing"
+                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+              >
+                💳 Оплата участия
+              </Link>
+              <Link
                 href="/map"
                 className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
               >

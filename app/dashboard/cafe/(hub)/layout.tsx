@@ -9,12 +9,14 @@ const TABS = [
   { href: '/dashboard/cafe', label: 'Меню зерна' },
   { href: '/dashboard/cafe/orders', label: 'Заказы в ростерию' },
   { href: '/dashboard/cafe/analytics', label: 'Отзывы гостей' },
-  { href: '/dashboard/cafe/ratings', label: 'Оценки зёрнами' },
+  { href: '/dashboard/cafe/ratings', label: 'Рейтинг' },
   { href: '/dashboard/cafe/team', label: 'Команда / Персонал' },
   { href: '/dashboard/cafe/loyalty', label: 'Лояльность' },
   { href: '/dashboard/cafe/anomalies', label: 'Аномалии' },
   { href: '/dashboard/cafe/map-profile', label: 'Профиль на карте' },
   { href: '/dashboard/cafe/equipment', label: 'Оборудование' },
+  { href: '/dashboard/cafe/partner-card', label: 'Карточка предприятия' },
+  { href: '/dashboard/cafe/billing', label: 'Оплата участия' },
 ] as const;
 
 export default function CafeHubLayout({ children }: { children: React.ReactNode }) {

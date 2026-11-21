@@ -618,6 +618,75 @@ export type CafeRatingRow = {
   deleted_at: string | null;
 };
 
+// =========================================================
+// Карточка предприятия партнёра — see supabase/migrations/0053_partner_profiles.sql.
+// Реквизиты и контакты кофейни/обжарщика. partner_ref — slug той же
+// текстовой колонки, что profiles.cafe_id / profiles.roaster_id
+// ('cafe' -> coffee_shops.slug, 'roastery' -> roasters.slug; FK заменён
+// constraint-trigger'ом 0053 — одна колонка, две таблицы). Форматные CHECK'и
+// БД дублирует клиентская валидация lib/types/partnerProfile.ts. is_own
+// («собственная точка») меняет только admin — guard-триггер 0053.
+// =========================================================
+export type PartnerProfileKindDb = 'cafe' | 'roastery';
+
+export type PartnerProfileRow = {
+  id: string;
+  partner_kind: PartnerProfileKindDb;
+  partner_ref: string;
+  legal_form: 'ip' | 'ooo' | null;
+  legal_name: string | null;
+  inn: string | null;
+  ogrn: string | null;
+  bank_account: string | null;
+  bank_name: string | null;
+  bik: string | null;
+  corr_account: string | null;
+  legal_address: string | null;
+  actual_address: string | null;
+  contact_person: string | null;
+  contact_position: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  is_own: boolean;
+  created_at: string;
+  updated_at: string;
+};
+// Кабинетный upsert: partner_kind/partner_ref — ключ, остальное — поля формы.
+// is_own шлёт только админский UI; партнёрский upsert его не включает.
+// updated_at ставим с клиента (миграция намеренно без touch-триггера).
+export type PartnerProfileUpsert = Pick<PartnerProfileRow, 'partner_kind' | 'partner_ref'> &
+  Partial<Omit<PartnerProfileRow, 'id' | 'partner_kind' | 'partner_ref' | 'created_at'>>;
+
+// =========================================================
+// Биллинг партнёров — see supabase/migrations/0054_partner_billing.sql.
+// Счета на участие. Строки пишутся только RPC invoice_issue/_issue_all/
+// _mark_paid/_cancel (Insert/Update: never, прямые записи отозваны);
+// чтение — RLS: партнёр свои, admin все. Просрочка считается на чтении
+// view partner_invoices_status_view (effective_status: 'issued' старше
+// BILLING_GRACE_DAYS читается как 'overdue'), в таблицу она не пишется.
+// =========================================================
+export type InvoiceStoredStatus = 'issued' | 'paid' | 'overdue' | 'cancelled';
+
+export type PartnerInvoiceRow = {
+  id: string;
+  partner_kind: PartnerProfileKindDb;
+  partner_ref: string;
+  period: string; // 'YYYY-MM'
+  amount_rubles: number;
+  status: InvoiceStoredStatus;
+  issued_at: string;
+  paid_at: string | null;
+  paid_marked_by: string | null;
+  comment: string | null;
+  created_at: string;
+};
+
+// public.partner_invoices_status_view — счёт + effective_status (0054).
+export type PartnerInvoiceStatusViewRow = PartnerInvoiceRow & {
+  effective_status: InvoiceStoredStatus;
+};
+
+
 export type CoffeeRow = {
   id: string;
   roaster_id: string;
@@ -775,6 +844,9 @@ export type Database = {
       } & NoRelationships;
       profiles: { Row: ProfileRow; Insert: Partial<ProfileRow>; Update: Partial<ProfileRow> } & NoRelationships;
       cafe_ratings: { Row: CafeRatingRow; Insert: never; Update: never } & NoRelationships;
+      partner_profiles: { Row: PartnerProfileRow; Insert: PartnerProfileUpsert; Update: Partial<PartnerProfileUpsert> } & NoRelationships;
+      // Insert/Update: never — записи только через RPC invoice_* (0054).
+      partner_invoices: { Row: PartnerInvoiceRow; Insert: never; Update: never } & NoRelationships;
       platform_feedback: {
         Row: PlatformFeedbackRow;
         Insert: PlatformFeedbackInsert;
@@ -832,6 +904,7 @@ export type Database = {
       checkins_community_view: { Row: CheckinCommunityViewRow } & NoRelationships;
       cafe_menu_entries_roaster_status_view: { Row: CafeMenuEntryRoasterStatusViewRow } & NoRelationships;
       grind_conversion_medians: { Row: GrindConversionMedianRow } & NoRelationships;
+      partner_invoices_status_view: { Row: PartnerInvoiceStatusViewRow } & NoRelationships;
     };
     Functions: {
       // See supabase/migrations/0008_dev_seed_staff_profile.sql — dev-only,
@@ -893,6 +966,20 @@ export type Database = {
         Returns: Record<string, unknown>;
       };
       cafe_unrate: { Args: { p_cafe_id: string }; Returns: Record<string, unknown> };
+      // Биллинг партнёров (0054) — счета; админ проверяется внутри RPC.
+      invoice_issue: {
+        Args: { p_partner_kind: string; p_partner_ref: string; p_period: string };
+        Returns: Record<string, unknown>;
+      };
+      invoice_issue_all: { Args: { p_period: string }; Returns: Record<string, unknown> };
+      invoice_mark_paid: {
+        Args: { p_invoice_id: string; p_comment?: string | null };
+        Returns: Record<string, unknown>;
+      };
+      invoice_cancel: {
+        Args: { p_invoice_id: string; p_comment?: string | null };
+        Returns: Record<string, unknown>;
+      };
       events_ingest_candidate: {
         Args: {
           p_title: string;

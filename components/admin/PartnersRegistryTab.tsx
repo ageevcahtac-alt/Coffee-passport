@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRoasters } from '@/lib/data/useRoasters';
 import { useCoffeeShops } from '@/lib/data/useCoffeeShops';
 import { useLots } from '@/lib/data/useLots';
@@ -16,9 +16,12 @@ import {
   isCoffeeShopInDatabase,
   refreshCoffeeShops,
 } from '@/lib/data/coffeeShops';
+import { fetchAllPartnerProfiles } from '@/lib/data/partnerProfiles';
+import { fetchAllPartnerInvoices } from '@/lib/data/partnerBilling';
+import { PartnerProfileAdminCard } from '@/components/admin/PartnerProfileAdminCard';
 import { PARTNER_STATUSES, PARTNER_STATUS_LABELS, type PartnerKind } from '@/lib/data/partnerRows';
 import type { CoffeeShop, Roaster } from '@/lib/types/coffee';
-import type { PartnerStatus } from '@/lib/types/database';
+import type { PartnerInvoiceStatusViewRow, PartnerProfileRow, PartnerStatus } from '@/lib/types/database';
 
 const fieldClasses =
   'w-full rounded-md border border-ink-200 bg-parchment-200 px-3 py-2 text-sm ' +
@@ -60,6 +63,27 @@ export function PartnersRegistryTab() {
   const coffeeShops = useCoffeeShops();
   const lots = useLots();
 
+  // Карточки предприятий (0053) и счета (0054): статусы заполненности,
+  // раскрытие реквизитов и бейджи просрочки. Админ читает всё (RLS).
+  const [profiles, setProfiles] = useState<Map<string, PartnerProfileRow>>(new Map());
+  const [overduePartners, setOverduePartners] = useState<Set<string>>(new Set());
+
+  const refreshPartnerData = useCallback(async () => {
+    const [invoiceResult, profileRows] = await Promise.all([fetchAllPartnerInvoices(), fetchAllPartnerProfiles()]);
+    setProfiles(new Map(profileRows.map((row) => [`${row.partner_kind}:${row.partner_ref}`, row])));
+    setOverduePartners(
+      new Set(
+        invoiceResult.rows
+          .filter((row: PartnerInvoiceStatusViewRow) => row.effective_status === 'overdue')
+          .map((row) => `${row.partner_kind}:${row.partner_ref}`)
+      )
+    );
+  }, []);
+
+  useEffect(() => {
+    void refreshPartnerData();
+  }, [refreshPartnerData]);
+
   return (
     <div className="flex flex-col gap-8">
       <LegacyTransfer />
@@ -73,6 +97,9 @@ export function PartnersRegistryTab() {
               roaster={roaster}
               inDatabase={isRoasterInDatabase(roaster.id)}
               lotCount={lots.filter((lot) => lot.roasterId === roaster.id).length}
+              profile={profiles.get(`roastery:${roaster.id}`) ?? null}
+              hasOverdueInvoice={overduePartners.has(`roastery:${roaster.id}`)}
+              onProfileChanged={refreshPartnerData}
             />
           ))}
         </div>
@@ -86,6 +113,9 @@ export function PartnersRegistryTab() {
               key={`${shop.id}:${shop.status}:${shop.brandColor}:${shop.name}:${shop.city}`}
               shop={shop}
               inDatabase={isCoffeeShopInDatabase(shop.id)}
+              profile={profiles.get(`cafe:${shop.id}`) ?? null}
+              hasOverdueInvoice={overduePartners.has(`cafe:${shop.id}`)}
+              onProfileChanged={refreshPartnerData}
             />
           ))}
         </div>
@@ -226,7 +256,21 @@ function StatusAndBadge({
   );
 }
 
-function RoasterEditor({ roaster, inDatabase, lotCount }: { roaster: Roaster; inDatabase: boolean; lotCount: number }) {
+function RoasterEditor({
+  roaster,
+  inDatabase,
+  lotCount,
+  profile,
+  hasOverdueInvoice,
+  onProfileChanged,
+}: {
+  roaster: Roaster;
+  inDatabase: boolean;
+  lotCount: number;
+  profile: PartnerProfileRow | null;
+  hasOverdueInvoice: boolean;
+  onProfileChanged: () => void;
+}) {
   const [form, setForm] = useState(roaster);
   const dirty = JSON.stringify(form) !== JSON.stringify(roaster);
   const { state, error, run } = useSave(async () => {
@@ -247,6 +291,11 @@ function RoasterEditor({ roaster, inDatabase, lotCount }: { roaster: Roaster; in
       <div className="flex items-center gap-2.5 mb-4">
         <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: form.color }} />
         <h3 className="font-display text-lg text-ink-900 leading-tight flex-1">{roaster.name}</h3>
+        {hasOverdueInvoice && (
+          <span className="rounded-full border border-red-400 bg-red-400/10 text-red-800 text-[11px] px-2.5 py-1 shrink-0">
+            просрочен счёт
+          </span>
+        )}
         <span className="data-value text-xs text-ink-400">{lotCount} лотов</span>
       </div>
 
@@ -294,11 +343,32 @@ function RoasterEditor({ roaster, inDatabase, lotCount }: { roaster: Roaster; in
         {state === 'saving' ? 'Сохраняем…' : state === 'saved' ? 'Сохранено!' : 'Сохранить'}
       </button>
       {error && <p className="text-xs text-ink-700 mt-2">⚠ {error}</p>}
+
+      <div className="mt-4">
+        <PartnerProfileAdminCard
+          kind="roastery"
+          partnerRef={roaster.id}
+          profile={profile}
+          onChanged={onProfileChanged}
+        />
+      </div>
     </div>
   );
 }
 
-function CoffeeShopEditor({ shop, inDatabase }: { shop: CoffeeShop; inDatabase: boolean }) {
+function CoffeeShopEditor({
+  shop,
+  inDatabase,
+  profile,
+  hasOverdueInvoice,
+  onProfileChanged,
+}: {
+  shop: CoffeeShop;
+  inDatabase: boolean;
+  profile: PartnerProfileRow | null;
+  hasOverdueInvoice: boolean;
+  onProfileChanged: () => void;
+}) {
   const [form, setForm] = useState(shop);
   const dirty = JSON.stringify(form) !== JSON.stringify(shop);
   const { state, error, run } = useSave(async () => {
@@ -317,6 +387,11 @@ function CoffeeShopEditor({ shop, inDatabase }: { shop: CoffeeShop; inDatabase: 
       <div className="flex items-center gap-2.5 mb-4">
         <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: form.brandColor }} />
         <h3 className="font-display text-lg text-ink-900 leading-tight flex-1">{shop.name}</h3>
+        {hasOverdueInvoice && (
+          <span className="rounded-full border border-red-400 bg-red-400/10 text-red-800 text-[11px] px-2.5 py-1 shrink-0">
+            просрочен счёт
+          </span>
+        )}
         <span className="data-value text-xs text-ink-400">{shop.id}</span>
       </div>
 
@@ -356,6 +431,15 @@ function CoffeeShopEditor({ shop, inDatabase }: { shop: CoffeeShop; inDatabase: 
         {state === 'saving' ? 'Сохраняем…' : state === 'saved' ? 'Сохранено!' : 'Сохранить'}
       </button>
       {error && <p className="text-xs text-ink-700 mt-2">⚠ {error}</p>}
+
+      <div className="mt-4">
+        <PartnerProfileAdminCard
+          kind="cafe"
+          partnerRef={shop.id}
+          profile={profile}
+          onChanged={onProfileChanged}
+        />
+      </div>
     </div>
   );
 }

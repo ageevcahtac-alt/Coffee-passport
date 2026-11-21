@@ -58,7 +58,7 @@ export default function CafeRatingsPage() {
 
   return (
     <>
-      <p className="section-label mb-2">Оценки и отзывы гостей</p>
+      <p className="section-label mb-2">Рейтинг и отзывы</p>
       <p className="text-xs text-ink-400 mb-8">
         Все оценки этой кофейни, включая низкие, — ничего не скрывается.
       </p>

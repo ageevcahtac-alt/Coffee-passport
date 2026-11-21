@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 const TABS = [
   { href: '/dashboard/admin', label: 'Обратная связь' },
   { href: '/dashboard/admin/events', label: 'Мероприятия' },
+  { href: '/dashboard/admin/billing', label: 'Биллинг' },
   // Partner requests, registry, community, legacy lots — app/admin, same role gate.
   { href: '/admin', label: 'Заявки и партнёры' },
 ] as const;

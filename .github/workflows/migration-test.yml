@@ -9,8 +9,13 @@ name: migration-test
 #   * 0052: рейтинг кофеен «зёрнами» — RPC-постановка/удаление/повтор, запрет
 #     второй активной оценки, границы ролей (anon/staff не оценивают) и
 #     партнёрства, агрегаты после удаления, публичные отзывы с именем, RLS.
-# SQL-харнесс и проверки — supabase/tests/profilesGuestCode/ и
-# supabase/tests/cafeRatings/.
+#   * 0053+0054: карточки предприятий (CHECK'и реквизитов, одна карточка на
+#     партнёра, guard is_own на админа, RLS владелец-своё/admin-всё) и биллинг
+#     (первый счёт 100 ₽, затем 3000 ₽, is_own без счетов, идемпотентная
+#     повторная выставка, cancel → перевыставление, просрочка на чтении
+#     view'ом, массовая выставка всем активным, партнёр read-only).
+# SQL-харнесс и проверки — supabase/tests/profilesGuestCode/,
+# supabase/tests/cafeRatings/ и supabase/tests/partnerBilling/.
 on:
   pull_request:
   push:
@@ -105,3 +110,58 @@ jobs:
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0052_cafe_ratings.sql
       - name: idempotency check
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/cafeRatings/idempotentCheck.sql
+
+  partner-profiles-billing:
+    # Интеграционный прогон миграций 0053 (карточка предприятия) и 0054
+    # (биллинг) против настоящего Postgres 16 (сервис-контейнер, scratch-база
+    # — прод не трогаем). 0054 зависит от 0053 (is_own, сид XO) — один job,
+    # строгий порядок: harness → 0053 → assert → 0054 → assert → re-apply обеих
+    # → idempotency check. Покрыто: CHECK-валидации реквизитов (ИНН 10/12,
+    # ОГРН 13/15, счёт/корсчёт 20, БИК 9), уникальность карточки на партнёра,
+    # ссылочная целостность partner_ref (constraint trigger), guard is_own
+    # (только admin), RLS владельца/админа/баристы/гостя, первый счёт 100 ₽ и
+    # последующие 3000 ₽, is_own без счетов, идемпотентная повторная выставка,
+    # cancel → перевыставление, mark_paid с аудитом и идемпотентностью,
+    # просрочка на чтении (view, граница 10 дней: «вчера ещё issued — сегодня
+    # overdue»), массовая выставка с пропуском is_own/неактивных, партнёрский
+    # read-only доступ к счетам. SQL-харнесс и проверки —
+    # supabase/tests/partnerBilling/.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGCONNECT: host=localhost port=5432 user=postgres password=postgres dbname=postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: harness (auth.users + auth.uid() + profiles + каталоги)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/partnerBilling/harness.sql
+      - name: apply 0053 (настоящий файл миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0053_partner_profiles.sql
+      - name: assertions 0053
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/partnerBilling/assert_profiles.sql
+      - name: apply 0054 (настоящий файл миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0054_partner_billing.sql
+      - name: assertions 0054
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/partnerBilling/assert_billing.sql
+      - name: snapshot before re-apply
+        run: |
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 \
+            -c "create table public._billing_reapply_check as select (select count(*) from public.partner_profiles) as profiles, (select count(*) from public.partner_invoices) as invoices, (select count(*) from public.partner_profiles where is_own) as own_profiles"
+      - name: re-apply 0053 + 0054 (идемпотентность)
+        run: |
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0053_partner_profiles.sql
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0054_partner_billing.sql
+      - name: idempotency check
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/partnerBilling/idempotentCheck.sql

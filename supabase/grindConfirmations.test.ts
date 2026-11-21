@@ -34,10 +34,12 @@ describe('grind confirmations migration (0038)', () => {
     // сохраняется»/«Гость не найден») + lockdown дрейфующих table-level
     // грантов; 0051 — постоянный 5-значный код гостя (фолбэк к QR); 0052 —
     // рейтинг партнёрских кофеен «зёрнами» + отзывы (RPC cafe_rate/unrate,
-    // публичные summary/reviews). Страж следит за последовательностью без
-    // разрывов и коллизий.
+    // публичные summary/reviews); 0053 — карточка предприятия партнёра
+    // (реквизиты/контакты, RLS владелец-своё/admin-всё); 0054 — биллинг
+    // партнёров (счета на участие, RPC invoice_*, view просрочки). Страж
+    // следит за последовательностью без разрывов и коллизий.
     expect(numbers).toContain(39);
-    expect(numbers[numbers.length - 1]).toBe(52);
+    expect(numbers[numbers.length - 1]).toBe(54);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
