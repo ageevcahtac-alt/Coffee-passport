@@ -14,6 +14,9 @@
             email_confirm) → /auth/v1/recover (письмо уходит через настроенный релей) →
             строки mail/smtp/error в логах auth → прямое SMTP-письмо теми же кредами, что
             видит контейнер (ответ релея с id письма) → учётка удалена. argv[2] — run id.
+  probe   — сетевая диагностика (только чтение): DNS smtps.dashasender.ru, TCP-connect к
+            465/2525/587/25 + контрольные TCP к 443 и другим SMTP-хостам — отличить
+            «закрыты SMTP-порты наружу» от «хост недоступен».
 
 user/pass для apply приходят JSON по stdin: {"smtp_user": "...", "smtp_pass": "..."}.
 Значения user/pass нигде не печатаются (сверка — только OK/MISMATCH); smoke читает креды
@@ -395,15 +398,54 @@ def cmd_smoke(run_id):
     print('SMOKE OK')
 
 
+def cmd_probe():
+    import socket
+
+    def tcp(host, port, banner=False):
+        start = time.time()
+        try:
+            sock = socket.create_connection((host, port), timeout=10)
+            note = ''
+            if banner:
+                sock.settimeout(5)
+                try:
+                    note = f' banner={sock.recv(100)[:80]!r}'
+                except OSError:
+                    note = ' banner=<нет за 5с>'
+            sock.close()
+            print(f'  TCP {host}:{port} OK ({time.time() - start:.1f}s){note}')
+        except OSError as error:
+            print(f'  TCP {host}:{port} FAIL ({time.time() - start:.1f}s): '
+                  f'{type(error).__name__} {error}')
+
+    print('== DNS')
+    try:
+        addrs = sorted({info[4][0] for info in socket.getaddrinfo(SMTP_HOST, None)})
+        print(f'  {SMTP_HOST} -> {addrs}')
+    except OSError as error:
+        print(f'  DNS FAIL {SMTP_HOST}: {error}')
+    print('== TCP до релея DashaMail')
+    for port in (465, 2525, 587, 25):
+        tcp(SMTP_HOST, port, banner=True)
+    print('== контроль: прочие SMTP-хосты (только connect)')
+    for host in ('smtp.yandex.ru', 'smtp.mail.ru'):
+        tcp(host, 465)
+    print('== контроль: обычный egress')
+    tcp('coffeepassport.ru', 443)
+    tcp('github.com', 443)
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke'):
-        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>')
+    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke', 'probe'):
+        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>|probe')
     os.umask(0o077)
     mode = sys.argv[1]
     if mode == 'inspect':
         cmd_inspect()
     elif mode == 'backup':
         cmd_backup()
+    elif mode == 'probe':
+        cmd_probe()
     elif mode == 'smoke':
         cmd_smoke(sys.argv[2] if len(sys.argv) > 2 else 'local')
     else:
