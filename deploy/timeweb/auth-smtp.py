@@ -401,10 +401,20 @@ def cmd_smoke(run_id):
 def cmd_probe():
     import socket
 
-    def tcp(host, port, banner=False):
+    def tcp(host, port, banner=False, ipv4=False):
         start = time.time()
         try:
-            sock = socket.create_connection((host, port), timeout=10)
+            if ipv4:
+                infos = [i for i in socket.getaddrinfo(host, port, socket.AF_INET)
+                         if i[1] == socket.SOCK_STREAM]
+                if not infos:
+                    print(f'  TCP {host}:{port} FAIL: нет A-записи')
+                    return
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.settimeout(10)
+                sock.connect(infos[0][4])
+            else:
+                sock = socket.create_connection((host, port), timeout=10)
             note = ''
             if banner:
                 sock.settimeout(5)
@@ -427,9 +437,11 @@ def cmd_probe():
     print('== TCP до релея DashaMail')
     for port in (465, 2525, 587, 25):
         tcp(SMTP_HOST, port, banner=True)
-    print('== контроль: прочие SMTP-хосты (только connect)')
+    tcp(SMTP_HOST, 443)
+    print('== контроль: прочие SMTP-хосты, только IPv4 (connect)')
     for host in ('smtp.yandex.ru', 'smtp.mail.ru'):
-        tcp(host, 465)
+        tcp(host, 465, ipv4=True)
+        tcp(host, 587, ipv4=True)
     print('== контроль: обычный egress')
     tcp('coffeepassport.ru', 443)
     tcp('github.com', 443)
