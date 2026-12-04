@@ -6,15 +6,22 @@ name: auth-smtp
 # mode=backup — копия .env и compose-файлов в /opt/coffee-passport/backups/auth-smtp-<UTC>/.
 # mode=apply — бэкап + запись SMTP-конфига DashaMail и MAILER_AUTOCONFIRM=false в .env + recreate
 #   ТОЛЬКО контейнера auth (up -d --no-deps auth) + сверка env контейнера + внешний health.
+# mode=smoke — сквозная проверка релея без владельца: временная учётка → /auth/v1/recover →
+#   строки mail/smtp/error в логах auth → прямой SMTP-сеанс кредами контейнера → учётка удалена.
 # smtp_port: 465 (SSL; при таймауте — 2525, STARTTLS).
 # Секреты DASHAMAIL_SMTP_USER/PASS уходят на сервер stdin-JSON (паттерн provision-cabinets),
 # в лог не печатаются; весь вывод сервера — через scripts/ops/redact.mjs.
 # Запуск: gh workflow run auth-smtp --ref <ветка> -f mode=inspect
+# PR — только синтаксис скриптов, сервер не трогает (так workflow регистрируется для запуска с ветки).
 on:
+  pull_request:
+    paths:
+      - .github/workflows/auth-smtp.yml
+      - deploy/timeweb/auth-smtp.py
   workflow_dispatch:
     inputs:
       mode:
-        description: "inspect | backup | apply"
+        description: "inspect | backup | apply | smoke"
         default: inspect
       smtp_port:
         description: "SMTP-порт для apply (465 = SSL; 2525 = STARTTLS)"
@@ -38,13 +45,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: validate input
         run: |
-          case "$MODE" in inspect|backup|apply) ;; *) echo "::error::mode: inspect | backup | apply"; exit 1;; esac
+          python3 -m py_compile deploy/timeweb/auth-smtp.py
+          case "$MODE" in ""|inspect|backup|apply|smoke) ;; *) echo "::error::mode: inspect | backup | apply | smoke"; exit 1;; esac
           [[ "$SMTP_PORT" =~ ^[0-9]{2,5}$ ]] || { echo "::error::smtp_port: 2–5 цифр"; exit 1; }
       - uses: ./.github/actions/ssh-setup
+        if: github.event_name == 'workflow_dispatch'
         with:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       - name: upload auth-smtp script
+        if: github.event_name == 'workflow_dispatch'
         id: remote
         run: |
           remote=$(ssh prod 'mktemp /tmp/auth-smtp.XXXXXX')
@@ -90,8 +100,11 @@ jobs:
         if: inputs.mode == 'apply'
         run: |
           ssh prod "docker logs --since 15m \$(cd /opt/coffee-passport/supabase && docker compose -f docker-compose.yml -f docker-compose.local.yml ps -q auth) 2>&1 | tail -60" 2>&1 | node scripts/ops/redact.mjs
+      - name: smoke
+        if: inputs.mode == 'smoke'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} smoke '$GITHUB_RUN_ID'" 2>&1 | node scripts/ops/redact.mjs
       - name: cleanup
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           # Без -e: каждая команда уборки выполняется, даже если предыдущая упала; итог — по худшей.
           set +e

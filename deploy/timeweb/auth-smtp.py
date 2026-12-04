@@ -10,9 +10,14 @@
   apply   — backup + запись SMTP-конфига DashaMail и MAILER_AUTOCONFIRM=false в .env +
             recreate ТОЛЬКО контейнера auth (docker compose up -d --no-deps auth) +
             сверка env контейнера. Порт — argv[2] (по умолчанию 465, SSL; 2525 — STARTTLS).
+  smoke   — сквозная проверка SMTP без владельца: временная учётка (admin API,
+            email_confirm) → /auth/v1/recover (письмо уходит через настроенный релей) →
+            строки mail/smtp/error в логах auth → прямое SMTP-письмо теми же кредами, что
+            видит контейнер (ответ релея с id письма) → учётка удалена. argv[2] — run id.
 
 user/pass для apply приходят JSON по stdin: {"smtp_user": "...", "smtp_pass": "..."}.
-Значения user/pass нигде не печатаются (сверка — только OK/MISMATCH).
+Значения user/pass нигде не печатаются (сверка — только OK/MISMATCH); smoke читает креды
+из env контейнера auth и наружу не выводит.
 
 Имена ключей в .env определяются маппингом compose (GOTRUE_SMTP_HOST: ${SMTP_HOST} ->
 пишем SMTP_HOST); если auth-сервис подключает .env через env_file — пишем имена GOTRUE_*.
@@ -20,12 +25,16 @@ user/pass для apply приходят JSON по stdin: {"smtp_user": "...", "s
 import json
 import os
 import re
+import secrets
 import shutil
+import smtplib
 import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 SUPABASE_DIR = Path('/opt/coffee-passport/supabase')
 APP_ENV_FILE = Path('/opt/coffee-passport/app/.env.local')
@@ -102,6 +111,15 @@ def read_env_lines():
     return ENV_FILE.read_text().splitlines()
 
 
+def read_env_file(path):
+    env = {}
+    for line in path.read_text().splitlines():
+        key, sep, value = line.partition('=')
+        if sep and not key.lstrip().startswith('#'):
+            env[key.strip()] = value.strip().strip('"').strip("'")
+    return env
+
+
 def container_id():
     result = subprocess.run(COMPOSE + ['ps', '-q', 'auth'], cwd=SUPABASE_DIR,
                             capture_output=True, text=True)
@@ -116,6 +134,13 @@ def docker_inspect(cid):
     if result.returncode != 0:
         fail(f'docker inspect auth failed: {result.stderr.strip()}')
     return json.loads(result.stdout)[0]
+
+
+def container_env(cid, name):
+    """Одно значение env контейнера; наружу не печатается."""
+    result = subprocess.run(['docker', 'exec', cid, 'printenv', name],
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else ''
 
 
 def print_container_env(inspect_data):
@@ -269,11 +294,10 @@ def cmd_apply(port):
     print('== сверка env контейнера auth:')
     for key, want in expected.items():
         got = env.get(key)
+        match = got == want
         if key in ('GOTRUE_SMTP_USER', 'GOTRUE_SMTP_PASS'):
-            match = got == want
             print(f'  {key}: {"OK (совпал, значение скрыто)" if match else "MISMATCH"}')
         else:
-            match = got == want
             print(f'  {key}={got!r}: {"OK" if match else f"MISMATCH (ожидалось {want!r})"}')
         ok = ok and match
     if not ok:
@@ -281,14 +305,107 @@ def cmd_apply(port):
     print('APPLY OK')
 
 
+def supabase_call(method, url, body=None, token=None, headers=None):
+    hdrs = {'Content-Type': 'application/json'}
+    if token:
+        hdrs.update({'apikey': token, 'Authorization': 'Bearer ' + token})
+    if headers:
+        hdrs.update(headers)
+    data = None if body is None else json.dumps(body).encode()
+    try:
+        with urlopen(Request(url, data=data, method=method, headers=hdrs), timeout=30) as resp:
+            raw = resp.read()
+            return resp.status, (json.loads(raw) if raw else None)
+    except HTTPError as error:
+        return error.code, error.read().decode(errors='replace')[:300]
+
+
+def cmd_smoke(run_id):
+    """Письмо восстановления через настроенный релей + прямой SMTP-сеанс кредами контейнера."""
+    app = read_env_file(APP_ENV_FILE)
+    base = app['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/')
+    service = app['SUPABASE_SERVICE_ROLE_KEY']
+    anon = app['NEXT_PUBLIC_SUPABASE_ANON_KEY']
+    cid = container_id()
+    host = container_env(cid, 'GOTRUE_SMTP_HOST')
+    port = container_env(cid, 'GOTRUE_SMTP_PORT')
+    user = container_env(cid, 'GOTRUE_SMTP_USER')
+    password = container_env(cid, 'GOTRUE_SMTP_PASS')
+    sender = container_env(cid, 'GOTRUE_SMTP_ADMIN_EMAIL')
+    if not all([host, port, user, password, sender]):
+        fail('auth-контейнер без SMTP-конфига — сначала apply')
+    print(f'== релей из env контейнера: {host}:{port} (user/pass не печатаются)')
+
+    email = f'auth-smtp-smoke-{run_id}@example.com'
+    failed = False
+    status, user_obj = supabase_call('POST', base + '/auth/v1/admin/users',
+                                     {'email': email, 'password': 'Sm' + secrets.token_hex(12) + '!a',
+                                      'email_confirm': True}, token=service)
+    print(f'temp user -> HTTP {status}')
+    if status >= 300 or not isinstance(user_obj, dict):
+        fail(f'не удалось создать временную учётку: HTTP {status}')
+    since = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        status, body = supabase_call('POST', base + '/auth/v1/recover', {'email': email}, token=anon)
+        print(f'POST /auth/v1/recover -> HTTP {status}' + (f' {body}' if status >= 300 else ''))
+        failed = failed or status >= 300
+        time.sleep(3)
+        logs = subprocess.run(COMPOSE + ['logs', '--no-color', '--since', since, 'auth'],
+                              cwd=SUPABASE_DIR, capture_output=True, text=True).stdout
+        mail_lines = [line for line in logs.splitlines()
+                      if any(w in line.lower() for w in ('mail', 'smtp', 'recover', '"level":"error"'))]
+        for line in mail_lines:
+            print('auth log:', line[:400])
+        if any('"level":"error"' in line or 'error' in line.lower() for line in mail_lines):
+            print('FAIL в логах auth есть ошибки отправки')
+            failed = True
+
+        # Прямой сеанс к тем же серверу теми же кредами — виден сырой ответ релея.
+        if port == '465':
+            smtp = smtplib.SMTP_SSL(host, int(port), timeout=30)
+        else:
+            smtp = smtplib.SMTP(host, int(port), timeout=30)
+            smtp.starttls()
+        with smtp:
+            smtp.login(user, password)
+            print('SMTP login ok')
+            body_text = (f'From: {sender}\r\nTo: {email}\r\nSubject: Coffee Passport SMTP smoke\r\n'
+                         'MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n'
+                         f'Автотест workflow auth-smtp, run {run_id}.')
+            code, _ = smtp.mail(sender)
+            if code >= 300:
+                raise smtplib.SMTPException(f'MAIL FROM {code}')
+            code, _ = smtp.rcpt(email)
+            if code >= 300:
+                print(f'SMTP RCPT -> {code} (релей не принял example.com — не фатально)')
+            else:
+                code, reply = smtp.data(body_text.encode())
+                print(f'SMTP DATA -> {code} {reply.decode(errors="replace") if reply else ""}')
+                if code != 250:
+                    failed = True
+    finally:
+        uid = user_obj.get('id')
+        status, _ = supabase_call('DELETE', f'{base}/auth/v1/admin/users/{uid}', token=service)
+        print(f'cleanup DELETE temp user -> HTTP {status}')
+        status, _ = supabase_call('GET', f'{base}/auth/v1/admin/users/{uid}', token=service)
+        print(f'cleanup: GET temp user -> HTTP {status} (404 = удалена)')
+        failed = failed or status != 404
+    if failed:
+        fail('smoke не пройден — см. выше')
+    print('SMOKE OK')
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply'):
-        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]')
+    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke'):
+        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>')
+    os.umask(0o077)
     mode = sys.argv[1]
     if mode == 'inspect':
         cmd_inspect()
     elif mode == 'backup':
         cmd_backup()
+    elif mode == 'smoke':
+        cmd_smoke(sys.argv[2] if len(sys.argv) > 2 else 'local')
     else:
         port = sys.argv[2] if len(sys.argv) > 2 else '465'
         if not re.fullmatch(r'[0-9]{2,5}', port):
