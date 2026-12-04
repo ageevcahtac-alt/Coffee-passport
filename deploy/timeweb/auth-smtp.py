@@ -17,6 +17,9 @@
   probe   — сетевая диагностика (только чтение): DNS smtps.dashasender.ru, TCP-connect к
             465/2525/587/25 + контрольные TCP к 443 и другим SMTP-хостам — отличить
             «закрыты SMTP-порты наружу» от «хост недоступен».
+  rollback — восстановить .env из бэкапа /opt/coffee-passport/backups/<argv[2]>/supabase.env
+            (по умолчанию — самый ранний auth-smtp-*) и recreate ТОЛЬКО auth. Состояние
+            до apply: GOTRUE_MAILER_AUTOCONFIRM=true, SMTP — внутренний supabase-mail.
 
 user/pass для apply приходят JSON по stdin: {"smtp_user": "...", "smtp_pass": "..."}.
 Значения user/pass нигде не печатаются (сверка — только OK/MISMATCH); smoke читает креды
@@ -459,9 +462,45 @@ def cmd_probe():
             print(f'  $ {" ".join(cmd)} -> {type(error).__name__}: {error}')
 
 
+def cmd_rollback(backup_name):
+    if backup_name:
+        if not re.fullmatch(r'auth-smtp-[0-9T]+Z(-[0-9]+)?', backup_name):
+            fail('backup_name: ожидается auth-smtp-<UTC-метка>')
+        src = BACKUP_ROOT / backup_name / 'supabase.env'
+    else:
+        backups = sorted(p for p in BACKUP_ROOT.glob('auth-smtp-*/supabase.env'))
+        if not backups:
+            fail('бэкапы auth-smtp-* не найдены')
+        src = backups[0]
+    if not src.exists():
+        fail(f'бэкап не найден: {src}')
+    print(f'== rollback из {src.parent}')
+    shutil.copy2(src, ENV_FILE)
+    os.chmod(ENV_FILE, 0o600)
+    result = subprocess.run(COMPOSE + ['up', '-d', '--no-deps', 'auth'], cwd=SUPABASE_DIR,
+                            capture_output=True, text=True)
+    sys.stdout.write(result.stdout)
+    sys.stderr.write(result.stderr)
+    if result.returncode != 0:
+        fail('docker compose up -d --no-deps auth завершился с ошибкой')
+    time.sleep(3)
+    data = docker_inspect(container_id())
+    if data['State']['Status'] != 'running':
+        fail(f'контейнер auth не running: {data["State"]["Status"]}')
+    env = dict(line.partition('=')[::2] for line in data['Config']['Env'])
+    print('== env контейнера после rollback:')
+    print_container_env(data)
+    # До apply на пилоте autoconfirm был включён (зафиксировано inspect 2026-12-04).
+    if env.get('GOTRUE_MAILER_AUTOCONFIRM') != 'true':
+        fail('GOTRUE_MAILER_AUTOCONFIRM != true после rollback — проверить вручную')
+    print('ROLLBACK OK')
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke', 'probe'):
-        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>|probe')
+    if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke', 'probe',
+                                                'rollback'):
+        fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>|probe'
+             '|rollback [backup_name]')
     os.umask(0o077)
     mode = sys.argv[1]
     if mode == 'inspect':
@@ -470,6 +509,8 @@ def main():
         cmd_backup()
     elif mode == 'probe':
         cmd_probe()
+    elif mode == 'rollback':
+        cmd_rollback(sys.argv[2] if len(sys.argv) > 2 else '')
     elif mode == 'smoke':
         cmd_smoke(sys.argv[2] if len(sys.argv) > 2 else 'local')
     else:
