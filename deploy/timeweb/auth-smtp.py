@@ -445,6 +445,18 @@ def cmd_probe():
     print('== контроль: обычный egress')
     tcp('coffeepassport.ru', 443)
     tcp('github.com', 443)
+    print('== локальный firewall (read-only)')
+    for cmd in (['iptables', '-L', 'OUTPUT', '-n', '-v'],
+                ['iptables', '-L', 'INPUT', '-n', '-v'],
+                ['nft', 'list', 'ruleset']):
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+            out = (result.stdout + result.stderr).strip()
+            print(f'  $ {" ".join(cmd)}')
+            for line in out.splitlines()[:25]:
+                print(f'    {line}')
+        except (OSError, subprocess.TimeoutExpired) as error:
+            print(f'  $ {" ".join(cmd)} -> {type(error).__name__}: {error}')
 
 
 def main():
