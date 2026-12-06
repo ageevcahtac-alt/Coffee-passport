@@ -7,7 +7,9 @@
             env контейнера auth (user/pass маскируются), статус контейнера, хвост логов,
             флаг NEXT_PUBLIC_PILOT_DEMO_ENABLED приложения.
   backup  — копия .env и compose-файлов в /opt/coffee-passport/backups/auth-smtp-<UTC>/.
-  apply   — backup + запись SMTP-конфига DashaMail и MAILER_AUTOCONFIRM=false в .env +
+  apply   — backup + запись SMTP-конфига DashaMail, MAILER_AUTOCONFIRM=false и
+            MAILER_URLPATHS_*=/supabase/auth/v1/verify (префикс /supabase обязателен —
+            gotrue строит ссылки из писем как origin(API_EXTERNAL_URL)+URLPath) в .env +
             recreate ТОЛЬКО контейнера auth (docker compose up -d --no-deps auth) +
             сверка env контейнера. Порт — argv[2] (по умолчанию 465, SSL; 2525 — STARTTLS).
   smoke   — сквозная проверка SMTP без владельца: временная учётка (admin API,
@@ -52,9 +54,18 @@ COMPOSE = ['docker', 'compose'] + [arg for name in COMPOSE_FILES for arg in ('-f
 SMTP_HOST = 'smtps.dashasender.ru'
 SMTP_ADMIN_EMAIL = 'noreply@coffeepassport.ru'
 SMTP_SENDER_NAME = 'Кофейный паспорт'
+# Ссылки из писем gotrue строит как origin(API_EXTERNAL_URL) + URLPath — без учёта
+# префикса /supabase, который nginx срезает перед envoy. Поэтому URLPath должен
+# включать /supabase сам, иначе ссылка из письма уходит в Next.js и даёт 404
+# (диагностика 2026-12-06: email_confirmed_at не проставлялся, verify не доходил
+# до gotrue). Через /supabase/auth/v1/verify запрос проходит nginx -> envoy ->
+# gotrue /verify без apikey.
+MAILER_URLPATH = '/supabase/auth/v1/verify'
 
 CORE_KEYS = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS',
-             'SMTP_ADMIN_EMAIL', 'SMTP_SENDER_NAME', 'MAILER_AUTOCONFIRM']
+             'SMTP_ADMIN_EMAIL', 'SMTP_SENDER_NAME', 'MAILER_AUTOCONFIRM',
+             'MAILER_URLPATHS_INVITE', 'MAILER_URLPATHS_CONFIRMATION',
+             'MAILER_URLPATHS_RECOVERY', 'MAILER_URLPATHS_EMAIL_CHANGE']
 # Пишется, только если compose его пробрасывает или .env подключён через env_file.
 OPTIONAL_KEYS = ['MAILER_AUTOCONFIRM_SIGNUP']
 SECRET_LOGICAL = {'SMTP_USER', 'SMTP_PASS'}
@@ -239,6 +250,10 @@ def cmd_apply(port):
         'SMTP_ADMIN_EMAIL': SMTP_ADMIN_EMAIL,
         'SMTP_SENDER_NAME': SMTP_SENDER_NAME,
         'MAILER_AUTOCONFIRM': 'false',
+        'MAILER_URLPATHS_INVITE': MAILER_URLPATH,
+        'MAILER_URLPATHS_CONFIRMATION': MAILER_URLPATH,
+        'MAILER_URLPATHS_RECOVERY': MAILER_URLPATH,
+        'MAILER_URLPATHS_EMAIL_CHANGE': MAILER_URLPATH,
     }
     if mapping.get('MAILER_AUTOCONFIRM_SIGNUP') or env_file:
         desired['MAILER_AUTOCONFIRM_SIGNUP'] = 'false'
@@ -293,6 +308,10 @@ def cmd_apply(port):
         'GOTRUE_SMTP_ADMIN_EMAIL': SMTP_ADMIN_EMAIL,
         'GOTRUE_SMTP_SENDER_NAME': SMTP_SENDER_NAME,
         'GOTRUE_MAILER_AUTOCONFIRM': 'false',
+        'GOTRUE_MAILER_URLPATHS_INVITE': MAILER_URLPATH,
+        'GOTRUE_MAILER_URLPATHS_CONFIRMATION': MAILER_URLPATH,
+        'GOTRUE_MAILER_URLPATHS_RECOVERY': MAILER_URLPATH,
+        'GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE': MAILER_URLPATH,
     }
     if 'MAILER_AUTOCONFIRM_SIGNUP' in desired:
         expected['GOTRUE_MAILER_AUTOCONFIRM_SIGNUP'] = 'false'
