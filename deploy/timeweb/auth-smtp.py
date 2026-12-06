@@ -21,8 +21,9 @@
             465/2525/587/25 + контрольные TCP к 443 и другим SMTP-хостам — отличить
             «закрыты SMTP-порты наружу» от «хост недоступен».
   rollback — восстановить .env из бэкапа /opt/coffee-passport/backups/<argv[2]>/supabase.env
-            (по умолчанию — самый ранний auth-smtp-*) и recreate ТОЛЬКО auth. Состояние
-            до apply: GOTRUE_MAILER_AUTOCONFIRM=true, SMTP — внутренний supabase-mail.
+            (по умолчанию — самый ранний auth-smtp-*) и recreate ТОЛЬКО auth. Состояние —
+            содержимое выбранного бэкапа; GOTRUE_MAILER_AUTOCONFIRM сверяется со значением
+            из него (бэкапы после apply содержат false — это валидно).
 
 user/pass для apply приходят JSON по stdin: {"smtp_user": "...", "smtp_pass": "..."}.
 Значения user/pass нигде не печатаются (сверка — только OK/MISMATCH); smoke читает креды
@@ -76,6 +77,9 @@ CORE_KEYS = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS',
 # Пишется, только если compose его пробрасывает или .env подключён через env_file.
 OPTIONAL_KEYS = ['MAILER_AUTOCONFIRM_SIGNUP']
 SECRET_LOGICAL = {'SMTP_USER', 'SMTP_PASS'}
+# Маскирование по ИМЕНИ переменной: маппинг compose может дать произвольное имя
+# (напр. DASHAMAIL_SMTP_USER), точного совпадения с SMTP_USER/PASS мало (ревью PR #198).
+SECRET_NAME = re.compile(r'USER|PASS|SECRET|TOKEN|KEY')
 INTERESTING = re.compile(r'MAILER|SMTP|SITE_URL')
 
 
@@ -125,10 +129,22 @@ def resolve_names(mapping, env_file, keys):
 
 
 def mask_value(key, value):
-    logical = key[len('GOTRUE_'):] if key.startswith('GOTRUE_') else key
-    if logical in SECRET_LOGICAL:
+    if SECRET_NAME.search(key):
         return '***set***' if value else '<empty>'
     return value
+
+
+def secret_values(env):
+    """Значения всех секретных по имени переменных — вырезать из любого вывода,
+    где бы они ни всплыли (логи контейнера, нестандартные имена). Короче 4 символов
+    не берём: замена короткой строки исковеркала бы весь вывод."""
+    return {v for k, v in env.items() if SECRET_NAME.search(k) and len(v) >= 4}
+
+
+def scrub(text, values):
+    for value in sorted(values, key=len, reverse=True):
+        text = text.replace(value, '***')
+    return text
 
 
 def read_env_lines():
@@ -167,11 +183,11 @@ def container_env(cid, name):
     return result.stdout.strip() if result.returncode == 0 else ''
 
 
-def print_container_env(inspect_data):
+def print_container_env(inspect_data, secrets=frozenset()):
     for line in inspect_data['Config']['Env']:
         key, _, value = line.partition('=')
         if INTERESTING.search(key):
-            print(f'  {key}={mask_value(key, value)}')
+            print(f'  {key}={scrub(mask_value(key, value), secrets)}')
 
 
 def do_backup():
@@ -195,6 +211,11 @@ def cmd_inspect():
     texts = compose_texts()
     mapping = build_mapping(texts)
     env_file = auth_uses_env_file(texts)
+    cid = container_id()
+    data = docker_inspect(cid)
+    # Значения секретов (из .env и env контейнера) вырезаем из всего вывода ниже.
+    container_map = dict(line.partition('=')[::2] for line in data['Config']['Env'])
+    secrets = secret_values(read_env_file(ENV_FILE)) | secret_values(container_map)
     print('== compose: маппинг GOTRUE_* -> .env')
     for key in CORE_KEYS + OPTIONAL_KEYS:
         target = mapping[key] or ('env_file (.env целиком)' if env_file else 'NOT MAPPED')
@@ -203,9 +224,7 @@ def cmd_inspect():
     for line in read_env_lines():
         key, sep, value = line.partition('=')
         if sep and INTERESTING.search(key):
-            print(f'  {key}={mask_value(key, value)}')
-    cid = container_id()
-    data = docker_inspect(cid)
+            print(f'  {key}={scrub(mask_value(key, value), secrets)}')
     state = data['State']
     print('== контейнер auth')
     print(f'  image: {data["Config"]["Image"]}')
@@ -214,7 +233,7 @@ def cmd_inspect():
     if 'Health' in state:
         print(f'  health: {state["Health"]["Status"]}')
     print('== env контейнера (только MAILER/SMTP/SITE_URL, секреты маскированы)')
-    print_container_env(data)
+    print_container_env(data, secrets)
     print('== app .env.local')
     pilot = '<unset>'
     if APP_ENV_FILE.exists():
@@ -226,8 +245,8 @@ def cmd_inspect():
     print('== auth logs (последние 30 строк)')
     logs = subprocess.run(['docker', 'logs', '--tail', '30', cid],
                           capture_output=True, text=True)
-    sys.stdout.write(logs.stdout)
-    sys.stderr.write(logs.stderr)
+    sys.stdout.write(scrub(logs.stdout, secrets))
+    sys.stderr.write(scrub(logs.stderr, secrets))
 
 
 def cmd_backup():
@@ -409,9 +428,13 @@ def cmd_smoke(run_id):
             code, _ = smtp.mail(sender)
             if code >= 300:
                 raise smtplib.SMTPException(f'MAIL FROM {code}')
-            code, _ = smtp.rcpt(email)
+            code, reply = smtp.rcpt(email)
             if code >= 300:
-                print(f'SMTP RCPT -> {code} (релей не принял example.com — не фатально)')
+                # Отказ получателя = письмо не ушло; «SMOKE OK» после этого — ложный
+                # (ревью PR #198). Фатально, с ответом релея в причину.
+                print(f'SMTP RCPT -> {code} {reply.decode(errors="replace") if reply else ""}: '
+                      'релей отклонил получателя — письмо не отправлено')
+                failed = True
             else:
                 code, reply = smtp.data(body_text.encode())
                 print(f'SMTP DATA -> {code} {reply.decode(errors="replace") if reply else ""}')
@@ -518,9 +541,19 @@ def cmd_rollback(backup_name):
     env = dict(line.partition('=')[::2] for line in data['Config']['Env'])
     print('== env контейнера после rollback:')
     print_container_env(data)
-    # До apply на пилоте autoconfirm был включён (зафиксировано inspect 2026-12-04).
-    if env.get('GOTRUE_MAILER_AUTOCONFIRM') != 'true':
-        fail('GOTRUE_MAILER_AUTOCONFIRM != true после rollback — проверить вручную')
+    # Ожидание — из восстановленного бэкапа, а не константа: бэкапы после apply
+    # содержат AUTOCONFIRM=false, и это валидное состояние (ревью PR #198).
+    mapping = build_mapping(compose_texts())
+    name = mapping.get('MAILER_AUTOCONFIRM') or 'GOTRUE_MAILER_AUTOCONFIRM'
+    expected = read_env_file(ENV_FILE).get(name)
+    got = env.get('GOTRUE_MAILER_AUTOCONFIRM')
+    if expected is None:
+        print(f'== GOTRUE_MAILER_AUTOCONFIRM: ключа {name} в бэкапе нет — сверка пропущена')
+    elif got != expected:
+        fail(f'GOTRUE_MAILER_AUTOCONFIRM={got!r} после rollback != {expected!r} '
+             'из восстановленного бэкапа — проверить вручную')
+    else:
+        print(f'== GOTRUE_MAILER_AUTOCONFIRM={got!r} — совпал с бэкапом')
     print('ROLLBACK OK')
 
 
