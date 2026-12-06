@@ -1,0 +1,133 @@
+name: auth-smtp
+# SMTP-релей DashaMail для Supabase Auth (gotrue) + обязательное подтверждение email при регистрации.
+# mode=inspect — только чтение: маппинг GOTRUE_* -> .env в compose, mailer/SMTP-ключи .env и env
+#   контейнера auth (user/pass маскируются), статус контейнера, хвост логов auth,
+#   NEXT_PUBLIC_PILOT_DEMO_ENABLED приложения.
+# mode=backup — копия .env и compose-файлов в /opt/coffee-passport/backups/auth-smtp-<UTC>/.
+# mode=apply — бэкап + запись SMTP-конфига DashaMail, MAILER_AUTOCONFIRM=false,
+#   MAILER_URLPATHS_* (с префиксом /supabase — иначе ссылка из письма 404) и SITE_URL
+#   (/auth/confirmed, статика на nginx) в .env + recreate ТОЛЬКО контейнера auth
+#   (up -d --no-deps auth) + сверка env контейнера + внешний health.
+# mode=smoke — сквозная проверка релея без владельца: временная учётка → /auth/v1/recover →
+#   строки mail/smtp/error в логах auth → прямой SMTP-сеанс кредами контейнера → учётка удалена.
+# mode=logs — хвост логов auth через scrub секретов контейнера (шаг после apply; ревью PR #198).
+# smtp_port: 465 (SSL; при таймауте — 2525, STARTTLS).
+# Секреты DASHAMAIL_SMTP_USER/PASS уходят на сервер stdin-JSON (паттерн provision-cabinets),
+# в лог не печатаются; весь вывод сервера — через scripts/ops/redact.mjs.
+# Запуск: gh workflow run auth-smtp --ref <ветка> -f mode=inspect
+# PR — только синтаксис скриптов, сервер не трогает (так workflow регистрируется для запуска с ветки).
+on:
+  pull_request:
+    paths:
+      - .github/workflows/auth-smtp.yml
+      - deploy/timeweb/auth-smtp.py
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect | backup | apply | smoke | probe | rollback | logs"
+        default: inspect
+      smtp_port:
+        description: "SMTP-порт для apply (465 = SSL; 2525 = STARTTLS)"
+        default: "465"
+      backup_name:
+        description: "rollback: имя бэкапа auth-smtp-<UTC> (пусто — самый ранний)"
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: auth-smtp
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  auth-smtp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MODE: ${{ inputs.mode }}
+      SMTP_PORT: ${{ inputs.smtp_port }}
+      BACKUP_NAME: ${{ inputs.backup_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate input
+        run: |
+          python3 -m py_compile deploy/timeweb/auth-smtp.py
+          case "$MODE" in ""|inspect|backup|apply|smoke|probe|rollback|logs) ;; *) echo "::error::mode: inspect | backup | apply | smoke | probe | rollback | logs"; exit 1;; esac
+          # На pull_request inputs пустые — порт проверяем по дефолту.
+          SMTP_PORT="${SMTP_PORT:-465}"
+          [[ "$SMTP_PORT" =~ ^[0-9]{2,5}$ ]] || { echo "::error::smtp_port: 2–5 цифр"; exit 1; }
+          [[ "$BACKUP_NAME" =~ ^(auth-smtp-[0-9T]+Z(-[0-9]+)?)?$ ]] || { echo "::error::backup_name: auth-smtp-<UTC-метка>"; exit 1; }
+      - uses: ./.github/actions/ssh-setup
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: upload auth-smtp script
+        if: github.event_name == 'workflow_dispatch'
+        id: remote
+        run: |
+          remote=$(ssh prod 'mktemp /tmp/auth-smtp.XXXXXX')
+          # Путь — до scp: если загрузка упадёт, cleanup всё равно удалит файл.
+          echo "path=$remote" >> "$GITHUB_OUTPUT"
+          scp -q deploy/timeweb/auth-smtp.py "prod:$remote"
+      - name: inspect
+        if: inputs.mode == 'inspect'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} inspect" 2>&1 | node scripts/ops/redact.mjs
+      - name: backup
+        if: inputs.mode == 'backup'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} backup" 2>&1 | node scripts/ops/redact.mjs
+      - name: smtp payload
+        if: inputs.mode == 'apply'
+        env:
+          SMTP_USER: ${{ secrets.DASHAMAIL_SMTP_USER }}
+          SMTP_PASS: ${{ secrets.DASHAMAIL_SMTP_PASS }}
+        run: |
+          umask 077
+          [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ] || { echo "::error::DASHAMAIL_SMTP_USER/PASS не заданы"; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          with open(os.environ['RUNNER_TEMP'] + '/smtp.json', 'w') as out:
+              json.dump({'smtp_user': os.environ['SMTP_USER'], 'smtp_pass': os.environ['SMTP_PASS']}, out)
+          PY
+      - name: apply
+        if: inputs.mode == 'apply'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} apply '$SMTP_PORT'" < "$RUNNER_TEMP/smtp.json" 2>&1 | node scripts/ops/redact.mjs
+      - name: auth health (снаружи)
+        if: inputs.mode == 'apply'
+        run: |
+          end=$((SECONDS + 120)); i=0
+          while [ $SECONDS -lt $end ]; do
+            i=$((i + 1))
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "https://coffeepassport.ru/supabase/auth/v1/health" 2>/dev/null || true)
+            echo "try $i: HTTP $code"
+            # 200 или 401 (Envoy без apikey) — шлюз жив и маршрут до gotrue на месте.
+            if [ "$code" = 200 ] || [ "$code" = 401 ]; then echo "auth gateway ok ($code)"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::auth gateway не отвечает 200/401 за 2 минуты после apply"; exit 1
+      - name: auth logs после apply
+        if: inputs.mode == 'apply'
+        run: |
+          ssh prod "python3 ${{ steps.remote.outputs.path }} logs" 2>&1 | node scripts/ops/redact.mjs
+      - name: smoke
+        if: inputs.mode == 'smoke'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} smoke '$GITHUB_RUN_ID'" 2>&1 | node scripts/ops/redact.mjs
+      - name: probe
+        if: inputs.mode == 'probe'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} probe" 2>&1 | node scripts/ops/redact.mjs
+      - name: rollback
+        if: inputs.mode == 'rollback'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} rollback '$BACKUP_NAME'" 2>&1 | node scripts/ops/redact.mjs
+      - name: cleanup
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          # Без -e: каждая команда уборки выполняется, даже если предыдущая упала; итог — по худшей.
+          set +e
+          rc=0
+          remote="${{ steps.remote.outputs.path }}"
+          if [ -n "$remote" ]; then
+            ssh prod "rm -f $remote" || rc=1
+          fi
+          rm -f "$RUNNER_TEMP/smtp.json" || rc=1
+          exit $rc
