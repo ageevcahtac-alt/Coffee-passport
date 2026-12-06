@@ -1,0 +1,66 @@
+name: xo-store-deploy-key
+# Одноразовый workflow: добавить публичный deploy-ключ магазина xo-coffee
+# (комментарий xo-store-deploy-gha) в /root/.ssh/authorized_keys прода.
+# Идемпотентно: строка с таким комментарием не дублируется. Существующие ключи
+# и любые другие файлы сервера не меняются — только append одной строки.
+# Дополнительно печатает ssh-keyscan хоста (публичные host-ключи) — для
+# DEPLOY_KNOWN_HOSTS репозитория магазина. Вывод сервера — через redact.
+# Запуск: gh workflow run xo-store-deploy-key --ref chore/xo-store-deploy-key -f pubkey=<base64-часть ключа>
+# PR — только проверка синтаксиса (так workflow регистрируется для запуска с ветки).
+on:
+  pull_request:
+    paths:
+      - .github/workflows/xo-store-deploy-key.yml
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "base64-часть ed25519 публичного ключа (AAAAC3NzaC1lZDI1NTE5AAAAI...)"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: xo-store-deploy-key
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  add-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBKEY: ${{ inputs.pubkey }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: yaml syntax
+        if: github.event_name == 'pull_request'
+        run: python3 -c "import yaml; yaml.safe_load(open('.github/workflows/xo-store-deploy-key.yml')); print('yaml ok')"
+      - name: validate pubkey
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          [[ "$PUBKEY" =~ ^AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/=]{20,}$ ]] || { echo "::error::pubkey: ожидается base64-часть ed25519-ключа"; exit 1; }
+      - uses: ./.github/actions/ssh-setup
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: add key to authorized_keys (idempotent)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          LINE="no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 $PUBKEY xo-store-deploy-gha"
+          ssh prod "
+            AK=/root/.ssh/authorized_keys
+            if grep -qF 'xo-store-deploy-gha' \"\$AK\"; then
+              echo 'already present, not duplicating'
+            else
+              printf '%s\n' '$LINE' >> \"\$AK\" && echo 'key appended'
+            fi
+            printf 'count='
+            grep -c 'xo-store-deploy-gha' \"\$AK\"
+            grep -F 'xo-store-deploy-gha' \"\$AK\" | cut -d' ' -f2-4 > /tmp/xo-store-deploy-key.pub
+            ssh-keygen -lf /tmp/xo-store-deploy-key.pub
+            rm -f /tmp/xo-store-deploy-key.pub
+          " 2>&1 | node scripts/ops/redact.mjs
+      - name: ssh-keyscan host keys (public)
+        if: github.event_name == 'workflow_dispatch'
+        run: ssh-keyscan -T 10 147.45.102.186 2>/dev/null | grep -E 'ssh-(ed25519|rsa)'
