@@ -10,6 +10,7 @@ name: auth-smtp
 #   (up -d --no-deps auth) + сверка env контейнера + внешний health.
 # mode=smoke — сквозная проверка релея без владельца: временная учётка → /auth/v1/recover →
 #   строки mail/smtp/error в логах auth → прямой SMTP-сеанс кредами контейнера → учётка удалена.
+# mode=logs — хвост логов auth через scrub секретов контейнера (шаг после apply; ревью PR #198).
 # smtp_port: 465 (SSL; при таймауте — 2525, STARTTLS).
 # Секреты DASHAMAIL_SMTP_USER/PASS уходят на сервер stdin-JSON (паттерн provision-cabinets),
 # в лог не печатаются; весь вывод сервера — через scripts/ops/redact.mjs.
@@ -23,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "inspect | backup | apply | smoke | probe | rollback"
+        description: "inspect | backup | apply | smoke | probe | rollback | logs"
         default: inspect
       smtp_port:
         description: "SMTP-порт для apply (465 = SSL; 2525 = STARTTLS)"
@@ -52,7 +53,7 @@ jobs:
       - name: validate input
         run: |
           python3 -m py_compile deploy/timeweb/auth-smtp.py
-          case "$MODE" in ""|inspect|backup|apply|smoke|probe|rollback) ;; *) echo "::error::mode: inspect | backup | apply | smoke | probe | rollback"; exit 1;; esac
+          case "$MODE" in ""|inspect|backup|apply|smoke|probe|rollback|logs) ;; *) echo "::error::mode: inspect | backup | apply | smoke | probe | rollback | logs"; exit 1;; esac
           # На pull_request inputs пустые — порт проверяем по дефолту.
           SMTP_PORT="${SMTP_PORT:-465}"
           [[ "$SMTP_PORT" =~ ^[0-9]{2,5}$ ]] || { echo "::error::smtp_port: 2–5 цифр"; exit 1; }
@@ -108,7 +109,7 @@ jobs:
       - name: auth logs после apply
         if: inputs.mode == 'apply'
         run: |
-          ssh prod "docker logs --since 15m \$(cd /opt/coffee-passport/supabase && docker compose -f docker-compose.yml -f docker-compose.local.yml ps -q auth) 2>&1 | tail -60" 2>&1 | node scripts/ops/redact.mjs
+          ssh prod "python3 ${{ steps.remote.outputs.path }} logs" 2>&1 | node scripts/ops/redact.mjs
       - name: smoke
         if: inputs.mode == 'smoke'
         run: ssh prod "python3 ${{ steps.remote.outputs.path }} smoke '$GITHUB_RUN_ID'" 2>&1 | node scripts/ops/redact.mjs

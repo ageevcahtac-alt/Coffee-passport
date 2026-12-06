@@ -20,6 +20,8 @@
   probe   — сетевая диагностика (только чтение): DNS smtps.dashasender.ru, TCP-connect к
             465/2525/587/25 + контрольные TCP к 443 и другим SMTP-хостам — отличить
             «закрыты SMTP-порты наружу» от «хост недоступен».
+  logs    — хвост логов auth (последние 60 строк за since, по умолчанию 15m) через scrub
+            секретов — для шага workflow «auth logs после apply».
   rollback — восстановить .env из бэкапа /opt/coffee-passport/backups/<argv[2]>/supabase.env
             (по умолчанию — самый ранний auth-smtp-*) и recreate ТОЛЬКО auth. Состояние —
             содержимое выбранного бэкапа; GOTRUE_MAILER_AUTOCONFIRM сверяется со значением
@@ -136,9 +138,9 @@ def mask_value(key, value):
 
 def secret_values(env):
     """Значения всех секретных по имени переменных — вырезать из любого вывода,
-    где бы они ни всплыли (логи контейнера, нестандартные имена). Короче 4 символов
-    не берём: замена короткой строки исковеркала бы весь вывод."""
-    return {v for k, v in env.items() if SECRET_NAME.search(k) and len(v) >= 4}
+    где бы они ни всплыли (логи контейнера, нестандартные имена, свободный текст
+    ошибок и ответов релея). Любые непустые, без фильтра длины (ревью PR #198, р.2)."""
+    return {v for k, v in env.items() if SECRET_NAME.search(k) and v}
 
 
 def scrub(text, values):
@@ -187,7 +189,8 @@ def print_container_env(inspect_data, secrets=frozenset()):
     for line in inspect_data['Config']['Env']:
         key, _, value = line.partition('=')
         if INTERESTING.search(key):
-            print(f'  {key}={scrub(mask_value(key, value), secrets)}')
+            # scrub и по имени ключа: секрет может оказаться в имени переменной.
+            print(f'  {scrub(key, secrets)}={scrub(mask_value(key, value), secrets)}')
 
 
 def do_backup():
@@ -215,7 +218,7 @@ def cmd_inspect():
     data = docker_inspect(cid)
     # Значения секретов (из .env и env контейнера) вырезаем из всего вывода ниже.
     container_map = dict(line.partition('=')[::2] for line in data['Config']['Env'])
-    secrets = secret_values(read_env_file(ENV_FILE)) | secret_values(container_map)
+    secret_vals = secret_values(read_env_file(ENV_FILE)) | secret_values(container_map)
     print('== compose: маппинг GOTRUE_* -> .env')
     for key in CORE_KEYS + OPTIONAL_KEYS:
         target = mapping[key] or ('env_file (.env целиком)' if env_file else 'NOT MAPPED')
@@ -224,7 +227,7 @@ def cmd_inspect():
     for line in read_env_lines():
         key, sep, value = line.partition('=')
         if sep and INTERESTING.search(key):
-            print(f'  {key}={scrub(mask_value(key, value), secrets)}')
+            print(f'  {scrub(key, secret_vals)}={scrub(mask_value(key, value), secret_vals)}')
     state = data['State']
     print('== контейнер auth')
     print(f'  image: {data["Config"]["Image"]}')
@@ -233,7 +236,7 @@ def cmd_inspect():
     if 'Health' in state:
         print(f'  health: {state["Health"]["Status"]}')
     print('== env контейнера (только MAILER/SMTP/SITE_URL, секреты маскированы)')
-    print_container_env(data, secrets)
+    print_container_env(data, secret_vals)
     print('== app .env.local')
     pilot = '<unset>'
     if APP_ENV_FILE.exists():
@@ -245,12 +248,25 @@ def cmd_inspect():
     print('== auth logs (последние 30 строк)')
     logs = subprocess.run(['docker', 'logs', '--tail', '30', cid],
                           capture_output=True, text=True)
-    sys.stdout.write(scrub(logs.stdout, secrets))
-    sys.stderr.write(scrub(logs.stderr, secrets))
+    sys.stdout.write(scrub(logs.stdout, secret_vals))
+    sys.stderr.write(scrub(logs.stderr, secret_vals))
 
 
 def cmd_backup():
     do_backup()
+
+
+def cmd_logs(since):
+    """Хвост логов auth через scrub секретов — шаг workflow после apply (ревью PR #198, р.2)."""
+    if not re.fullmatch(r'[0-9]{1,4}[smh]', since):
+        fail('logs: since в формате 30s/15m/2h')
+    cid = container_id()
+    container_map = dict(line.partition('=')[::2] for line in docker_inspect(cid)['Config']['Env'])
+    secret_vals = secret_values(read_env_file(ENV_FILE)) | secret_values(container_map)
+    logs = subprocess.run(['docker', 'logs', '--since', since, cid],
+                          capture_output=True, text=True)
+    out = '\n'.join((logs.stdout + logs.stderr).splitlines()[-60:])
+    sys.stdout.write(scrub(out, secret_vals) + '\n')
 
 
 def cmd_apply(port):
@@ -387,6 +403,13 @@ def cmd_smoke(run_id):
     sender = container_env(cid, 'GOTRUE_SMTP_ADMIN_EMAIL')
     if not all([host, port, user, password, sender]):
         fail('auth-контейнер без SMTP-конфига — сначала apply')
+    # Всё, что smoke печатает из внешних текстов (логи auth, ответы релея, тела
+    # ошибок API), прогоняется через scrub: секрет может всплыть в свободном
+    # тексте без имени переменной (ревью PR #198, раунд 2). Имя secret_vals —
+    # чтобы не затенять модуль secrets (token_hex ниже).
+    container_map = dict(line.partition('=')[::2] for line in docker_inspect(cid)['Config']['Env'])
+    secret_vals = (secret_values(app) | secret_values(read_env_file(ENV_FILE))
+                   | secret_values(container_map))
     print(f'== релей из env контейнера: {host}:{port} (user/pass не печатаются)')
 
     email = f'auth-smtp-smoke-{run_id}@example.com'
@@ -400,7 +423,8 @@ def cmd_smoke(run_id):
     since = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     try:
         status, body = supabase_call('POST', base + '/auth/v1/recover', {'email': email}, token=anon)
-        print(f'POST /auth/v1/recover -> HTTP {status}' + (f' {body}' if status >= 300 else ''))
+        print(f'POST /auth/v1/recover -> HTTP {status}'
+              + (f' {scrub(str(body), secret_vals)}' if status >= 300 else ''))
         failed = failed or status >= 300
         time.sleep(3)
         logs = subprocess.run(COMPOSE + ['logs', '--no-color', '--since', since, 'auth'],
@@ -408,7 +432,7 @@ def cmd_smoke(run_id):
         mail_lines = [line for line in logs.splitlines()
                       if any(w in line.lower() for w in ('mail', 'smtp', 'recover', '"level":"error"'))]
         for line in mail_lines:
-            print('auth log:', line[:400])
+            print('auth log:', scrub(line[:400], secret_vals))
         if any('"level":"error"' in line or 'error' in line.lower() for line in mail_lines):
             print('FAIL в логах auth есть ошибки отправки')
             failed = True
@@ -432,12 +456,14 @@ def cmd_smoke(run_id):
             if code >= 300:
                 # Отказ получателя = письмо не ушло; «SMOKE OK» после этого — ложный
                 # (ревью PR #198). Фатально, с ответом релея в причину.
-                print(f'SMTP RCPT -> {code} {reply.decode(errors="replace") if reply else ""}: '
+                print(f'SMTP RCPT -> {code} '
+                      f'{scrub(reply.decode(errors="replace"), secret_vals) if reply else ""}: '
                       'релей отклонил получателя — письмо не отправлено')
                 failed = True
             else:
                 code, reply = smtp.data(body_text.encode())
-                print(f'SMTP DATA -> {code} {reply.decode(errors="replace") if reply else ""}')
+                print(f'SMTP DATA -> {code} '
+                      f'{scrub(reply.decode(errors="replace"), secret_vals) if reply else ""}')
                 if code != 250:
                     failed = True
     finally:
@@ -519,9 +545,13 @@ def cmd_rollback(backup_name):
             fail('backup_name: ожидается auth-smtp-<UTC-метка>')
         src = BACKUP_ROOT / backup_name / 'supabase.env'
     else:
-        backups = sorted(p for p in BACKUP_ROOT.glob('auth-smtp-*/supabase.env'))
+        backups = list(BACKUP_ROOT.glob('auth-smtp-*/supabase.env'))
         if not backups:
             fail('бэкапы auth-smtp-* не найдены')
+        # Самый ранний — по mtime каталога бэкапа, при равенстве — по имени:
+        # лексикографически '...Z-2/...' < '...Z/...' ('-' < '/'), и сортировка
+        # путей выбирала более поздний бэкап (ревью PR #198, раунд 2).
+        backups.sort(key=lambda p: (p.parent.stat().st_mtime, p.parent.name))
         src = backups[0]
     if not src.exists():
         fail(f'бэкап не найден: {src}')
@@ -559,9 +589,9 @@ def cmd_rollback(backup_name):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ('inspect', 'backup', 'apply', 'smoke', 'probe',
-                                                'rollback'):
+                                                'rollback', 'logs'):
         fail('usage: auth-smtp.py inspect|backup|apply [smtp_port]|smoke <run_id>|probe'
-             '|rollback [backup_name]')
+             '|rollback [backup_name]|logs [since]')
     os.umask(0o077)
     mode = sys.argv[1]
     if mode == 'inspect':
@@ -570,6 +600,8 @@ def main():
         cmd_backup()
     elif mode == 'probe':
         cmd_probe()
+    elif mode == 'logs':
+        cmd_logs(sys.argv[2] if len(sys.argv) > 2 else '15m')
     elif mode == 'rollback':
         cmd_rollback(sys.argv[2] if len(sys.argv) > 2 else '')
     elif mode == 'smoke':
