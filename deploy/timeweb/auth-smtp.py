@@ -7,9 +7,10 @@
             env контейнера auth (user/pass маскируются), статус контейнера, хвост логов,
             флаг NEXT_PUBLIC_PILOT_DEMO_ENABLED приложения.
   backup  — копия .env и compose-файлов в /opt/coffee-passport/backups/auth-smtp-<UTC>/.
-  apply   — backup + запись SMTP-конфига DashaMail, MAILER_AUTOCONFIRM=false и
+  apply   — backup + запись SMTP-конфига DashaMail, MAILER_AUTOCONFIRM=false,
             MAILER_URLPATHS_*=/supabase/auth/v1/verify (префикс /supabase обязателен —
-            gotrue строит ссылки из писем как origin(API_EXTERNAL_URL)+URLPath) в .env +
+            gotrue строит ссылки из писем как origin(API_EXTERNAL_URL)+URLPath) и
+            SITE_URL=/auth/confirmed (лендинг после /verify, статика на nginx) в .env +
             recreate ТОЛЬКО контейнера auth (docker compose up -d --no-deps auth) +
             сверка env контейнера. Порт — argv[2] (по умолчанию 465, SSL; 2525 — STARTTLS).
   smoke   — сквозная проверка SMTP без владельца: временная учётка (admin API,
@@ -61,15 +62,21 @@ SMTP_SENDER_NAME = 'Кофейный паспорт'
 # до gotrue). Через /supabase/auth/v1/verify запрос проходит nginx -> envoy ->
 # gotrue /verify без apikey.
 MAILER_URLPATH = '/supabase/auth/v1/verify'
+# Куда gotrue редиректит после /verify: успех — #access_token=... (implicit) или
+# ?code=... (PKCE), ошибка — #error=.... Статическая страница на nginx
+# (deploy/timeweb/auth-confirmed.html): implicit показывает «почта подтверждена»,
+# ?code передаёт в /auth/callback приложения, #error — «ссылка недействительна».
+SITE_URL = 'https://coffeepassport.ru/auth/confirmed'
 
 CORE_KEYS = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS',
              'SMTP_ADMIN_EMAIL', 'SMTP_SENDER_NAME', 'MAILER_AUTOCONFIRM',
              'MAILER_URLPATHS_INVITE', 'MAILER_URLPATHS_CONFIRMATION',
-             'MAILER_URLPATHS_RECOVERY', 'MAILER_URLPATHS_EMAIL_CHANGE']
+             'MAILER_URLPATHS_RECOVERY', 'MAILER_URLPATHS_EMAIL_CHANGE',
+             'SITE_URL']
 # Пишется, только если compose его пробрасывает или .env подключён через env_file.
 OPTIONAL_KEYS = ['MAILER_AUTOCONFIRM_SIGNUP']
 SECRET_LOGICAL = {'SMTP_USER', 'SMTP_PASS'}
-INTERESTING = re.compile(r'MAILER|SMTP')
+INTERESTING = re.compile(r'MAILER|SMTP|SITE_URL')
 
 
 def fail(message):
@@ -192,7 +199,7 @@ def cmd_inspect():
     for key in CORE_KEYS + OPTIONAL_KEYS:
         target = mapping[key] or ('env_file (.env целиком)' if env_file else 'NOT MAPPED')
         print(f'  GOTRUE_{key} -> {target}')
-    print('== .env (только MAILER/SMTP-ключи, секреты маскированы)')
+    print('== .env (только MAILER/SMTP/SITE_URL-ключи, секреты маскированы)')
     for line in read_env_lines():
         key, sep, value = line.partition('=')
         if sep and INTERESTING.search(key):
@@ -206,7 +213,7 @@ def cmd_inspect():
           f'restarts: {data["RestartCount"]}')
     if 'Health' in state:
         print(f'  health: {state["Health"]["Status"]}')
-    print('== env контейнера (только MAILER/SMTP, секреты маскированы)')
+    print('== env контейнера (только MAILER/SMTP/SITE_URL, секреты маскированы)')
     print_container_env(data)
     print('== app .env.local')
     pilot = '<unset>'
@@ -254,6 +261,7 @@ def cmd_apply(port):
         'MAILER_URLPATHS_CONFIRMATION': MAILER_URLPATH,
         'MAILER_URLPATHS_RECOVERY': MAILER_URLPATH,
         'MAILER_URLPATHS_EMAIL_CHANGE': MAILER_URLPATH,
+        'SITE_URL': SITE_URL,
     }
     if mapping.get('MAILER_AUTOCONFIRM_SIGNUP') or env_file:
         desired['MAILER_AUTOCONFIRM_SIGNUP'] = 'false'
@@ -312,6 +320,7 @@ def cmd_apply(port):
         'GOTRUE_MAILER_URLPATHS_CONFIRMATION': MAILER_URLPATH,
         'GOTRUE_MAILER_URLPATHS_RECOVERY': MAILER_URLPATH,
         'GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE': MAILER_URLPATH,
+        'GOTRUE_SITE_URL': SITE_URL,
     }
     if 'MAILER_AUTOCONFIRM_SIGNUP' in desired:
         expected['GOTRUE_MAILER_AUTOCONFIRM_SIGNUP'] = 'false'

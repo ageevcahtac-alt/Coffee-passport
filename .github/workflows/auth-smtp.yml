@@ -4,8 +4,10 @@ name: auth-smtp
 #   контейнера auth (user/pass маскируются), статус контейнера, хвост логов auth,
 #   NEXT_PUBLIC_PILOT_DEMO_ENABLED приложения.
 # mode=backup — копия .env и compose-файлов в /opt/coffee-passport/backups/auth-smtp-<UTC>/.
-# mode=apply — бэкап + запись SMTP-конфига DashaMail и MAILER_AUTOCONFIRM=false в .env + recreate
-#   ТОЛЬКО контейнера auth (up -d --no-deps auth) + сверка env контейнера + внешний health.
+# mode=apply — бэкап + запись SMTP-конфига DashaMail, MAILER_AUTOCONFIRM=false,
+#   MAILER_URLPATHS_* (с префиксом /supabase — иначе ссылка из письма 404) и SITE_URL
+#   (/auth/confirmed, статика на nginx) в .env + recreate ТОЛЬКО контейнера auth
+#   (up -d --no-deps auth) + сверка env контейнера + внешний health.
 # mode=smoke — сквозная проверка релея без владельца: временная учётка → /auth/v1/recover →
 #   строки mail/smtp/error в логах auth → прямой SMTP-сеанс кредами контейнера → учётка удалена.
 # smtp_port: 465 (SSL; при таймауте — 2525, STARTTLS).

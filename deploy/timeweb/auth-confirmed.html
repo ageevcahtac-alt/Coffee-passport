@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Статическая страница «почта подтверждена» — цель редиректа gotrue после
+     /supabase/auth/v1/verify (GOTRUE_SITE_URL=https://coffeepassport.ru/auth/confirmed).
+     Отдаётся nginx'ом (location = /auth/confirmed в nginx-domain.conf), вне Next.js —
+     чтобы не перевыкатывать приложение ради одного экрана.
+     gotrue возвращает: ?code=... (PKCE — обмен только в app, шлём на /auth/callback),
+     #access_token=...&type=... (implicit — email уже подтверждён на сервере),
+     #error=...&error_description=... (ссылка протухла/использована). -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Кофейный паспорт — подтверждение почты</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #f5f1ea; color: #2b2118;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .card {
+    max-width: 26rem; margin: 1rem; padding: 2rem; background: #fff;
+    border: 1px solid #e4dccd; border-radius: 1rem; text-align: center;
+    box-shadow: 0 0.5rem 2rem rgba(43, 33, 24, 0.08);
+  }
+  .badge { font-size: 2.5rem; line-height: 1; }
+  h1 { font-size: 1.35rem; margin: 0.75rem 0 0.5rem; }
+  p { margin: 0.25rem 0 0; color: #5c5145; font-size: 0.95rem; line-height: 1.45; }
+  .actions { margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  a.btn {
+    display: inline-block; padding: 0.65rem 1.4rem; border-radius: 0.6rem;
+    text-decoration: none; font-weight: 600; font-size: 0.95rem;
+  }
+  a.primary { background: #6f4e37; color: #fff; }
+  a.secondary { border: 1px solid #6f4e37; color: #6f4e37; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="state-ok" hidden>
+    <div class="badge">✅</div>
+    <h1 id="ok-title">Почта подтверждена</h1>
+    <p id="ok-text">Теперь можно войти в «Кофейный паспорт» со своим email и паролем.</p>
+    <div class="actions">
+      <a class="btn primary" href="/auth/login">Войти</a>
+      <a class="btn secondary" href="/">На главную</a>
+    </div>
+  </section>
+  <section id="state-error" hidden>
+    <div class="badge">⚠️</div>
+    <h1>Ссылка недействительна или истекла</h1>
+    <p id="error-text">Зарегистрируйтесь заново или запросите новое письмо.</p>
+    <div class="actions">
+      <a class="btn primary" href="/auth/login">Ко входу</a>
+      <a class="btn secondary" href="/">На главную</a>
+    </div>
+  </section>
+  <section id="state-neutral" hidden>
+    <div class="badge">☕</div>
+    <h1>Ссылка уже использована</h1>
+    <p>Если вы уже подтвердили почту — просто войдите. Иначе зарегистрируйтесь заново.</p>
+    <div class="actions">
+      <a class="btn primary" href="/auth/login">Войти</a>
+      <a class="btn secondary" href="/">На главную</a>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var query = new URLSearchParams(location.search);
+  var frag = new URLSearchParams(location.hash.replace(/^#/, ''));
+
+  // PKCE-флоу: код сессии обменивается только серверным роутом приложения.
+  var code = query.get('code');
+  if (code) {
+    location.replace('/auth/callback?code=' + encodeURIComponent(code));
+    return;
+  }
+
+  var error = frag.get('error') || query.get('error');
+  var accessToken = frag.get('access_token');
+
+  // Токены сессии не должны оставаться в адресной строке (история, скриншоты).
+  if (location.hash) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  if (error) {
+    var desc = frag.get('error_description') || query.get('error_description');
+    if (desc) document.getElementById('error-text').textContent = desc;
+    document.getElementById('state-error').hidden = false;
+    return;
+  }
+  if (accessToken) {
+    if (frag.get('type') === 'recovery') {
+      document.getElementById('ok-title').textContent = 'Ссылка подтверждена';
+      document.getElementById('ok-text').textContent =
+        'Войдите, чтобы задать новый пароль.';
+    }
+    document.getElementById('state-ok').hidden = false;
+    return;
+  }
+  document.getElementById('state-neutral').hidden = false;
+})();
+</script>
+</body>
+</html>
