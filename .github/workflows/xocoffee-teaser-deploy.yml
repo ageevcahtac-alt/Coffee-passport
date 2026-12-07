@@ -7,9 +7,14 @@ name: xocoffee-teaser-deploy
 # default_server на 80), потом vhost с 443 — иначе nginx -t упадёт на
 # отсутствующих файлах сертификата. Продление — существующий
 # coffee-passport-cert-renew.timer (тот же webroot /var/www/coffee-passport-acme).
-# Запуск: gh workflow run xocoffee-teaser-deploy.yml --ref ops/xocoffee-teaser-deploy
+# Запуск: gh workflow run xocoffee-teaser-deploy.yml (после мержа в main) или
+# автоматически из PR, который меняет этот файл (workflow_dispatch для нового
+# файла вне default-ветки GitHub не регистрирует — поэтому триггер pull_request).
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/xocoffee-teaser-deploy.yml
 permissions:
   contents: read
 concurrency:
