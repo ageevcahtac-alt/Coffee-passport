@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signInWithPassword, signUpWithPassword } from './actions';
+import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), redirect: vi.fn(), revalidate: vi.fn(), profile: vi.fn(), signOut: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: {
@@ -32,16 +33,23 @@ describe('password actions return usable contextual errors', () => {
   });
   afterEach(() => vi.unstubAllEnvs());
   for (const [name, action] of [['login', signInWithPassword], ['signup', signUpWithPassword]] as const) {
-    it(`${name} shows error while preserving QR context`, async () => {
-      const form = new FormData();
+    // Регистрация требует обязательного согласия на обработку ПДн (152-ФЗ):
+    // без consent_pd action отказывает до вызова signUp, поэтому в signup-формы
+    // этих сценариев галочка проставлена (сама проверка — отдельный describe ниже).
+    const fill = (form: FormData) => {
       form.set('email', 'guest@example.test');
       form.set('password', 'invalid');
+      if (action === signUpWithPassword) form.set('consent_pd', 'on');
+      return form;
+    };
+    it(`${name} shows error while preserving QR context`, async () => {
+      const form = fill(new FormData());
       form.set('errorRedirect', '/auth/login?next=%2Fpassport%2FX');
       await expect(action(form)).rejects.toThrow('/auth/login?next=%2Fpassport%2FX&error=Invalid+credentials');
       expect(mocks.revalidate).not.toHaveBeenCalled();
     });
     it(`${name} rejects a crafted external error redirect`, async () => {
-      const form = new FormData();
+      const form = fill(new FormData());
       form.set('errorRedirect', 'https://evil.example');
       await expect(action(form)).rejects.toThrow('/?error=Invalid+credentials');
     });
@@ -49,10 +57,64 @@ describe('password actions return usable contextual errors', () => {
       mocks.auth.mockResolvedValue({ error: null });
       const form = new FormData();
       form.set('next', '/passport/X');
+      if (action === signUpWithPassword) form.set('consent_pd', 'on');
       await expect(action(form)).rejects.toThrow('/passport/X');
       expect(mocks.revalidate).toHaveBeenCalledWith('/', 'layout');
     });
   }
+});
+
+describe('signup consent on personal data (152-ФЗ)', () => {
+  const signup = (overrides: Record<string, string> = {}) => {
+    const form = new FormData();
+    form.set('email', 'consent@example.test');
+    form.set('password', 'fake-password');
+    form.set('next', '/journey');
+    for (const [key, value] of Object.entries(overrides)) form.set(key, value);
+    return form;
+  };
+
+  beforeEach(() => {
+    mocks.auth.mockReset().mockResolvedValue({ error: null });
+    mocks.redirect.mockReset().mockImplementation((path: string) => { throw new Error(path); });
+    mocks.revalidate.mockReset();
+  });
+
+  it('refuses signup without consent_pd before signUp is called', async () => {
+    const errorQuery = new URLSearchParams({ error: CONSENT_PD_REQUIRED_MESSAGE }).toString();
+    await expect(signUpWithPassword(signup())).rejects.toThrow(`/auth/login?${errorQuery}`);
+    expect(mocks.auth).not.toHaveBeenCalled();
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it('a crafted error redirect stays internal when consent is missing', async () => {
+    const errorQuery = new URLSearchParams({ error: CONSENT_PD_REQUIRED_MESSAGE }).toString();
+    await expect(signUpWithPassword(signup({ errorRedirect: 'https://evil.example' }))).rejects.toThrow(
+      `/?${errorQuery}`
+    );
+    expect(mocks.auth).not.toHaveBeenCalled();
+  });
+
+  it('passes consent metadata to signUp options.data (notifications off by default)', async () => {
+    await expect(signUpWithPassword(signup({ consent_pd: 'on' }))).rejects.toThrow('/loyalty');
+    expect(mocks.auth).toHaveBeenCalledTimes(1);
+    const credentials = mocks.auth.mock.calls[0][0];
+    expect(credentials.options.data).toEqual(
+      expect.objectContaining({
+        consent_pd_accepted: true,
+        consent_notifications: false,
+        consent_policy_version: '2026-12-07',
+      })
+    );
+    expect(Number.isNaN(Date.parse(credentials.options.data.consent_pd_at))).toBe(false);
+  });
+
+  it('passes notifications opt-in when the optional checkbox is checked', async () => {
+    await expect(
+      signUpWithPassword(signup({ consent_pd: 'on', consent_notifications: 'on' }))
+    ).rejects.toThrow('/loyalty');
+    expect(mocks.auth.mock.calls[0][0].options.data.consent_notifications).toBe(true);
+  });
 });
 
 describe('login lands every role straight in its cabinet', () => {

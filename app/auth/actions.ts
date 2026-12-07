@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { PILOT_STAFF_PASSWORD, PILOT_STAFF_ROLES, type PilotStaffRole } from '@/lib/auth/pilotStaff'
 import { authErrorPath, safeNextPath } from '@/lib/auth/safeRedirect'
+import { CONSENT_PD_REQUIRED_MESSAGE, consentSignupData } from '@/lib/auth/consent'
 import { TEMPORARY_PASSWORD_EXPIRED_MESSAGE, pendingBaristaBinding, temporaryPasswordState } from '@/lib/auth/temporaryPassword'
 import { grantPendingBaristaRights } from '@/lib/auth/grantBaristaRights'
 import { createAdminSupabaseClient } from '@/lib/supabase/adminClient'
@@ -90,9 +91,17 @@ export async function signUpWithPassword(formData: FormData) {
   const next = safeNextPath(String(formData.get('next') || '/'))
   const errorRedirect = safeNextPath(String(formData.get('errorRedirect') || '/auth/login'))
 
+  // 152-ФЗ: регистрация без согласия на обработку ПДн невозможна. Гард на
+  // сервере обязателен — прямой POST к action обошёл бы клиентские кнопку
+  // disabled и onSubmit-проверку (EnthusiastAuthForm).
+  if (formData.get('consent_pd') !== 'on') {
+    redirect(authErrorPath(errorRedirect, CONSENT_PD_REQUIRED_MESSAGE))
+  }
+
   const { error } = await supabase.auth.signUp({
     email,
     password,
+    options: { data: consentSignupData(formData) },
   })
 
   if (error) {

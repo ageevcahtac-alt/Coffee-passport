@@ -14,8 +14,12 @@ name: migration-test
 #     (первый счёт 100 ₽, затем 3000 ₽, is_own без счетов, идемпотентная
 #     повторная выставка, cancel → перевыставление, просрочка на чтении
 #     view'ом, массовая выставка всем активным, партнёр read-only).
+#   * 0055: зеркалирование согласий на обработку ПДн (152-ФЗ) из
+#     raw_user_meta_data в profiles — сработка триггера регистрации (согласие
+#     + guest_code 0051) и идемпотентность повторного наката.
 # SQL-харнесс и проверки — supabase/tests/profilesGuestCode/,
-# supabase/tests/cafeRatings/ и supabase/tests/partnerBilling/.
+# supabase/tests/cafeRatings/, supabase/tests/partnerBilling/ и
+# supabase/tests/profileConsent/.
 on:
   pull_request:
   push:
@@ -165,3 +169,49 @@ jobs:
           psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0054_partner_billing.sql
       - name: idempotency check
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/partnerBilling/idempotentCheck.sql
+
+  profile-consent:
+    # Интеграционный прогон миграции 0055 (зеркалирование согласий на обработку
+    # ПДн, 152-ФЗ) против настоящего Postgres 16 (сервис-контейнер, scratch-база —
+    # прод не трогаем). 0055 расширяет тело триггера регистрации из 0051
+    # (постоянный guest_code), поэтому порядок строгий: harness → 0051 → 0055
+    # → assert → snapshot → re-apply 0055 → assert ещё раз (функция жива после
+    # CREATE OR REPLACE) → idempotency check. SQL-харнесс и проверки —
+    # supabase/tests/profileConsent/.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGCONNECT: host=localhost port=5432 user=postgres password=postgres dbname=postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: harness (auth.users с raw_user_meta_data + profiles)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/harness.sql
+      - name: apply 0051 (гостевой код — база, которую 0055 расширяет)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0051_guest_code.sql
+      - name: apply 0055 (настоящий файл миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0055_profile_consent.sql
+      - name: assertions
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/assert.sql
+      - name: snapshot before re-apply
+        run: |
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 \
+            -c "create table public._consent_before_reapply as select id, guest_code, consent_pd_accepted, consent_pd_at, consent_notifications, consent_policy_version from public.profiles"
+      - name: re-apply 0055 (идемпотентность)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0055_profile_consent.sql
+      - name: assertions после повтора (триггер жива после CREATE OR REPLACE)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/assert.sql
+      - name: idempotency check
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/idempotentCheck.sql
