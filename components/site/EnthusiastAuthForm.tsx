@@ -44,8 +44,18 @@ export function EnthusiastAuthForm({
   const [consentNotifications, setConsentNotifications] = useState(false);
   const [consentError, setConsentError] = useState(false);
 
-  // Обход кнопки через клавиатуру (Enter в поле): без обязательного согласия
-  // сабмит обрезаем здесь — до server action дело не доходит (письмо не уходит).
+  // Обход кнопки через клавиатуру: с disabled-кнопкой браузер глушит implicit
+  // submission (Enter в поле ничего не шлёт), поэтому ловим Enter сами —
+  // показываем inline-ошибку, до server action дело по-прежнему не доходит.
+  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
+    if (event.key === 'Enter' && mode === 'signup' && !consentPd) {
+      event.preventDefault();
+      setConsentError(true);
+    }
+  }
+
+  // Обход кнопки через отправку формы (если браузер всё же решит сабмитить):
+  // без обязательного согласия сабмит обрезаем здесь — signUp не вызывается.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (mode !== 'signup' || consentPd) return;
     event.preventDefault();
@@ -76,6 +86,7 @@ export function EnthusiastAuthForm({
       <form
         action={mode === 'login' ? signInWithPassword : signUpWithPassword}
         onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="next" value={next} />

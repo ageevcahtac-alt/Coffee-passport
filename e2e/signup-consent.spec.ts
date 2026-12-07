@@ -15,7 +15,7 @@ const SUBMIT = 'Создать аккаунт энтузиаста';
 
 async function openSignup(page: Page): Promise<void> {
   await page.goto(SIGNUP_URL);
-  await expect(page.getByRole('checkbox', { name: /обработке персональных данных/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /обработки персональных данных/ })).toBeVisible();
 }
 
 test('без обязательной галочки: кнопка disabled, Enter не вызывает серверный action', async ({ page }) => {
@@ -35,7 +35,7 @@ test('без обязательной галочки: кнопка disabled, Ent
   });
   await page.locator('#enthusiast-password').press('Enter');
 
-  await expect(page.getByRole('alert')).toHaveText(
+  await expect(page.locator('#enthusiast-consent-pd-error')).toHaveText(
     'Подтвердите согласие на обработку персональных данных'
   );
   await page.waitForTimeout(500);
@@ -44,9 +44,12 @@ test('без обязательной галочки: кнопка disabled, Ent
 });
 
 test('с обязательной галочкой регистрация проходит и ведёт в /loyalty', async ({ page }) => {
+  // Локально серверный рендер с живой сессией может занимать ~20с
+  // (сетевой контур машины разработчика) — в CI быстро. Лимиты щедрые.
+  test.setTimeout(120_000);
   await openSignup(page);
 
-  await page.getByRole('checkbox', { name: /обработке персональных данных/ }).check();
+  await page.getByRole('checkbox', { name: /обработки персональных данных/ }).check();
   await expect(page.getByRole('button', { name: SUBMIT })).toBeEnabled();
 
   await page.locator('#enthusiast-email').fill(`consent-e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
@@ -57,5 +60,5 @@ test('с обязательной галочкой регистрация про
   // Дефолтный лендинг формы регистрации (app/auth/actions.ts): '/' или
   // '/journey' → '/loyalty'. Подтверждение email может быть включено —
   // редирект происходит в любом случае.
-  await expect(page).toHaveURL(/\/loyalty/);
+  await expect(page).toHaveURL(/\/loyalty/, { timeout: 90_000 });
 });
