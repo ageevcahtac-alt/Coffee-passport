@@ -78,9 +78,11 @@ begin
         'enthusiast',
         new.email,
         v_code,
-        (new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true',
+        -- jsonb NULL или отсутствие ключа дают NULL, а не false —
+        -- NOT NULL колонка требует coalesce (CI job profile-consent).
+        coalesce((new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true', false),
         public._consent_ts(new.raw_user_meta_data ->> 'consent_pd_at'),
-        (new.raw_user_meta_data ->> 'consent_notifications') = 'true',
+        coalesce((new.raw_user_meta_data ->> 'consent_notifications') = 'true', false),
         nullif(new.raw_user_meta_data ->> 'consent_policy_version', '')
       )
       on conflict (id) do nothing;
@@ -99,9 +101,9 @@ begin
             new.id,
             'enthusiast',
             new.email,
-            (new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true',
+            coalesce((new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true', false),
             public._consent_ts(new.raw_user_meta_data ->> 'consent_pd_at'),
-            (new.raw_user_meta_data ->> 'consent_notifications') = 'true',
+            coalesce((new.raw_user_meta_data ->> 'consent_notifications') = 'true', false),
             nullif(new.raw_user_meta_data ->> 'consent_policy_version', '')
           )
           on conflict (id) do nothing;
