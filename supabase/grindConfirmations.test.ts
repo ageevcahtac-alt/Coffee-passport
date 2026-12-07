@@ -36,10 +36,12 @@ describe('grind confirmations migration (0038)', () => {
     // рейтинг партнёрских кофеен «зёрнами» + отзывы (RPC cafe_rate/unrate,
     // публичные summary/reviews); 0053 — карточка предприятия партнёра
     // (реквизиты/контакты, RLS владелец-своё/admin-всё); 0054 — биллинг
-    // партнёров (счета на участие, RPC invoice_*, view просрочки). Страж
+    // партнёров (счета на участие, RPC invoice_*, view просрочки); 0055 —
+    // зеркалирование согласий на обработку ПДн (152-ФЗ) из
+    // raw_user_meta_data в profiles (тело 0051 + consent_*). Страж
     // следит за последовательностью без разрывов и коллизий.
     expect(numbers).toContain(39);
-    expect(numbers[numbers.length - 1]).toBe(54);
+    expect(numbers[numbers.length - 1]).toBe(55);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 

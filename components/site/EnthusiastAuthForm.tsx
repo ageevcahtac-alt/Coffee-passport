@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { signInWithPassword, signUpWithPassword } from '@/app/auth/actions';
+import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
 
 const fieldClasses =
   'rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
   'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+
+const checkboxClasses = 'mt-0.5 h-4 w-4 shrink-0 accent-ink-900';
 
 // Default entry point on the landing page — Кофейный энтузиаст only (see
 // app/(site)/page.tsx). Coffee shop / roaster accounts are onboarded
@@ -20,6 +23,11 @@ const fieldClasses =
 // byte-for-byte unaffected; /auth/login passes both so a successful
 // login/signup returns the guest to wherever they came from instead of
 // always landing on /journey.
+//
+// Согласия (152-ФЗ) — только в режиме регистрации: обязательный чекбокс на
+// обработку ПДн (без него кнопка disabled, a Enter обрезается в onSubmit —
+// серверный action дублирует проверку) и добровольный на уведомления.
+// Галочки по умолчанию сняты: предустановленная галочка не считается согласием.
 export function EnthusiastAuthForm({
   error,
   next = '/journey',
@@ -32,6 +40,27 @@ export function EnthusiastAuthForm({
   initialMode?: 'login' | 'signup';
 }) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [consentPd, setConsentPd] = useState(false);
+  const [consentNotifications, setConsentNotifications] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+
+  // Обход кнопки через клавиатуру: с disabled-кнопкой браузер глушит implicit
+  // submission (Enter в поле ничего не шлёт), поэтому ловим Enter сами —
+  // показываем inline-ошибку, до server action дело по-прежнему не доходит.
+  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
+    if (event.key === 'Enter' && mode === 'signup' && !consentPd) {
+      event.preventDefault();
+      setConsentError(true);
+    }
+  }
+
+  // Обход кнопки через отправку формы (если браузер всё же решит сабмитить):
+  // без обязательного согласия сабмит обрезаем здесь — signUp не вызывается.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    if (mode !== 'signup' || consentPd) return;
+    event.preventDefault();
+    setConsentError(true);
+  }
 
   return (
     <div className="max-w-sm mx-auto w-full rounded-md border border-ink-200 bg-parchment-100 p-6">
@@ -56,6 +85,8 @@ export function EnthusiastAuthForm({
 
       <form
         action={mode === 'login' ? signInWithPassword : signUpWithPassword}
+        onSubmit={handleSubmit}
+        onKeyDown={handleKeyDown}
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="next" value={next} />
@@ -91,11 +122,64 @@ export function EnthusiastAuthForm({
 
         {error && <p className="text-sm text-rating">{error}</p>}
 
+        {mode === 'signup' && (
+          <div className="flex flex-col gap-2.5 mt-1">
+            <label className="flex items-start gap-2 text-sm text-ink-700 cursor-pointer">
+              <input
+                id="enthusiast-consent-pd"
+                name="consent_pd"
+                type="checkbox"
+                checked={consentPd}
+                onChange={(event) => {
+                  setConsentPd(event.target.checked);
+                  if (event.target.checked) setConsentError(false);
+                }}
+                aria-invalid={consentError}
+                aria-describedby={consentError ? 'enthusiast-consent-pd-error' : undefined}
+                className={checkboxClasses}
+              />
+              <span>
+                Я соглашаюсь с{' '}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-ink-900"
+                >
+                  условиями обработки персональных данных
+                </a>
+              </span>
+            </label>
+            {consentError && (
+              <p id="enthusiast-consent-pd-error" role="alert" className="text-sm text-rating">
+                {CONSENT_PD_REQUIRED_MESSAGE}
+              </p>
+            )}
+            <label className="flex items-start gap-2 text-sm text-ink-700 cursor-pointer">
+              <input
+                id="enthusiast-consent-notifications"
+                name="consent_notifications"
+                type="checkbox"
+                checked={consentNotifications}
+                onChange={(event) => setConsentNotifications(event.target.checked)}
+                className={checkboxClasses}
+              />
+              <span>Хочу получать уведомления о заказах, бонусах и акциях на email</span>
+            </label>
+            <p className="text-xs text-ink-400 -mt-0.5 pl-6">
+              Если снять галочку, вы можете пропустить важную информацию о начислении
+              зёрен, статусах заказов и акциях
+            </p>
+          </div>
+        )}
+
         <button
           type="submit"
-          className="mt-3 inline-flex items-center justify-center rounded-md bg-ink-900
+          disabled={mode === 'signup' && !consentPd}
+          className={`mt-3 inline-flex items-center justify-center rounded-md bg-ink-900
                      text-parchment-100 font-body font-medium text-sm px-6 py-4
-                     hover:bg-ink-800 transition-colors"
+                     transition-colors
+                     ${mode === 'signup' && !consentPd ? 'opacity-50 cursor-not-allowed' : 'hover:bg-ink-800'}`}
         >
           {mode === 'login' ? 'Войти в дневник вкуса' : 'Создать аккаунт энтузиаста'}
         </button>
