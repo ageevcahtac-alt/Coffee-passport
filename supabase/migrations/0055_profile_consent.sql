@@ -12,19 +12,46 @@
 -- затёрла бы генерацию кода. Номер 0055 гарантирует порядок после 0051 и
 -- на свежих базах, и на проде.
 --
--- Идемпотентно: add column if not exists / create or replace / create
--- trigger if not exists. Триггер (on_auth_user_created_profile) ставит
--- 0050; на свежей базе, где 0050 ещё не было, создаём и его — именно он
--- в проде подписан на эту функцию.
+-- Значения metadata не доверяем: не-ISO дата/не-boolean не должны ронять
+-- регистрацию (Codex review, round 1) — извлечение только через тотальные
+-- выражения и _consent_ts с exception-фолбэком. consent_pd_accepted=false
+-- означает «согласие не зафиксировано» (прямой signup через Auth API вне
+-- формы) — enforcement на уровне приложения, не БД.
+--
+-- Приватность: consent_* — аудит-колонки. Приложение их не читает
+-- (все запросы к profiles — с явным списком колонок), поэтому колонки
+-- закрываются от anon/authenticated column-level revoke; сервис-роль
+-- и security definer-триггер видят всё.
+--
+-- Идемпотентно: add column if not exists / create or replace / drop+create
+-- trigger / revoke (no-op при повторе).
 --
 -- Накат: штатный workflow db-migrate (боевая БД). Интеграционный прогон
--- (postgres:16, дважды, с проверкой зеркала) — workflow migration-test,
--- job profile-consent (supabase/tests/profileConsent/).
+-- (postgres:16, дважды, с проверкой зеркала и прав) — workflow
+-- migration-test, job profile-consent (supabase/tests/profileConsent/).
 alter table public.profiles
   add column if not exists consent_pd_accepted boolean not null default false,
   add column if not exists consent_pd_at timestamptz,
   add column if not exists consent_notifications boolean not null default false,
   add column if not exists consent_policy_version text;
+
+-- Безопасный cast текста в timestamptz: не-ISO значение → NULL, а не ошибка
+-- триггера (иначе кривой metadata откатывала бы создание пользователя).
+create or replace function public._consent_ts(value text)
+returns timestamptz
+language plpgsql
+immutable
+as $$
+begin
+  if value is null or btrim(value) = '' then
+    return null;
+  end if;
+  return value::timestamptz;
+exception
+  when others then
+    return null;
+end;
+$$;
 
 -- Триггер регистрации (0051 + consent_*): строка profiles, постоянный код
 -- гостя (генерация + retry на unique_violation) и копия согласий из
@@ -51,9 +78,9 @@ begin
         'enthusiast',
         new.email,
         v_code,
-        coalesce((new.raw_user_meta_data ->> 'consent_pd_accepted')::boolean, false),
-        nullif(new.raw_user_meta_data ->> 'consent_pd_at', '')::timestamptz,
-        coalesce((new.raw_user_meta_data ->> 'consent_notifications')::boolean, false),
+        (new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true',
+        public._consent_ts(new.raw_user_meta_data ->> 'consent_pd_at'),
+        (new.raw_user_meta_data ->> 'consent_notifications') = 'true',
         nullif(new.raw_user_meta_data ->> 'consent_policy_version', '')
       )
       on conflict (id) do nothing;
@@ -72,9 +99,9 @@ begin
             new.id,
             'enthusiast',
             new.email,
-            coalesce((new.raw_user_meta_data ->> 'consent_pd_accepted')::boolean, false),
-            nullif(new.raw_user_meta_data ->> 'consent_pd_at', '')::timestamptz,
-            coalesce((new.raw_user_meta_data ->> 'consent_notifications')::boolean, false),
+            (new.raw_user_meta_data ->> 'consent_pd_accepted') = 'true',
+            public._consent_ts(new.raw_user_meta_data ->> 'consent_pd_at'),
+            (new.raw_user_meta_data ->> 'consent_notifications') = 'true',
             nullif(new.raw_user_meta_data ->> 'consent_policy_version', '')
           )
           on conflict (id) do nothing;
@@ -90,6 +117,11 @@ drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile
   after insert on auth.users
   for each row execute function public.handle_new_user_profile();
+
+-- Аудит-колонки из приложения не читаются — закрываем column-level revoke
+-- (табличный SELECT у authenticated остаётся от 0050; проверка — assert.sql).
+revoke select (consent_pd_accepted, consent_pd_at, consent_notifications, consent_policy_version)
+  on public.profiles from anon, authenticated;
 
 -- Проверка после наката:
 --   select email, guest_code, consent_pd_accepted, consent_notifications,

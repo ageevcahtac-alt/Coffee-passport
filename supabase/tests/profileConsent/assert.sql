@@ -38,8 +38,9 @@ begin
     raise exception 'consent-off: consent_notifications должен быть false';
   end if;
 
-  -- Регистрация без consent-метаданных (smoke-проверки SMTP, demo-аккаунты):
-  -- профиль создаётся, флаги по умолчанию false, код гостя выдан.
+  -- Регистрация без consent-метаданных (smoke-проверки SMTP, demo-аккаунты,
+  -- прямой signup через Auth API мимо формы): профиль создаётся, флаги по
+  -- умолчанию false, код гостя выдан.
   insert into auth.users (email) values (v_none);
   if not exists (
     select 1 from public.profiles
@@ -51,6 +52,39 @@ begin
   ) then
     raise exception 'consent-none: дефолты (false/NULL) или guest_code нарушены';
   end if;
+
+  -- Кривая metadata не должна ронять регистрацию: не-ISO дата и не-boolean
+  -- тихо падают в NULL/false (Codex review, round 1 — finding 2).
+  declare
+    v_bad text := 'consent-bad-' || gen_random_uuid() || '@example.com';
+  begin
+    insert into auth.users (email, raw_user_meta_data) values
+      (v_bad, '{"consent_pd_accepted": "yes", "consent_pd_at": "not-a-date", "consent_notifications": 123, "consent_policy_version": 42}'::jsonb);
+    if not exists (
+      select 1 from public.profiles
+      where email = v_bad
+        and guest_code ~ '^\d{5}$'
+        and consent_pd_accepted is false
+        and consent_pd_at is null
+        and consent_notifications is false
+        and consent_policy_version = '42'
+    ) then
+      raise exception 'consent-bad: кривая metadata сломала триггер или дефолты неверны';
+    end if;
+  end;
+
+  -- Приватность аудит-колонок (Codex review, round 1 — finding 3):
+  -- табличный SELECT у authenticated остался (как в проде после 0050),
+  -- а consent_* через PostgREST не читаются.
+  set local role authenticated;
+  perform 1 from public.profiles limit 1;
+  begin
+    execute 'select consent_pd_accepted from public.profiles limit 1';
+    raise exception 'привилегии: consent_pd_accepted читается authenticated — revoke не сработал';
+  exception
+    when insufficient_privilege then null;
+  end;
+  reset role;
 end $$;
 
 \echo 'CONSENT MIRROR PASSED'
