@@ -1,0 +1,187 @@
+name: xocoffee-teaser-deploy
+# Одноразовый деплой тизера XO COFFEE на https://xocoffee.ru (147.45.102.186).
+# Только ДОБАВЛЕНИЕ: каталог /var/www/xocoffee-teaser с index.html из репо,
+# новый vhost sites-available/xocoffee-teaser, сертификат xocoffee-teaser.
+# Существующие vhost'ы паспорта, контейнеры и сервисы не меняются.
+# Порядок как в activate-domain.sh: сначала сертификат (webroot уже отдаёт
+# default_server на 80), потом vhost с 443 — иначе nginx -t упадёт на
+# отсутствующих файлах сертификата. Продление — существующий
+# coffee-passport-cert-renew.timer (тот же webroot /var/www/coffee-passport-acme).
+# Запуск: gh workflow run xocoffee-teaser-deploy.yml --ref ops/xocoffee-teaser-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+env:
+  DOMAIN: xocoffee.ru
+  SITE: https://xocoffee.ru
+  IP: 147.45.102.186
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: DNS pre-flight (A записи → IP сервера)
+        run: |
+          fail=0
+          for h in "$DOMAIN" "www.$DOMAIN"; do
+            v4=$(getent ahostsv4 "$h" | awk '{print $1}' | sort -u | tr '\n' ' ')
+            echo "$h A: $v4"
+            [ "$v4" = "$IP " ] && echo "PASS $h → $IP" || { echo "FAIL $h A = '$v4', ожидался $IP"; fail=1; }
+          done
+          exit $fail
+
+      - name: docker ps (before)
+        run: ssh prod "docker ps --format '{{.Names}}' | sort" | tee "$RUNNER_TEMP/docker-before.txt"
+
+      - name: каталог /var/www/xocoffee-teaser + index.html
+        run: |
+          ssh prod 'install -d -m 755 /var/www/xocoffee-teaser'
+          scp deploy/timeweb/xocoffee-teaser/index.html prod:/var/www/xocoffee-teaser/index.html
+          ssh prod 'chmod 644 /var/www/xocoffee-teaser/index.html && ls -la /var/www/xocoffee-teaser'
+
+      - name: сертификат + vhost + reload (nginx -t gate)
+        run: |
+          set -o pipefail
+          ssh prod 'bash -s' <<'SH' 2>&1 | node scripts/ops/redact.mjs
+          set -euo pipefail
+          domain=xocoffee.ru
+          avail=/etc/nginx/sites-available
+          enabled=/etc/nginx/sites-enabled
+
+          echo "== 0. существующие упоминания xocoffee в nginx (ожидается: нет)"
+          grep -ri xocoffee "$enabled/" "$avail/" 2>/dev/null || echo "none"
+
+          echo "== 1. backup /etc/nginx"
+          backup=/opt/coffee-passport/backups/xocoffee-teaser-$(date -u +%Y%m%dT%H%M%SZ)
+          install -d -m 700 "$backup"
+          cp -a /etc/nginx "$backup/nginx"
+          echo "BACKUP=$backup"
+
+          echo "== 2. ACME pre-flight: default_server на 80 отдаёт webroot для $domain"
+          token="xo-$(date +%s)-$RANDOM"
+          install -d -m 755 /var/www/coffee-passport-acme/.well-known/acme-challenge
+          echo "$token" > "/var/www/coffee-passport-acme/.well-known/acme-challenge/$token"
+          body=$(curl -sS --max-time 15 "http://$domain/.well-known/acme-challenge/$token" || true)
+          rm -f "/var/www/coffee-passport-acme/.well-known/acme-challenge/$token"
+          [ "$body" = "$token" ] || { echo "ACME pre-flight FAIL: http://$domain не отдал токен из webroot" >&2; exit 1; }
+          echo "PASS webroot reachable via http://$domain"
+
+          echo "== 3. сертификат xocoffee-teaser (webroot, как у coffeepassport.ru)"
+          docker run --rm --network host -v /etc/letsencrypt:/etc/letsencrypt -v /var/lib/letsencrypt:/var/lib/letsencrypt \
+            -v /var/log/letsencrypt:/var/log/letsencrypt -v /var/www/coffee-passport-acme:/var/www/coffee-passport-acme \
+            certbot/certbot:v5.4.0 certonly --webroot -w /var/www/coffee-passport-acme --non-interactive --agree-tos \
+            --register-unsafely-without-email --cert-name xocoffee-teaser --keep-until-expiring \
+            -d "$domain" -d "www.$domain"
+          openssl x509 -in /etc/letsencrypt/live/xocoffee-teaser/cert.pem -noout -subject -dates -ext subjectAltName
+
+          echo "== 4. vhost xocoffee-teaser (новый файл, существующие не трогаем)"
+          cat > "$avail/xocoffee-teaser" <<'NGX'
+          # /etc/nginx/sites-available/xocoffee-teaser — ставит workflow xocoffee-teaser-deploy (одноразовый).
+          # Тизер XO COFFEE: статика из /var/www/xocoffee-teaser. Только добавление — vhost'ы
+          # паспорта не затрагиваются. http → https (не GET/HEAD — 308). Оба имени отдают
+          # страницу напрямую (200). ACME webroot общий с coffeepassport.ru — продление
+          # сертификата делает coffee-passport-cert-renew.timer. Позже root заменится на
+          # proxy_pass http://127.0.0.1:3100 (магазин) — отдельной задачей.
+          server {
+              listen 80;
+              server_name xocoffee.ru www.xocoffee.ru;
+              location /.well-known/acme-challenge/ {
+                  root /var/www/coffee-passport-acme;
+              }
+              location / {
+                  if ($request_method !~ ^(GET|HEAD)$) { return 308 https://$host$request_uri; }
+                  return 301 https://$host$request_uri;
+              }
+          }
+
+          server {
+              listen 443 ssl;
+              server_name xocoffee.ru www.xocoffee.ru;
+              ssl_certificate /etc/letsencrypt/live/xocoffee-teaser/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/xocoffee-teaser/privkey.pem;
+              ssl_protocols TLSv1.2 TLSv1.3;
+              root /var/www/xocoffee-teaser;
+              index index.html;
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+          NGX
+          chmod 644 "$avail/xocoffee-teaser"
+          ln -sfn "$avail/xocoffee-teaser" "$enabled/xocoffee-teaser"
+          if ! nginx -t; then
+            rm -f "$enabled/xocoffee-teaser" "$avail/xocoffee-teaser"
+            nginx -t && echo "ROLLBACK: vhost удалён, nginx в прежнем состоянии" >&2
+            exit 1
+          fi
+          nginx -s reload
+          sleep 3 # reload асинхронный
+          echo "PASS nginx reload с vhost xocoffee-teaser"
+
+          echo "== 5. renew --dry-run для нового сертификата"
+          docker run --rm --network host -v /etc/letsencrypt:/etc/letsencrypt -v /var/lib/letsencrypt:/var/lib/letsencrypt \
+            -v /var/log/letsencrypt:/var/log/letsencrypt -v /var/www/coffee-passport-acme:/var/www/coffee-passport-acme \
+            certbot/certbot:v5.4.0 renew --dry-run --no-random-sleep-on-renew --cert-name xocoffee-teaser
+          SH
+
+      - name: проверка https://xocoffee.ru и www
+        run: |
+          fail=0
+          echo "===== curl -sS -i $SITE/"
+          out=$(curl -sS -i --max-time 20 "$SITE/")
+          printf '%s\n' "$out" | grep -E '^HTTP/' | head -1
+          code=$(printf '%s\n' "$out" | awk 'toupper($1) ~ /^HTTP\// {print $2; exit}')
+          [ "$code" = 200 ] && echo "PASS $SITE/ → 200" || { echo "FAIL $SITE/ → ${code:-none}"; fail=1; }
+          printf '%s' "$out" | grep -q "XO COFFEE" && echo "PASS «XO COFFEE» в теле" || { echo "FAIL «XO COFFEE» нет в теле"; fail=1; }
+          printf '%s' "$out" | grep -q "t.me/xocoffeetogo" && echo "PASS ссылка t.me/xocoffeetogo в теле" || { echo "FAIL ссылки t.me/xocoffeetogo нет"; fail=1; }
+          echo "===== curl -sS -o /dev/null https://www.$DOMAIN/"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://www.$DOMAIN/")
+          [ "$code" = 200 ] && echo "PASS www → 200" || { echo "FAIL www → $code"; fail=1; }
+          for u in "http://$DOMAIN/" "http://www.$DOMAIN/"; do
+            echo "===== curl -sSI $u (редирект http→https)"
+            out=$(curl -sS -I --max-time 20 "$u")
+            printf '%s\n' "$out" | grep -iE '^(HTTP/|location:)'
+            code=$(printf '%s\n' "$out" | awk 'toupper($1) ~ /^HTTP\// {print $2; exit}')
+            loc=$(printf '%s\n' "$out" | awk 'tolower($1)=="location:" {print $2}' | tr -d '\r')
+            [ "$code" = 301 ] && [ "$loc" = "https://${u#http://}" ] && echo "PASS $u → 301 $loc" || { echo "FAIL $u → ${code:-none} ${loc:-none}"; fail=1; }
+          done
+          exit $fail
+
+      - name: сертификат (TLS handshake)
+        run: |
+          for sni in "$DOMAIN" "www.$DOMAIN"; do
+            echo "===== openssl s_client -servername $sni"
+            echo | openssl s_client -connect "$IP:443" -servername "$sni" -verify_return_error 2>&1 | grep -E 'Verify return code'
+            echo | openssl s_client -connect "$IP:443" -servername "$sni" 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+          done
+
+      - name: регрессия — coffeepassport.ru жив
+        run: |
+          fail=0
+          for p in "/" "/api/health" "/auth/confirmed"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://coffeepassport.ru$p")
+            echo "https://coffeepassport.ru$p → $code"
+            [ "$code" = 200 ] || fail=1
+          done
+          body=$(curl -sS --max-time 20 "https://coffeepassport.ru/api/health")
+          printf '%s' "$body" | grep -qF '"status":"ok"' && echo "PASS /api/health status ok" || { echo "FAIL /api/health: $body"; fail=1; }
+          [ $fail = 0 ] && echo "PASS регрессия чистая" || { echo "FAIL регрессия"; exit 1; }
+
+      - name: docker ps (after) + diff состава
+        run: |
+          ssh prod "docker ps --format '{{.Names}}' | sort" | tee "$RUNNER_TEMP/docker-after.txt"
+          if diff -u "$RUNNER_TEMP/docker-before.txt" "$RUNNER_TEMP/docker-after.txt"; then
+            echo "PASS состав контейнеров не изменился"
+          else
+            echo "FAIL состав контейнеров изменился"; exit 1
+          fi
