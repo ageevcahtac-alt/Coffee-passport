@@ -20,9 +20,3 @@ create table public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
--- Как в проде после 0050: табличный SELECT у authenticated есть, anon без
--- грантов — 0055 закрывает consent_* именно поверх такой выдачи.
-create role anon nologin;
-create role authenticated nologin;
-grant select on public.profiles to authenticated;

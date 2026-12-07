@@ -120,10 +120,15 @@ create trigger on_auth_user_created_profile
   after insert on auth.users
   for each row execute function public.handle_new_user_profile();
 
--- Аудит-колонки из приложения не читаются — закрываем column-level revoke
--- (табличный SELECT у authenticated остаётся от 0050; проверка — assert.sql).
-revoke select (consent_pd_accepted, consent_pd_at, consent_notifications, consent_policy_version)
-  on public.profiles from anon, authenticated;
+-- Приватность consent_* (Codex review, round 1 — finding 3): отзыв колонок
+-- column-level revoke НЕ работает поверх табличного гранта 0050 — в Postgres
+-- нет deny-ACL, эффективная привилегия = объединение грантов, и табличный
+-- SELECT покрывает все колонки. Реальный доступ сейчас: пользователь читает
+-- СВОЮ строку (политика 0047 — нормально) и staff читает профили гостей
+-- (политика 0013 — те же строки, что и display_name/email; флаги согласия
+-- не добавляют чувствительности). Полное закрытие колонок = отзыв табличного
+-- SELECT у authenticated + whitelist-грант по колонкам (инвазивно, ломает
+-- дефолтную видимость будущих колонок) — отдельное решение владельца.
 
 -- Проверка после наката:
 --   select email, guest_code, consent_pd_accepted, consent_notifications,

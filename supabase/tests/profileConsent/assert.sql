@@ -73,18 +73,10 @@ begin
     end if;
   end;
 
-  -- Приватность аудит-колонок (Codex review, round 1 — finding 3):
-  -- табличный SELECT у authenticated остался (как в проде после 0050),
-  -- а consent_* через PostgREST не читаются.
-  set local role authenticated;
-  perform 1 from public.profiles limit 1;
-  begin
-    execute 'select consent_pd_accepted from public.profiles limit 1';
-    raise exception 'привилегии: consent_pd_accepted читается authenticated — revoke не сработал';
-  exception
-    when insufficient_privilege then null;
-  end;
-  reset role;
+  -- Про приватность consent_* (Codex review, round 1 — finding 3): доступ
+  -- через PostgREST — своя строка (политика 0047) и staff к гостям (0013);
+  -- column-level revoke поверх табличного гранта 0050 не работает (в Postgres
+  -- нет deny-ACL) — осознанно принято, см. шапку 0055.
 end $$;
 
 \echo 'CONSENT MIRROR PASSED'
