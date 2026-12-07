@@ -35,14 +35,26 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
 
-      - name: DNS pre-flight (A записи → IP сервера)
+      - name: DNS pre-flight у авторитативных NS (A → IP, AAAA — отсутствует)
+        # Системный резолвер раннера кэширует и может врать; LE ходит к
+        # авторитативным NS напрямую. AAAA блокирует http-01: LE предпочитает
+        # IPv6 и НЕ откатывается на IPv4 при HTTP-ошибке (фикс — удалить
+        # AAAA в панели DNS; тот же гард, что в activate-domain.sh).
         run: |
+          set -euo pipefail
+          ns_list=$(dig +short NS "$DOMAIN" @1.1.1.1 | sed 's/\.$//' | sort)
+          [ -n "$ns_list" ] || { echo "::error::NS $DOMAIN не резолвятся"; exit 1; }
+          echo "авторитативные NS: $(echo "$ns_list" | tr '\n' ' ')"
           fail=0
-          for h in "$DOMAIN" "www.$DOMAIN"; do
-            v4=$(getent ahostsv4 "$h" | awk '{print $1}' | sort -u | tr '\n' ' ')
-            echo "$h A: $v4"
-            [ "$v4" = "$IP " ] && echo "PASS $h → $IP" || { echo "FAIL $h A = '$v4', ожидался $IP"; fail=1; }
-          done
+          while IFS= read -r ns; do
+            for h in "$DOMAIN" "www.$DOMAIN"; do
+              a=$(dig +short A "$h" "@$ns" | sort | tr '\n' ' ')
+              aaaa=$(dig +short AAAA "$h" "@$ns" | tr '\n' ' ')
+              echo "$ns | $h A: ${a:-none} AAAA: ${aaaa:-none}"
+              [ "$a" = "$IP " ] || { echo "::error::FAIL $h A у $ns = '${a:-none}', ожидался $IP"; fail=1; }
+              [ -z "$aaaa" ] || { echo "::error::FAIL $h имеет AAAA '${aaaa}' — удалить в панели DNS, иначе http-01 сломается"; fail=1; }
+            done
+          done <<< "$ns_list"
           exit $fail
 
       - name: docker ps (before)
