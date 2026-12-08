@@ -2,7 +2,7 @@
 // server action (app/auth/actions.ts) и страницы /privacy: факт согласия
 // фиксируется с версией, чтобы знать, на какой текст оно дано. Поднимаем
 // PRIVACY_POLICY_VERSION при каждом изменении текста политики.
-export const PRIVACY_POLICY_VERSION = '2026-12-07'
+export const PRIVACY_POLICY_VERSION = '2026-12-08'
 
 // Текст inline-ошибки у чекбокса (клиент) и редиректа обработчика (сервер) —
 // одинаковый, чтобы обходные пути вели к одному сообщению.
