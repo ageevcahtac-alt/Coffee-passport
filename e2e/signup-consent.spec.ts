@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 // Сценарий (f): регистрация с согласиями (152-ФЗ). Обязательная галочка на
@@ -12,6 +14,17 @@ import { expect, test, type Page } from '@playwright/test';
 
 const SIGNUP_URL = '/auth/login?mode=signup';
 const SUBMIT = 'Создать аккаунт энтузиаста';
+
+// Живой Supabase для регистрации реального пользователя: локально его даёт
+// .env.local (Next подхватывает сам), для прогона против развёрнутого стенда —
+// E2E_BASE_URL, явный NEXT_PUBLIC_SUPABASE_URL можно задать в .env.e2e.
+// В CI нет ничего из этого: webServer собирается на плейсхолдерах
+// (playwright.config.ts), signup-серверный action падает с «fetch failed» —
+// поэтому тест пропускается, как логин-сценарии без кредов (e2e/helpers.ts).
+const HAS_LIVE_SUPABASE =
+  Boolean(process.env.E2E_BASE_URL) ||
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) ||
+  fs.existsSync(path.join(__dirname, '..', '.env.local'));
 
 async function openSignup(page: Page): Promise<void> {
   await page.goto(SIGNUP_URL);
@@ -44,6 +57,10 @@ test('без обязательной галочки: кнопка disabled, Ent
 });
 
 test('с обязательной галочкой регистрация проходит и ведёт в /loyalty', async ({ page }) => {
+  test.skip(
+    !HAS_LIVE_SUPABASE,
+    'нет живого Supabase (ни .env.local, ни E2E_BASE_URL/NEXT_PUBLIC_SUPABASE_URL) — регистрация реального пользователя невозможна'
+  );
   // Локально серверный рендер с живой сессией может занимать ~20с
   // (сетевой контур машины разработчика) — в CI быстро. Лимиты щедрые.
   test.setTimeout(120_000);
