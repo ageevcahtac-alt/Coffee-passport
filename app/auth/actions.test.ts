@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signInWithPassword, signUpWithPassword } from './actions';
-import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
+import { CONSENT_PD_REQUIRED_MESSAGE, PRIVACY_POLICY_VERSION } from '@/lib/auth/consent';
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), redirect: vi.fn(), revalidate: vi.fn(), profile: vi.fn(), signOut: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: {
@@ -103,7 +103,7 @@ describe('signup consent on personal data (152-ФЗ)', () => {
       expect.objectContaining({
         consent_pd_accepted: true,
         consent_notifications: false,
-        consent_policy_version: '2026-12-07',
+        consent_policy_version: PRIVACY_POLICY_VERSION,
       })
     );
     expect(Number.isNaN(Date.parse(credentials.options.data.consent_pd_at))).toBe(false);
