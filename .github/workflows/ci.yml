@@ -24,6 +24,10 @@ jobs:
       # from CI, and none is needed to compile.
       NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      # next/font не ходит в Google Fonts: подставной CSS по точным URL
+      # (07–08.12.2026 fonts.googleapis.com перестал корректно отвечать
+      # раннерам, и Build падал). Прод-сборка переменную не получает.
+      NEXT_FONT_GOOGLE_MOCKED_RESPONSES: ${{ github.workspace }}/scripts/ci/next-font-google-mocked-responses.cjs
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v5
