@@ -1,10 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CURATED_EVENTS } from '@/lib/events/curatedEvents';
 
 // Пакет №4 — ежедневный агрегатор афиши: (1) битая ссылка кандидата
 // обнуляется до записи (мёртвых ссылок на витрине нет); (2) после ingestion
 // кураторская лента добирает активные события до MIN_ACTIVE_EVENTS, даже
 // когда внешних ICS-источников нет вовсе. Без jsdom/сервера: роут вызван
 // напрямую, adminClient и fetch замоканы.
+//
+// Даты в фикстурах плавающие — жёстко зашитые стареют вместе с календарём
+// (08.12.2026 два теста упали, когда зашитый Open Coffee Fest 05–06.12.2026
+// ушёл в прошлое и выпал из выборки «незавершившихся»).
+
+// Каталожные события, которые top-up ещё может добрать «сегодня»: та же
+// граница (endDate >= today) и сортировка (по startDate), что в
+// ensureCuratedEvents. Тесты опираются на реальную ленту, поэтому не ломаются
+// ни с наступлением дат, ни при перестановке будущих событий в каталоге.
+function upcomingCatalog() {
+  const today = new Date().toISOString().slice(0, 10);
+  return CURATED_EVENTS.filter((event) => event.endDate >= today).sort((a, b) =>
+    a.startDate.localeCompare(b.startDate)
+  );
+}
 
 const rpcCalls: { fn: string; params: Record<string, unknown> }[] = [];
 const insertedRows: Record<string, unknown>[] = [];
@@ -65,14 +81,18 @@ const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
 const ICS_FEED = 'https://feed.example.com/coffee.ics';
+// Даты кандидата тоже плавающие (+30/+31 день от «сегодня»), в ICS — формат YYYYMMDD.
+function icsDay(offsetDays: number): string {
+  return new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+}
 const ICS_BODY = [
   'BEGIN:VCALENDAR',
   'BEGIN:VEVENT',
   'SUMMARY:Test Coffee Fest',
   'LOCATION:Москва',
   'DESCRIPTION:Тестовое событие',
-  'DTSTART:20270301',
-  'DTEND:20270302',
+  `DTSTART:${icsDay(30)}`,
+  `DTEND:${icsDay(31)}`,
   'URL:https://dead.example.com/event',
   'END:VEVENT',
   'END:VCALENDAR',
@@ -122,8 +142,10 @@ describe('POST /api/cron/events-aggregate (пакет №4)', () => {
 
   it('top-up: pending_review с ключом каталога повышается до active, дубль не вставляется', async () => {
     activeCount = 3;
+    // Pending-строка с ключом первого добираемого события ленты.
+    const [first] = upcomingCatalog();
     existingRows.push(
-      { id: 'p1', title: 'Open Coffee Fest', start_date: '2026-12-05', status: 'pending_review' }
+      { id: 'p1', title: first.title, start_date: first.startDate, status: 'pending_review' }
     );
     const { POST } = await import('./route');
     const response = await POST(cronRequest());
@@ -140,8 +162,9 @@ describe('POST /api/cron/events-aggregate (пакет №4)', () => {
   it('top-up: гонка — pending заархивировали до UPDATE → не воскрешаем, добираем следующим каталожным', async () => {
     activeCount = 3;
     simulateRace = true;
+    const catalog = upcomingCatalog();
     existingRows.push(
-      { id: 'p1', title: 'Open Coffee Fest', start_date: '2026-12-05', status: 'pending_review' }
+      { id: 'p1', title: catalog[0].title, start_date: catalog[0].startDate, status: 'pending_review' }
     );
     const { POST } = await import('./route');
     const response = await POST(cronRequest());
@@ -151,7 +174,7 @@ describe('POST /api/cron/events-aggregate (пакет №4)', () => {
     expect(body.curatedTopUp.inserted).toBe(1);
     expect(body.curatedTopUp.activeCount).toBe(4);
     // Вместо воскрешения вставили следующее по близости событие ленты.
-    expect(insertedRows[0].title).toBe('Фестиваль «ОГОНЁК»');
+    expect(insertedRows[0].title).toBe(catalog[1].title);
   });
 
   it('top-up: ошибки вставки уходят в отчёт прогона, а не проглатываются', async () => {
@@ -181,9 +204,10 @@ describe('POST /api/cron/events-aggregate (пакет №4)', () => {
       expect(row.source).toBe('curated');
       expect(String(row.link)).toMatch(/^https:\/\//);
     }
-    // Добираются самые ближайшие: Open Coffee Fest (2026-12-05), затем ОГОНЁК.
-    expect(insertedRows[0].title).toBe('Open Coffee Fest');
-    expect(insertedRows[1].title).toBe('Фестиваль «ОГОНЁК»');
+    // Добираются самые ближайшие — первые два незавершившихся события ленты.
+    const catalog = upcomingCatalog();
+    expect(insertedRows[0].title).toBe(catalog[0].title);
+    expect(insertedRows[1].title).toBe(catalog[1].title);
   });
 
   it('top-up: минимум уже набран → ничего не вставляет', async () => {
