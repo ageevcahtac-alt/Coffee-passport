@@ -2,69 +2,48 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { promptInstall, useInstallState } from '@/lib/pwa/install';
 
 // Баннер «Установить на телефон». Две ветки:
-//  • Android/Chrome: ловим beforeinstallprompt, показываем свою кнопку —
-//    prompt() можно вызвать только из жеста пользователя.
-//  • iOS Safari: beforeinstallprompt не существует — показываем инструкцию
+//  • Android/Chrome: нативный диалог доступен (deferred пойман в lib/pwa/install)
+//    — показываем свою кнопку, prompt() только из жеста пользователя.
+//  • iOS Safari: нативного диалога не существует — показываем инструкцию
 //    «Поделиться → На экран "Домой"».
 // Не показываем: в standalone (приложение уже установлено), после отказа
-// (localStorage), повторно в рамках сессии (sessionStorage), до полной
-// гидрации (прерванная гидрация красит вспышку на первом экране).
+// (localStorage), повторно в рамках сессии (sessionStorage). Постоянная точка
+// входа — кнопка в Navbar (components/pwa/InstallButton.tsx); баннер остаётся
+// мягким напоминанием поверх неё.
 const DISMISS_KEY = 'cp-pwa-install-dismissed';
 const SESSION_KEY = 'cp-pwa-install-shown';
 
-type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-
 export function InstallBanner() {
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isIos, setIsIos] = useState(false);
+  const { deferred, standalone, ios } = useInstallState();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as unknown as { standalone?: boolean }).standalone === true;
     if (standalone) return;
     if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
     if (window.sessionStorage.getItem(SESSION_KEY) === '1') return;
 
-    // iOS/iPadOS: события не будет никогда — показываем инструкцию после паузы,
-    // чтобы гость сначала увидел сам паспорт (не на первом экране визита).
-    const ios =
-      /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
-      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-    setIsIos(ios);
-
-    const onPrompt = (event: Event) => {
-      // Повторное событие после отказа баннер не воскрешает: отказ помним
-      // в localStorage, а установленное приложение отсекается standalone-гардом.
-      if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
-      event.preventDefault(); // скрываем нативный мини-инфобар, показываем свой
-      setDeferred(event as BeforeInstallPromptEvent);
+    // Показываем, как только поймали нативный диалог (Chrome/Edge/Android).
+    if (deferred) {
       setVisible(true);
       window.sessionStorage.setItem(SESSION_KEY, '1');
-    };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-
-    // iOS: события не будет никогда — показываем инструкцию после паузы,
-    // чтобы гость сначала увидел сам паспорт (не на первом экране визита).
-    let timer: number | undefined;
-    if (ios) {
-      timer = window.setTimeout(() => {
-        // Перед показом ещё раз проверяем отказ: его могли зафиксировать
-        // в другой вкладке, пока тут тикал таймер.
-        if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
-        setVisible(true);
-        window.sessionStorage.setItem(SESSION_KEY, '1');
-      }, 30_000);
+      return;
     }
 
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, []);
+    // iOS/iPadOS: события не будет никогда — показываем инструкцию после паузы,
+    // чтобы гость сначала увидел сам паспорт (не на первом экране визита).
+    if (!ios) return;
+    const timer = window.setTimeout(() => {
+      // Перед показом ещё раз проверяем отказ: его могли зафиксировать
+      // в другой вкладке, пока тут тикал таймер.
+      if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
+      setVisible(true);
+      window.sessionStorage.setItem(SESSION_KEY, '1');
+    }, 30_000);
+    return () => window.clearTimeout(timer);
+  }, [deferred, standalone, ios]);
 
   const dismiss = () => {
     setVisible(false);
@@ -72,17 +51,10 @@ export function InstallBanner() {
   };
 
   const install = async () => {
-    if (deferred) {
-      await deferred.prompt();
-      const { outcome } = await deferred.userChoice;
-      setDeferred(null);
-      if (outcome === 'accepted') {
-        dismiss();
-      } else {
-        // Отклонили нативный диалог — считаем отказом по баннеру тоже.
-        dismiss();
-      }
-    }
+    const outcome = await promptInstall();
+    // И accepted, и dismissed закрывают баннер: нативный диалог ответил,
+    // повторять предложение в этой сессии не нужно.
+    if (outcome) dismiss();
   };
 
   if (!visible) return null;

@@ -8,6 +8,7 @@ import { navItemsFor, type NavItem } from '@/lib/auth/cabinet';
 import type { ProfileRole } from '@/lib/types/database';
 import { EnthusiastFeedbackWidget } from './EnthusiastFeedbackWidget';
 import { NotificationBell, NotificationCenterPanel } from './NotificationCenter';
+import { InstallButton } from '@/components/pwa/InstallButton';
 
 // Пункты меню — из navItemsFor (lib/auth/cabinet.ts): гость видит только общее,
 // вошедший — пункты своей роли и «Выйти». Состояние входа — только серверная
@@ -52,10 +53,10 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
     // z-index: 0 в globals.css — иначе тайлы/маркеры рисовались бы поверх
     // шапки. На мобиле — компактная высота (py-2.5), чипса «Купить зерно
     // домой» остаётся на месте.
-    <header className="sticky top-0 z-40 bg-surface px-4 sm:px-6 py-2.5 md:py-4
+    <header className="sticky top-0 z-40 bg-surface px-3 sm:px-6 py-2.5 md:py-4
                        border-b border-powder-line shadow-[0_1px_4px_rgba(114,47,55,0.08)]">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/"
             className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body shrink-0 leading-[1.35]"
@@ -72,11 +73,14 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             href="https://xocoffee.ru"
             target="_blank"
             rel="noopener noreferrer"
-            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5
+            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5
                        text-[11px] sm:text-xs font-body font-medium text-bordeaux whitespace-nowrap"
           >
             🛍 Купить зерно домой
           </a>
+          {/* Постоянная точка входа установки PWA — видна всегда (кроме
+              standalone), в любом браузере; сценарии тапа — в компоненте. */}
+          <InstallButton />
         </div>
 
         {/* Правая часть — на всех ширинах: колокольчик уведомлений
