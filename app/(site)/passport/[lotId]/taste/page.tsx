@@ -49,7 +49,7 @@ type Step = 'location' | 'drink' | 'taste' | 'barista';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 export default function TasteLotPage({ params }: { params: { lotId: string } }) {
   const lots = useLots();

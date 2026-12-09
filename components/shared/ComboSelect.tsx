@@ -6,7 +6,7 @@ const OTHER_VALUE = '__other__';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Reused across the roasting/extraction forms for every "pick a known model
 // or type your own" field (grinder, roast machine, brewer/espresso machine)

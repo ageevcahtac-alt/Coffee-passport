@@ -7,7 +7,7 @@ import { addCustomDevice } from '@/lib/data/customDevicesStore';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Chip grid of filter devices: the built-in FILTER_DEVICE_PRESETS, every
 // platform-approved CustomDevice, and the current user's own not-yet-

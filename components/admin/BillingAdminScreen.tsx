@@ -354,7 +354,7 @@ function InvoiceActions({ invoiceId, onChanged }: { invoiceId: string; onChanged
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Комментарий (необязательно)"
-            className="flex-1 min-w-40 rounded-md border border-powder-line bg-surface px-3 py-1.5 text-xs text-bordeaux placeholder:text-bordeaux-mute"
+            className="flex-1 min-w-40 rounded-md border border-powder-line bg-surface px-3 py-1.5 text-xs text-bordeaux placeholder:text-bordeaux-dim"
           />
           <button
             type="button"

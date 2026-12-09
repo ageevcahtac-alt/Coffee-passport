@@ -90,7 +90,7 @@ function CoffeeFeedItem({ record }: { record: TastingRecord }) {
           ⚠ Дефекты: {record.defects.map((id) => DEFECT_TAGS.find((tag) => tag.id === id)?.label ?? id).join(', ')}
         </p>
       )}
-      <p className="text-[11px] text-bordeaux-mute mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>
   );
 }
@@ -103,7 +103,7 @@ function ServiceFeedItem({ record }: { record: TastingRecord }) {
       </div>
       <p className="text-[11px] text-bordeaux-mute mb-1.5">👤 NoName · Анонимный гость</p>
       {record.baristaNote && <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote}</p>}
-      <p className="text-[11px] text-bordeaux-mute mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>
   );
 }

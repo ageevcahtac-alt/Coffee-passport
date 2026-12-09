@@ -64,7 +64,7 @@ export function CommunityTastingsCard({ tastings }: { tastings: CommunityTasting
             <div key={index} className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
               <div className="flex items-center justify-between gap-3 mb-1.5">
                 <StarRating value={tasting.rating} label={`Оценка гостя ${tasting.rating} из 5`} />
-                <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(tasting.createdAt)}</span>
+                <span className="text-[11px] text-bordeaux-dim">{formatTastingDate(tasting.createdAt)}</span>
               </div>
               {methodLabel && <p className="text-[11px] text-bordeaux-dim mb-1">{methodLabel}</p>}
               <p className="text-[11px] text-bordeaux-dim mb-1.5">

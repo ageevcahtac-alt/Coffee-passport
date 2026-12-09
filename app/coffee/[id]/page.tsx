@@ -24,10 +24,10 @@ export default async function CoffeeCardPage({ params }: Props) {
   }
 
   return (
-    <main style={{ 
-      minHeight: '100vh', 
-      backgroundColor: '#F7EDE8', 
-      color: '#722F37', 
+    <main style={{
+      minHeight: '100vh',
+      backgroundColor: '#F7EDE8',
+      color: '#722F37',
       padding: '24px 16px',
       fontFamily: 'sans-serif'
     }}>
@@ -41,12 +41,12 @@ export default async function CoffeeCardPage({ params }: Props) {
         border: '1px solid #EAD9D1'
       }}>
         {/* Заголовок лота */}
-        <span style={{ 
-          fontSize: '12px', 
-          fontWeight: 'bold', 
-          letterSpacing: '1px', 
-          color: '#722F37', 
-          textTransform: 'uppercase' 
+        <span style={{
+          fontSize: '12px',
+          fontWeight: 'bold',
+          letterSpacing: '1px',
+          color: '#722F37',
+          textTransform: 'uppercase'
         }}>
           Паспорт Кофе
         </span>

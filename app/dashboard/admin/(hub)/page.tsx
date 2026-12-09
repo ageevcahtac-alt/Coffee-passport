@@ -157,7 +157,7 @@ function FeedbackRow({
             {ROLE_LABELS[item.user_role]}
           </span>
         </div>
-        <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(item.created_at)}</span>
+        <span className="text-[11px] text-bordeaux-dim">{formatTastingDate(item.created_at)}</span>
       </div>
 
       <p className="text-sm text-bordeaux leading-relaxed mb-4">{item.message}</p>

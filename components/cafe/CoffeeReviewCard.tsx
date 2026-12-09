@@ -38,7 +38,7 @@ export function CoffeeReviewCard({
           ⚠ Дефекты: {record.defects.map((id) => DEFECT_TAGS.find((tag) => tag.id === id)?.label ?? id).join(', ')}
         </p>
       )}
-      <p className="text-[11px] text-bordeaux-mute mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
 
       <GuestTasteProfileWidget
         guestUserId={record.userId}

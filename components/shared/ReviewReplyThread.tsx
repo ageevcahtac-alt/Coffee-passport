@@ -47,7 +47,7 @@ export function ReviewReplyThread({
             <div key={reply.id} className="rounded-md bg-powder px-3 py-2">
               <div className="flex items-baseline justify-between gap-3 mb-0.5">
                 <p className="text-xs font-medium text-bordeaux">↳ {reply.responderName}</p>
-                <p className="text-[11px] text-bordeaux-mute shrink-0">{formatTastingDate(reply.createdAt)}</p>
+                <p className="text-[11px] text-bordeaux-dim shrink-0">{formatTastingDate(reply.createdAt)}</p>
               </div>
               <p className="text-xs text-bordeaux">{reply.message}</p>
             </div>
@@ -64,7 +64,7 @@ export function ReviewReplyThread({
             onChange={(event) => setDraft(event.target.value)}
             placeholder={`Ответить от лица «${responderName}»…`}
             className="w-full rounded-md border border-powder-line bg-surface px-3 py-2
-                       text-xs text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux"
+                       text-xs text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux"
           />
           <div className="flex items-center gap-3">
             <button

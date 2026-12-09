@@ -6,7 +6,7 @@ import { HALL_CIRCUIT, type ShopRank } from '@/lib/types/loyalty';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 function emptyDraft(shopId: string, nextOrder: number): ShopRank {
   return {

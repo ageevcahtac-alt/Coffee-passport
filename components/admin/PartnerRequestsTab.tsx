@@ -144,7 +144,7 @@ export function PartnerRequestsTab() {
                   }}
                   placeholder="Договорились на звонок вторник, 15:00…"
                   className="w-full rounded-md border border-powder-line bg-powder px-3 py-2
-                             text-sm text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux mb-4"
+                             text-sm text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux mb-4"
                 />
 
                 <div className="flex flex-wrap gap-3">

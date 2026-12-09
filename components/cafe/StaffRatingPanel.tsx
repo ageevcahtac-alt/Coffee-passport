@@ -104,7 +104,7 @@ function ReviewItem({ record }: { record: TastingRecord }) {
       </div>
       <p className="text-[11px] text-bordeaux-mute mb-1">👤 NoName · Анонимный гость</p>
       <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote || 'Без комментария.'}</p>
-      <p className="text-[11px] text-bordeaux-mute mt-1">{formatDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatDate(record.createdAt)}</p>
     </div>
   );
 }

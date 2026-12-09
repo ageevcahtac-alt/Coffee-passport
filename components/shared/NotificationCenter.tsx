@@ -115,7 +115,7 @@ function LotNotificationRow({
           <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${relativeAccent(item.status)}`}>
             {LOT_MENU_STATUS_LABELS[item.status]}
           </span>
-          <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(item.statusChangedAt)}</span>
+          <span className="text-[11px] text-bordeaux-dim">{formatTastingDate(item.statusChangedAt)}</span>
         </div>
         <p className={`text-sm leading-snug ${item.read ? 'text-bordeaux-dim' : 'text-bordeaux font-medium'}`}>
           {describeLotNotification(item)}

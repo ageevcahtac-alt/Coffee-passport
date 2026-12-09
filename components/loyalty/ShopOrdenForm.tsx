@@ -6,7 +6,7 @@ import type { GuestShopStatus, ShopRank } from '@/lib/types/loyalty';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Орден — привилегия, которая существует ТОЛЬКО на высшем ранге лестницы
 // «Зал» (топ по rank_order, «Хранитель вкуса»). Пока орден закреплён, ранг

@@ -6,7 +6,7 @@ import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
 
 const fieldClasses =
   'rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 const checkboxClasses = 'mt-0.5 h-4 w-4 shrink-0 accent-bordeaux';
 

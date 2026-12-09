@@ -34,7 +34,7 @@ function formToDrink(select: string, other: string): string {
 
 const inputClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2.5 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Мини-профиль гостя (ЛК Лояльности, этап 1.5; пакеты №3–4). Имя — то же
 // display_name, что видит бариста при сканировании QR. Компактный вид

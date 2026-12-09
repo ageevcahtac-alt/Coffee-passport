@@ -17,7 +17,7 @@ import { fetchPartnerProfile, savePartnerProfile } from '@/lib/data/partnerProfi
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-powder px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 const buttonClasses =
   'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +

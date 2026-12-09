@@ -8,7 +8,7 @@ import { ComboSelect } from '@/components/shared/ComboSelect';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 type ProfileInput = Omit<RoastProfile, 'id' | 'createdAt'> & { id?: string; createdAt?: string };
 

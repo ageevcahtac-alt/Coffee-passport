@@ -10,7 +10,7 @@ import { MilkBaseSelector } from './MilkBaseSelector';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Level 1 (drink category) + Level 2 (specific drink / brew method, plus the
 // milk decision tree for milk-based drinks) of the guest's pre-tasting

@@ -203,7 +203,7 @@ function GuestReviewItem({ lot, checkin }: { lot: Lot; checkin: AnonymizedChecki
       {checkin.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {checkin.liked}</p>}
       {checkin.disliked && <p className="text-xs text-bordeaux-dim mb-1">👎 {checkin.disliked}</p>}
       {checkin.note && <p className="text-xs text-bordeaux-dim mb-1">{checkin.note}</p>}
-      <p className="text-[11px] text-bordeaux-mute mt-1">{formatTastingDate(checkin.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(checkin.createdAt)}</p>
 
       <ReviewReplyThread
         tastingRecordId={checkin.id}

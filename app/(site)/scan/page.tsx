@@ -65,7 +65,7 @@ export default function ScanPage() {
             onChange={(event) => setCode(event.target.value)}
             placeholder="LOT-XO-ETH-001"
             className="flex-1 rounded-md border border-powder-line bg-surface px-4 py-3
-                       text-sm data-value text-bordeaux placeholder:text-bordeaux-mute
+                       text-sm data-value text-bordeaux placeholder:text-bordeaux-dim
                        focus:border-bordeaux"
           />
           <button

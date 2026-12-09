@@ -51,7 +51,7 @@ export function TasteHistoryPreview({ records, maxVisible = 3 }: { records: Tast
               <p className="text-xs text-bordeaux">
                 {methodLabel ?? 'Способ не указан'}
                 {shop?.name ? ` · ${shop.name}` : ''}
-                <span className="text-bordeaux-mute"> · {formatTastingDate(record.createdAt)}</span>
+                <span className="text-bordeaux-dim"> · {formatTastingDate(record.createdAt)}</span>
               </p>
               {words.length > 0 && <p className="text-xs text-bordeaux-dim mt-0.5">{words.join(', ')}</p>}
             </div>

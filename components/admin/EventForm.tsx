@@ -6,7 +6,7 @@ import type { EventFormValues } from '@/lib/data/events';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Manual add/edit form for /dashboard/admin/events — a new event is saved
 // directly as status='active' (see saveEvent in lib/data/events.ts), an

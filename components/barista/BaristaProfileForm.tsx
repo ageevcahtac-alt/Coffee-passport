@@ -6,7 +6,7 @@ import { saveBaristaProfile } from '@/lib/data/baristaProfileStore';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Self-service "Мой профиль" editor for a barista's own cabinet
 // (/dashboard/barista) — the favoriteOrigin/favoriteBrewMethod/avatarUrl

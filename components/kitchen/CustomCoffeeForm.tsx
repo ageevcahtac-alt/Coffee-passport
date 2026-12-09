@@ -8,7 +8,7 @@ export type CustomCoffeeFormValues = Omit<UserCustomCoffee, 'id' | 'userId' | 'c
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Manual metadata entry for "Мой кофе" — replaces the QR/catalog lookup
 // the public passport flow uses: every field here is a plain string typed
