@@ -70,7 +70,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
   const photos = (Array.isArray(shop?.photos) ? shop.photos : []).filter(
     (url): url is string => typeof url === 'string' && url.trim().length > 0
   );
-  const brandColor = shop?.brandColor || '#8a7a63';
+  const brandColor = shop?.brandColor || '#8A5A5E';
   const lat = typeof shop?.lat === 'number' && Number.isFinite(shop.lat) ? shop.lat : null;
   const lng = typeof shop?.lng === 'number' && Number.isFinite(shop.lng) ? shop.lng : null;
 
@@ -105,7 +105,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={onClose}
     >
       <div
@@ -114,28 +114,28 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
         aria-label={`${name} — карточка кофейни`}
         onClick={(event) => event.stopPropagation()}
         className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md
-                   bg-parchment-100 p-6"
+                   bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-3 min-w-0">
             <span
               className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center
-                         text-parchment-100 font-display text-lg"
+                         text-surface font-display text-lg"
               style={{ backgroundColor: brandColor }}
               aria-hidden="true"
             >
               {name.charAt(0).toUpperCase() || '?'}
             </span>
             <div className="min-w-0">
-              <h2 className="font-display text-xl text-ink-900 leading-tight truncate">{name}</h2>
-              {city && <p className="text-xs text-ink-400 mt-0.5">{city}</p>}
+              <h2 className="font-display text-xl text-bordeaux leading-tight truncate">{name}</h2>
+              {city && <p className="text-xs text-bordeaux-dim mt-0.5">{city}</p>}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -148,29 +148,29 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
 
         {address ? (
           <div className="flex items-center justify-between gap-3 mb-2 text-sm">
-            <p className="text-ink-700">{address}</p>
+            <p className="text-bordeaux">{address}</p>
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 shrink-0"
+              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0"
             >
               {copied ? 'Скопировано!' : 'Скопировать'}
             </button>
           </div>
         ) : (
-          <p className="text-xs text-ink-400 mb-2">Адрес пока не указан</p>
+          <p className="text-xs text-bordeaux-dim mb-2">Адрес пока не указан</p>
         )}
 
-        {workingHours && <p className="text-xs text-ink-400 mb-4">🕐 {workingHours}</p>}
+        {workingHours && <p className="text-xs text-bordeaux-dim mb-4">🕐 {workingHours}</p>}
 
         {phone ? (
           <p className="text-sm mb-4">
-            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-ink-700 hover:text-ink-900">
+            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-bordeaux hover:text-bordeaux">
               📞 {phone}
             </a>
           </p>
         ) : (
-          <p className="text-xs text-ink-400 mb-4">Телефон пока не указан</p>
+          <p className="text-xs text-bordeaux-dim mb-4">Телефон пока не указан</p>
         )}
 
         {socialLinks.length > 0 && (
@@ -181,7 +181,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
               >
                 {link.label}
               </a>
@@ -197,7 +197,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
                 key={`${url}-${i}`}
                 src={url}
                 alt={`${name} — фото ${i + 1}`}
-                className="w-28 h-28 object-cover rounded-md border border-ink-200 shrink-0"
+                className="w-28 h-28 object-cover rounded-md border border-powder-line shrink-0"
                 onError={(event) => {
                   // A broken/unreachable photo URL degrades to "just hide
                   // it" rather than a visible broken-image icon or, worse,
@@ -208,10 +208,10 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             ))}
           </div>
         ) : (
-          <p className="text-xs text-ink-400 mb-6">Фото пока не добавлены</p>
+          <p className="text-xs text-bordeaux-dim mb-6">Фото пока не добавлены</p>
         )}
 
-        <p className="text-sm text-ink-700 leading-relaxed mb-6">
+        <p className="text-sm text-bordeaux leading-relaxed mb-6">
           {description || 'Описание кофейни пока не заполнено.'}
         </p>
 
@@ -222,15 +222,15 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
               key={label}
               className={`rounded-full border px-2.5 py-1 text-[11px] ${
                 label === 'Архив'
-                  ? 'border-dashed border-ink-300 bg-parchment-200 text-ink-500'
-                  : 'border-ink-200 bg-parchment-200 text-ink-700'
+                  ? 'border-dashed border-bordeaux-mute bg-powder text-bordeaux-dim'
+                  : 'border-powder-line bg-powder text-bordeaux'
               }`}
             >
               {label} · {counts[label]}
             </li>
           ))}
         </ul>
-        <p className="text-xs text-ink-500 mb-6">
+        <p className="text-xs text-bordeaux-dim mb-6">
           {activeLotNames.length > 0 ? activeLotNames.join(' · ') : 'Меню кофейни пока не заполнено.'}
         </p>
 
@@ -239,14 +239,14 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-full rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-6 py-4
-                       hover:bg-ink-800 transition-colors"
+            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-6 py-4
+                       hover:bg-bordeaux-deep transition-colors"
           >
             Маршрут →
           </a>
         ) : (
-          <p className="text-xs text-ink-400 text-center">Координаты пока не установлены</p>
+          <p className="text-xs text-bordeaux-dim text-center">Координаты пока не установлены</p>
         )}
       </div>
     </div>

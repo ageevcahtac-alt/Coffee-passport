@@ -55,7 +55,7 @@ export function BarUpdatesPanel() {
         <button
           type="button"
           onClick={() => openNotificationCenter('lots')}
-          className="mt-3 text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="mt-3 text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           {remaining > 0 ? `Ещё ${remaining} в центре уведомлений →` : 'Все уведомления →'}
         </button>
@@ -78,7 +78,7 @@ function AnnouncementCard({
   return (
     <div
       className={`relative rounded-md border-2 px-4 py-3.5 text-sm font-medium ${
-        isNew ? 'border-moss-500 bg-moss-100 text-moss-700' : 'border-scorch bg-scorch/10 text-scorch'
+        isNew ? 'border-pistachio bg-pistachio-light text-pistachio-deep' : 'border-terracotta bg-terracotta/10 text-terracotta'
       }`}
     >
       <button

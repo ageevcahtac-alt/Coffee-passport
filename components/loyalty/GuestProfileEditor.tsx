@@ -33,8 +33,8 @@ function formToDrink(select: string, other: string): string {
 }
 
 const inputClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-3 py-2.5 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-3 py-2.5 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Мини-профиль гостя (ЛК Лояльности, этап 1.5; пакеты №3–4). Имя — то же
 // display_name, что видит бариста при сканировании QR. Компактный вид
@@ -107,9 +107,9 @@ export function GuestProfileEditor({
   const nameLine = profile?.displayName?.trim() || '';
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-4 mb-6">
+    <div className="rounded-md border border-powder-line bg-surface p-4 mb-6">
       {loadError && (
-        <p role="alert" className="mb-3 text-sm text-rating">
+        <p role="alert" className="mb-3 text-sm text-turquoise-deep">
           ⚠ Профиль не загрузился: {loadError}. Заполните поля и сохраните — данные запишутся в ваш аккаунт.
         </p>
       )}
@@ -117,11 +117,11 @@ export function GuestProfileEditor({
       {!editing ? (
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-1">Профиль</p>
-            <p className="text-sm text-ink-900 truncate">
-              {nameLine || <span className="text-ink-300">Как к вам обращаться?</span>}
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-1">Профиль</p>
+            <p className="text-sm text-bordeaux truncate">
+              {nameLine || <span className="text-bordeaux-dim">Как к вам обращаться?</span>}
               {profile?.favoriteDrink?.trim() && (
-                <span className="text-ink-500"> · {profile.favoriteDrink.trim()}</span>
+                <span className="text-bordeaux-dim"> · {profile.favoriteDrink.trim()}</span>
               )}
             </p>
           </div>
@@ -132,9 +132,9 @@ export function GuestProfileEditor({
               setNotice(null);
             }}
             aria-expanded={false}
-            className="inline-flex shrink-0 items-center rounded-full border border-ink-200 px-3 py-1.5
-                       text-xs font-body font-medium text-ink-700 whitespace-nowrap
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex shrink-0 items-center rounded-full border border-powder-line px-3 py-1.5
+                       text-xs font-body font-medium text-bordeaux whitespace-nowrap
+                       hover:bg-powder-deep transition-colors"
           >
             Изменить профиль
           </button>
@@ -142,18 +142,18 @@ export function GuestProfileEditor({
       ) : (
         <div className="flex flex-col gap-3.5">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-ink-900">Профиль</p>
+            <p className="text-sm text-bordeaux">Профиль</p>
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="text-xs text-ink-400 underline underline-offset-2 hover:text-ink-700 shrink-0"
+              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0"
             >
               Свернуть
             </button>
           </div>
 
           <label className="block">
-            <span className="block text-xs text-ink-400 mb-1.5">Имя</span>
+            <span className="block text-xs text-bordeaux-dim mb-1.5">Имя</span>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
@@ -163,7 +163,7 @@ export function GuestProfileEditor({
           </label>
 
           <label className="block">
-            <span className="block text-xs text-ink-400 mb-1.5">Телефон</span>
+            <span className="block text-xs text-bordeaux-dim mb-1.5">Телефон</span>
             <input
               value={phone}
               onChange={(e) => setPhone(formatPhoneMask(e.target.value))}
@@ -174,7 +174,7 @@ export function GuestProfileEditor({
           </label>
 
           <label className="block">
-            <span className="block text-xs text-ink-400 mb-1.5">Город</span>
+            <span className="block text-xs text-bordeaux-dim mb-1.5">Город</span>
             <input
               value={city}
               onChange={(e) => setCity(e.target.value)}
@@ -184,7 +184,7 @@ export function GuestProfileEditor({
           </label>
 
           <div>
-            <span className="block text-xs text-ink-400 mb-1.5">Любимый напиток</span>
+            <span className="block text-xs text-bordeaux-dim mb-1.5">Любимый напиток</span>
             <select
               value={drinkSelect}
               onChange={(e) => setDrinkSelect(e.target.value)}
@@ -207,11 +207,11 @@ export function GuestProfileEditor({
                 className={`${inputClasses} mt-2`}
               />
             )}
-            <p className="text-[11px] text-ink-400 mt-1">Имя и любимый напиток увидит бариста в вашей карточке при сканировании QR</p>
+            <p className="text-[11px] text-bordeaux-dim mt-1">Имя и любимый напиток увидит бариста в вашей карточке при сканировании QR</p>
           </div>
 
           {notice && (
-            <p role="status" className={`text-sm ${notice.kind === 'ok' ? 'text-moss-700' : 'text-ink-500'}`}>
+            <p role="status" className={`text-sm ${notice.kind === 'ok' ? 'text-pistachio-deep' : 'text-bordeaux-dim'}`}>
               {notice.kind === 'ok' ? '✓ ' : '⚠ '}
               {notice.text}
             </p>
@@ -221,8 +221,8 @@ export function GuestProfileEditor({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100
-                       font-body font-medium text-sm px-6 py-3 hover:bg-ink-800 transition-colors disabled:opacity-40"
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux text-surface
+                       font-body font-medium text-sm px-6 py-3 hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
           >
             {saving ? 'Сохраняем…' : 'Сохранить профиль'}
           </button>

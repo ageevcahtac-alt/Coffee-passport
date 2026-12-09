@@ -7,14 +7,14 @@ import { CountdownTimer } from '@/components/coffee/CountdownTimer';
 const STATUSES: LotMenuStatus[] = ['new', 'active', 'discontinuing'];
 
 const ACCENT_CLASSES: Record<LotMenuStatus, string> = {
-  new: 'border-moss-500 bg-moss-100 text-moss-700',
-  active: 'border-ink-400 bg-parchment-200 text-ink-700',
-  discontinuing: 'border-scorch bg-scorch/10 text-scorch',
+  new: 'border-pistachio bg-pistachio-light text-pistachio-deep',
+  active: 'border-bordeaux-dim bg-powder text-bordeaux',
+  discontinuing: 'border-terracotta bg-terracotta/10 text-terracotta',
 };
 
 const fieldClasses =
-  'rounded-md border border-ink-200 bg-parchment-100 px-3 py-2 text-sm ' +
-  'text-ink-900 focus:border-gold-400';
+  'rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
+  'text-bordeaux focus:border-bordeaux';
 
 function addDays(days: number): string {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -63,7 +63,7 @@ export function LotStatusControl({
               key={status}
               className={`flex items-center justify-center text-center rounded-md border
                           px-2 py-2.5 text-xs cursor-pointer transition-colors
-                          ${checked ? ACCENT_CLASSES[status] + ' font-medium' : 'border-ink-200 bg-parchment-100 text-ink-500'}`}
+                          ${checked ? ACCENT_CLASSES[status] + ' font-medium' : 'border-powder-line bg-surface text-bordeaux-dim'}`}
             >
               <input
                 type="radio"
@@ -80,8 +80,8 @@ export function LotStatusControl({
       </div>
 
       {value === 'discontinuing' && (
-        <div className="mt-3 rounded-md border border-scorch/40 bg-scorch/5 p-3">
-          <p className="text-xs text-ink-500 mb-2">Когда убрать лот из меню?</p>
+        <div className="mt-3 rounded-md border border-terracotta/40 bg-terracotta/5 p-3">
+          <p className="text-xs text-bordeaux-dim mb-2">Когда убрать лот из меню?</p>
           <div className="flex flex-wrap gap-2 mb-2">
             <PresetButton label="Через неделю" onClick={() => onChange('discontinuing', addDays(7))} />
             <PresetButton label="Через месяц" onClick={() => onChange('discontinuing', addDays(30))} />
@@ -99,7 +99,7 @@ export function LotStatusControl({
               type="button"
               disabled={!customDateTime}
               onClick={() => onChange('discontinuing', new Date(customDateTime).toISOString())}
-              className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900
+              className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               Применить дату и время
@@ -121,8 +121,8 @@ function PresetButton({ label, onClick }: { label: string; onClick: () => void }
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-ink-200 bg-parchment-100 px-3 py-1.5 text-xs
-                 text-ink-700 hover:border-scorch hover:text-scorch transition-colors"
+      className="rounded-full border border-powder-line bg-surface px-3 py-1.5 text-xs
+                 text-bordeaux hover:border-terracotta hover:text-terracotta transition-colors"
     >
       {label}
     </button>

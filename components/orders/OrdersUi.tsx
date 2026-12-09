@@ -12,9 +12,9 @@ import type { StageTone } from '@/lib/orders/roasteryOrders';
 export function LoadingBlock({ label = 'Загрузка…' }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
-      <p className="text-sm text-ink-400">{label}</p>
+      <p className="text-sm text-bordeaux-dim">{label}</p>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-20 rounded-md border border-ink-100 bg-parchment-200 animate-pulse" />
+        <div key={i} className="h-20 rounded-md border border-powder-line bg-powder animate-pulse" />
       ))}
     </div>
   );
@@ -32,20 +32,20 @@ export function ApiErrorBlock({ error, onRetry, nextPath }: { error: ApiError; o
             ? 'Не найдено'
             : 'Не удалось загрузить';
   return (
-    <div role="alert" className="rounded-md border border-ink-200 bg-parchment-200 px-5 py-4">
-      <p className="font-display text-lg text-ink-900 mb-1">{title}</p>
-      <p className="text-sm text-ink-500 mb-3">{error.message}</p>
+    <div role="alert" className="rounded-md border border-powder-line bg-powder px-5 py-4">
+      <p className="font-display text-lg text-bordeaux mb-1">{title}</p>
+      <p className="text-sm text-bordeaux-dim mb-3">{error.message}</p>
       <div className="flex flex-wrap gap-3">
         {error.kind === 'unauthenticated' ? (
           <Link
             href={`/auth/login${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}
-            className="text-sm text-ink-900 underline underline-offset-2"
+            className="text-sm text-bordeaux underline underline-offset-2"
           >
             Войти
           </Link>
         ) : null}
         {onRetry && error.kind !== 'forbidden' && error.kind !== 'unauthenticated' ? (
-          <button type="button" onClick={onRetry} className="text-sm text-ink-900 underline underline-offset-2">
+          <button type="button" onClick={onRetry} className="text-sm text-bordeaux underline underline-offset-2">
             Повторить
           </button>
         ) : null}
@@ -55,10 +55,10 @@ export function ApiErrorBlock({ error, onRetry, nextPath }: { error: ApiError; o
 }
 
 const TONE_CLASSES: Record<StageTone, string> = {
-  waiting: 'border-gold-300 bg-gold-50 text-gold-600',
-  active: 'border-ink-200 bg-parchment-50 text-ink-700',
-  done: 'border-moss-300 bg-moss-100 text-moss-700',
-  muted: 'border-ink-100 bg-parchment-200 text-ink-400',
+  waiting: 'border-coral bg-coral-light text-umber',
+  active: 'border-powder-line bg-surface text-bordeaux',
+  done: 'border-pistachio bg-pistachio-light text-pistachio-deep',
+  muted: 'border-powder-line bg-powder text-bordeaux-dim',
 };
 
 export function StatusPill({ label, tone }: { label: string; tone: StageTone }) {

@@ -24,21 +24,21 @@ export function CoffeeReviewCard({
   if (!lot) return null;
 
   return (
-    <div className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+    <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-sm text-ink-900 font-medium leading-tight">{lot.name}</p>
+        <p className="text-sm text-bordeaux font-medium leading-tight">{lot.name}</p>
         <StarRating value={record.rating} label={`Оценка кофе ${record.rating} из 5`} />
       </div>
-      <p className="text-[11px] text-ink-300 mb-1.5">👤 NoName · Анонимный гость</p>
-      {record.liked && <p className="text-xs text-ink-500 mb-1">👍 {record.liked}</p>}
-      {record.disliked && <p className="text-xs text-ink-500 mb-1">👎 {record.disliked}</p>}
-      {record.note && <p className="text-xs text-ink-500 mb-1">{record.note}</p>}
+      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
+      {record.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {record.liked}</p>}
+      {record.disliked && <p className="text-xs text-bordeaux-dim mb-1">👎 {record.disliked}</p>}
+      {record.note && <p className="text-xs text-bordeaux-dim mb-1">{record.note}</p>}
       {record.defects.length > 0 && (
-        <p className="text-xs text-ink-900 mb-1">
+        <p className="text-xs text-bordeaux mb-1">
           ⚠ Дефекты: {record.defects.map((id) => DEFECT_TAGS.find((tag) => tag.id === id)?.label ?? id).join(', ')}
         </p>
       )}
-      <p className="text-[11px] text-ink-300 mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
 
       <GuestTasteProfileWidget
         guestUserId={record.userId}

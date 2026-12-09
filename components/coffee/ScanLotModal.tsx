@@ -64,7 +64,7 @@ export function ScanLotModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={onClose}
     >
       <div
@@ -73,15 +73,15 @@ export function ScanLotModal({ onClose }: { onClose: () => void }) {
         aria-label="Отсканировать лот"
         onClick={(event) => event.stopPropagation()}
         className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md
-                   bg-parchment-100 p-6"
+                   bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl text-ink-900">Отсканировать лот</h2>
+          <h2 className="font-display text-xl text-bordeaux">Отсканировать лот</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -91,12 +91,12 @@ export function ScanLotModal({ onClose }: { onClose: () => void }) {
           <QrScanner onDecode={resolveAndNavigate} onError={() => setScannerFailed(true)} resetKey={scannerResetKey} />
           {error && !scannerFailed && (
             <button type="button" onClick={() => { setError(''); setScannerResetKey((key) => key + 1); }}
-              className="text-sm text-ink-700 underline mt-3">
+              className="text-sm text-bordeaux underline mt-3">
               Сканировать ещё раз
             </button>
           )}
         </div>
-        <p className="text-xs text-ink-400 mb-4">
+        <p className="text-xs text-bordeaux-dim mb-4">
           {scannerFailed
             ? 'Введите код лота с этикетки вручную.'
             : 'Наведите камеру на QR-код на пачке — сработает автоматически.'}
@@ -108,22 +108,22 @@ export function ScanLotModal({ onClose }: { onClose: () => void }) {
               value={code}
               onChange={(event) => setCode(event.target.value)}
               placeholder="LOT-XO-COL-004"
-              className="flex-1 rounded-md border border-ink-200 bg-parchment-100 px-4 py-3
-                         text-sm data-value text-ink-900 placeholder:text-ink-300
-                         focus:border-gold-400"
+              className="flex-1 rounded-md border border-powder-line bg-surface px-4 py-3
+                         text-sm data-value text-bordeaux placeholder:text-bordeaux-dim
+                         focus:border-bordeaux"
             />
             <button
               type="submit"
               disabled={!code.trim()}
-              className="inline-flex items-center justify-center rounded-md bg-ink-900
-                         text-parchment-100 font-body font-medium text-sm px-5
-                         hover:bg-ink-800 transition-colors
+              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                         text-surface font-body font-medium text-sm px-5
+                         hover:bg-bordeaux-deep transition-colors
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               Открыть
             </button>
           </div>
-          {error && <p className="text-xs text-ink-500 mt-2">⚠ {error}</p>}
+          {error && <p className="text-xs text-bordeaux-dim mt-2">⚠ {error}</p>}
         </form>
       </div>
     </div>

@@ -46,12 +46,12 @@ export default function ScanPage() {
       <QrScanner onDecode={resolveAndNavigate} onError={() => setScannerFailed(true)} resetKey={scannerResetKey} />
       {error && !scannerFailed && (
         <button type="button" onClick={() => { setError(''); setScannerResetKey((key) => key + 1); }}
-          className="text-sm text-ink-700 underline mt-3">
+          className="text-sm text-bordeaux underline mt-3">
           Сканировать ещё раз
         </button>
       )}
 
-      <p className="text-xs text-ink-400 mt-3 mb-8">
+      <p className="text-xs text-bordeaux-dim mt-3 mb-8">
         {scannerFailed
           ? 'Камера недоступна — введите код лота с этикетки вручную.'
           : 'Наведите камеру на QR-код лота — сработает автоматически.'}
@@ -64,26 +64,26 @@ export default function ScanPage() {
             value={code}
             onChange={(event) => setCode(event.target.value)}
             placeholder="LOT-XO-ETH-001"
-            className="flex-1 rounded-md border border-ink-200 bg-parchment-100 px-4 py-3
-                       text-sm data-value text-ink-900 placeholder:text-ink-300
-                       focus:border-gold-400"
+            className="flex-1 rounded-md border border-powder-line bg-surface px-4 py-3
+                       text-sm data-value text-bordeaux placeholder:text-bordeaux-dim
+                       focus:border-bordeaux"
           />
           <button
             type="submit"
             disabled={!code.trim()}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-5
-                       hover:bg-ink-800 transition-colors
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-5
+                       hover:bg-bordeaux-deep transition-colors
                        disabled:opacity-40 disabled:pointer-events-none"
           >
             Открыть
           </button>
         </div>
-        {error && <p className="text-xs text-ink-500 mt-2">⚠ {error}</p>}
+        {error && <p className="text-xs text-bordeaux-dim mt-2">⚠ {error}</p>}
       </form>
 
       {demoLot && (
-        <p className="text-xs text-ink-300 mt-6">
+        <p className="text-xs text-bordeaux-dim mt-6">
           Демо: попробуйте код{' '}
           <Link href={`/passport/${demoLot.id}`} className="underline underline-offset-2">
             {demoLot.id}

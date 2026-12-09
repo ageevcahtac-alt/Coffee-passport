@@ -81,24 +81,24 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-dvh flex items-center justify-center bg-parchment-200 px-6">
-      <div className="w-full max-w-sm rounded-md border border-ink-200 bg-parchment-100 p-6">
-        <p className="text-xs uppercase tracking-widest text-ink-400">Coffee Passport</p>
-        <h1 className="mt-3 mb-4 font-display text-3xl text-ink-900">Новый пароль</h1>
-        <p role="status" aria-live="polite" className="mb-5 text-sm text-ink-600">{message}</p>
+    <main className="min-h-dvh flex items-center justify-center bg-powder px-6">
+      <div className="w-full max-w-sm rounded-md border border-powder-line bg-surface p-6">
+        <p className="text-xs uppercase tracking-widest text-bordeaux-dim">Coffee Passport</p>
+        <h1 className="mt-3 mb-4 font-display text-3xl text-bordeaux">Новый пароль</h1>
+        <p role="status" aria-live="polite" className="mb-5 text-sm text-bordeaux-dim">{message}</p>
         {identity && !complete && (
           <form onSubmit={submit} className="flex flex-col gap-4">
-            <label className="text-sm text-ink-700">Новый пароль
+            <label className="text-sm text-bordeaux">Новый пароль
               <input type="password" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={password} onChange={event => setPassword(event.target.value)} disabled={busy}
-                className="mt-1 w-full rounded-md border border-ink-200 px-3 py-2" />
+                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
             </label>
-            <label className="text-sm text-ink-700">Повторите пароль
+            <label className="text-sm text-bordeaux">Повторите пароль
               <input type="password" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={confirmation} onChange={event => setConfirmation(event.target.value)} disabled={busy}
-                className="mt-1 w-full rounded-md border border-ink-200 px-3 py-2" />
+                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
             </label>
-            <button type="submit" disabled={busy} className="rounded-md bg-ink-900 px-4 py-3 text-parchment-100 disabled:opacity-50">
+            <button type="submit" disabled={busy} className="rounded-md bg-bordeaux px-4 py-3 text-surface disabled:opacity-50">
               {busy ? 'Сохраняем…' : 'Сохранить пароль'}
             </button>
           </form>

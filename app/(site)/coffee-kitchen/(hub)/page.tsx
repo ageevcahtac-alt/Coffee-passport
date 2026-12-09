@@ -36,7 +36,7 @@ export default function MyCoffeeShelfPage() {
         <>
           <p className="section-label mb-4">Полка зерна</p>
           {coffees.length === 0 ? (
-            <p className="text-sm text-ink-400 mb-6">
+            <p className="text-sm text-bordeaux-dim mb-6">
               Здесь появится зерно, которое не отсканировать в кофейне — редкие микролоты, привезённые с фестивалей
               и поездок.
             </p>

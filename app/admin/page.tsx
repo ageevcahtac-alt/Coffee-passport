@@ -29,17 +29,17 @@ export default function AdminPage() {
   const allLots = useLots();
 
   return (
-    <main className="min-h-dvh bg-parchment-200 px-6 py-12">
+    <main className="min-h-dvh bg-powder px-6 py-12">
       <div className="max-w-2xl mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
           Coffee Passport
         </p>
-        <h1 className="font-display text-3xl text-ink-900 mb-2">Кабинет администратора</h1>
-        <Link href="/dashboard/admin" className="inline-block text-sm text-ink-400 hover:text-ink-700 mb-8">
+        <h1 className="font-display text-3xl text-bordeaux mb-2">Кабинет администратора</h1>
+        <Link href="/dashboard/admin" className="inline-block text-sm text-bordeaux-dim hover:text-bordeaux mb-8">
           ← Обратная связь и мероприятия
         </Link>
 
-        <nav className="flex gap-1 border-b border-ink-200 mb-8 overflow-x-auto">
+        <nav className="flex gap-1 border-b border-powder-line mb-8 overflow-x-auto">
           {TABS.map((item) => {
             const active = tab === item.id;
             return (
@@ -49,8 +49,8 @@ export default function AdminPage() {
                 onClick={() => setTab(item.id)}
                 className={`shrink-0 px-4 py-3 text-sm font-body border-b-2 -mb-px transition-colors
                             ${active
-                              ? 'border-gold-400 text-ink-900 font-medium'
-                              : 'border-transparent text-ink-400 hover:text-ink-700'}`}
+                              ? 'border-coral text-bordeaux font-medium'
+                              : 'border-transparent text-bordeaux-dim hover:text-bordeaux'}`}
               >
                 {item.label}
               </button>

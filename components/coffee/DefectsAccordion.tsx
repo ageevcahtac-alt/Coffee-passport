@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { DEFECT_TAGS, type DefectId } from '@/lib/types/coffee';
 
-// Kept visually distinct from the flavor chips (no gold — these are quality
+// Kept visually distinct from the flavor chips (no coral — these are quality
 // flags, not delightful notes) and collapsed by default so a clean cup
 // doesn't force guests through an extra step. Feeds straight into the
 // roaster's and cafe's analytics (see LotGuestAnalytics, GuestFeedback) so
@@ -22,15 +22,15 @@ export function DefectsAccordion({
   }
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100">
+    <div className="rounded-md border border-powder-line bg-surface">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         className="flex items-center justify-between w-full px-4 py-3.5 text-left"
       >
-        <span className="text-sm text-ink-900">Есть дефекты во вкусе?</span>
-        <span className="data-value text-xs text-ink-400 shrink-0 ml-3">
+        <span className="text-sm text-bordeaux">Есть дефекты во вкусе?</span>
+        <span className="data-value text-xs text-bordeaux-dim shrink-0 ml-3">
           {selected.length > 0 ? `${selected.length} · ` : ''}
           {open ? '▲' : '▼'}
         </span>
@@ -48,8 +48,8 @@ export function DefectsAccordion({
                 aria-pressed={active}
                 className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                             ${active
-                              ? 'border-ink-700 bg-ink-100 text-ink-900'
-                              : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                              ? 'border-bordeaux bg-powder-line text-bordeaux'
+                              : 'border-powder-line bg-powder text-bordeaux-dim'}`}
               >
                 {tag.label}
               </button>

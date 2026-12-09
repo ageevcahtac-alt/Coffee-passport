@@ -52,9 +52,9 @@ export default function RoasterProductionPage() {
       <div className="max-w-3xl mx-auto w-full">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">{roaster?.name ?? 'Обжарщик'}</p>
-            <h1 className="font-display text-3xl text-ink-900">Производство</h1>
-            <Link href="/dashboard/roaster" className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900">
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">{roaster?.name ?? 'Обжарщик'}</p>
+            <h1 className="font-display text-3xl text-bordeaux">Производство</h1>
+            <Link href="/dashboard/roaster" className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux">
               ← Лоты
             </Link>
           </div>
@@ -65,7 +65,7 @@ export default function RoasterProductionPage() {
               void jobs.reload();
             }}
             disabled={jobs.refreshing}
-            className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 disabled:opacity-50 shrink-0 mt-1"
+            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux disabled:opacity-50 shrink-0 mt-1"
           >
             {jobs.refreshing ? 'Обновляем…' : 'Обновить'}
           </button>
@@ -83,17 +83,17 @@ export default function RoasterProductionPage() {
                 aria-selected={selected}
                 onClick={() => setFilter(option.id)}
                 className={`rounded-full border px-4 py-2 text-sm font-body transition-colors
-                            ${selected ? 'border-gold-400 bg-parchment-50 text-ink-900' : 'border-ink-200 text-ink-500 hover:border-ink-400'}`}
+                            ${selected ? 'border-coral bg-surface text-bordeaux' : 'border-powder-line text-bordeaux-dim hover:border-bordeaux-dim'}`}
               >
                 {option.label}
-                {count !== null ? <span className="ml-1.5 data-value text-ink-400">{count}</span> : null}
+                {count !== null ? <span className="ml-1.5 data-value text-bordeaux-dim">{count}</span> : null}
               </button>
             );
           })}
         </div>
 
         {notice ? (
-          <p role="status" className="rounded-md border border-moss-300 bg-moss-100 px-4 py-3 text-sm text-moss-700 mb-4">
+          <p role="status" className="rounded-md border border-pistachio bg-pistachio-light px-4 py-3 text-sm text-pistachio-deep mb-4">
             {notice}
           </p>
         ) : null}
@@ -106,7 +106,7 @@ export default function RoasterProductionPage() {
         {jobs.status === 'ready' ? (
           <>
             {newCount > 0 ? (
-              <p role="status" className="rounded-md border border-gold-300 bg-gold-50 px-4 py-3 text-sm text-gold-600 mb-4">
+              <p role="status" className="rounded-md border border-coral bg-coral-light px-4 py-3 text-sm text-umber mb-4">
                 Новых заказов в очереди: <span className="data-value font-medium">{newCount}</span> — ожидают начала
                 производства.
               </p>
@@ -114,7 +114,7 @@ export default function RoasterProductionPage() {
 
             <p className="section-label mb-4">В работе</p>
             {active.length === 0 ? (
-              <p className="text-sm text-ink-500 mb-8">
+              <p className="text-sm text-bordeaux-dim mb-8">
                 Нет активных заданий{filter !== 'all' ? ' по этому источнику' : ''}. Новые появятся здесь после
                 подтверждения заказа в XO COFFEE.
               </p>
@@ -155,23 +155,23 @@ export default function RoasterProductionPage() {
 function JobCard({ job, onSettled }: { job: ProductionJob; onSettled: (message: string | null) => Promise<void> }) {
   const totals = sumUnits(job.items);
   return (
-    <li className="rounded-md border border-ink-200 bg-parchment-50 px-4 py-4 sm:px-5">
+    <li className="rounded-md border border-powder-line bg-surface px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <div>
           <Link
             href={`/dashboard/roaster/production/${job.id}`}
-            className="data-value text-sm text-ink-900 underline underline-offset-2 hover:text-ink-600"
+            className="data-value text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux-dim"
           >
             {job.production_number}
           </Link>
-          <p className="text-xs text-ink-400">
+          <p className="text-xs text-bordeaux-dim">
             {job.order ? `Заказ ${job.order.number} · ` : ''}
             {formatDateTime(job.order?.accepted_at ?? job.created_at)}
           </p>
         </div>
         <div className="flex items-center gap-1.5">
           {isNewProductionJob(job) ? (
-            <span className="inline-flex items-center rounded-full bg-ink-900 px-2 py-0.5 text-[10px] font-medium text-parchment-100">
+            <span className="inline-flex items-center rounded-full bg-bordeaux px-2 py-0.5 text-[10px] font-medium text-surface">
               Новый
             </span>
           ) : null}
@@ -179,43 +179,43 @@ function JobCard({ job, onSettled }: { job: ProductionJob; onSettled: (message: 
         </div>
       </div>
 
-      <p className="text-sm text-ink-900 font-medium mb-1">{describeSource(job)}</p>
-      <p className="text-xs text-ink-500 mb-3">Куда: {describeDestination(job)}</p>
+      <p className="text-sm text-bordeaux font-medium mb-1">{describeSource(job)}</p>
+      <p className="text-xs text-bordeaux-dim mb-3">Куда: {describeDestination(job)}</p>
 
       <ul className="flex flex-col gap-1 mb-3">
         {job.items.map((item, index) => (
           <li key={`${item.passport_public_id}-${item.weight_grams}-${index}`} className="flex justify-between gap-3 text-sm">
-            <span className="text-ink-700 min-w-0">
+            <span className="text-bordeaux min-w-0">
               {item.product_name} · {formatWeight(item.weight_grams)}
-              <span className="ml-2 text-[11px] text-ink-400">{item.passport_public_id ?? '—'}</span>
+              <span className="ml-2 text-[11px] text-bordeaux-dim">{item.passport_public_id ?? '—'}</span>
             </span>
-            <span className="data-value text-ink-900 shrink-0">
+            <span className="data-value text-bordeaux shrink-0">
               × {item.quantity}
-              {item.to_produce !== item.quantity ? <span className="text-ink-400"> (обжарить {item.to_produce})</span> : null}
+              {item.to_produce !== item.quantity ? <span className="text-bordeaux-dim"> (обжарить {item.to_produce})</span> : null}
             </span>
           </li>
         ))}
       </ul>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-ink-500">
-          К производству: <span className="data-value text-ink-900">{totals.toProduce}</span> · со склада:{' '}
-          <span className="data-value text-ink-900">{totals.fromStock}</span>
+        <p className="text-xs text-bordeaux-dim">
+          К производству: <span className="data-value text-bordeaux">{totals.toProduce}</span> · со склада:{' '}
+          <span className="data-value text-bordeaux">{totals.fromStock}</span>
           {job.produced_units != null ? (
             <>
-              {' '}· произведено: <span className="data-value text-ink-900">{job.produced_units}</span>
+              {' '}· произведено: <span className="data-value text-bordeaux">{job.produced_units}</span>
             </>
           ) : null}
           {job.shipped_units != null ? (
             <>
-              {' '}· отгружено: <span className="data-value text-ink-900">{job.shipped_units}</span>
+              {' '}· отгружено: <span className="data-value text-bordeaux">{job.shipped_units}</span>
             </>
           ) : null}
         </p>
         <ProductionAction job={job} onSettled={onSettled} />
       </div>
       {job.order?.status === 'cancelled' ? (
-        <p className="text-xs text-red-600 mt-2">Заказ отменён XO COFFEE — действия недоступны.</p>
+        <p className="text-xs text-error mt-2">Заказ отменён XO COFFEE — действия недоступны.</p>
       ) : null}
     </li>
   );

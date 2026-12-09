@@ -22,28 +22,28 @@ function formatEventDates(event: CoffeeEvent): string {
 
 function EventCardSkeleton() {
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5 animate-pulse">
-      <div className="h-3 w-24 bg-parchment-300 rounded mb-3" />
-      <div className="h-5 w-3/4 bg-parchment-300 rounded mb-2" />
-      <div className="h-3 w-1/2 bg-parchment-300 rounded mb-3" />
-      <div className="h-3 w-full bg-parchment-300 rounded" />
+    <div className="rounded-md border border-powder-line bg-surface p-5 animate-pulse">
+      <div className="h-3 w-24 bg-powder-deep rounded mb-3" />
+      <div className="h-5 w-3/4 bg-powder-deep rounded mb-2" />
+      <div className="h-3 w-1/2 bg-powder-deep rounded mb-3" />
+      <div className="h-3 w-full bg-powder-deep rounded" />
     </div>
   );
 }
 
 function EventCard({ event }: { event: CoffeeEvent }) {
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
-      <p className="text-xs uppercase tracking-widest2 text-gold-500 mb-2">{formatEventDates(event)}</p>
-      <h3 className="font-display text-lg text-ink-900 leading-tight mb-1">{event.title}</h3>
-      {event.location && <p className="text-sm text-ink-700 mb-3">{event.location}</p>}
-      {event.description && <p className="text-sm text-ink-500 mb-3">{event.description}</p>}
+    <div className="rounded-md border border-powder-line bg-surface p-5">
+      <p className="text-xs uppercase tracking-widest2 text-bordeaux mb-2">{formatEventDates(event)}</p>
+      <h3 className="font-display text-lg text-bordeaux leading-tight mb-1">{event.title}</h3>
+      {event.location && <p className="text-sm text-bordeaux mb-3">{event.location}</p>}
+      {event.description && <p className="text-sm text-bordeaux-dim mb-3">{event.description}</p>}
       {event.link && (
         <a
           href={event.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           Подробнее →
         </a>
@@ -90,8 +90,8 @@ function EventsBoardPreview({ fullHeight }: { fullHeight: boolean }) {
   const gridClasses = fullHeight ? 'max-w-2xl mx-auto grid gap-4 sm:grid-cols-2' : 'grid gap-4 sm:grid-cols-2';
   const wrapperClasses = fullHeight ? 'w-full h-full overflow-y-auto px-6 py-6' : '';
   const emptyClasses = fullHeight
-    ? 'w-full h-full flex items-center justify-center text-sm text-ink-400 px-6 text-center'
-    : 'text-sm text-ink-400';
+    ? 'w-full h-full flex items-center justify-center text-sm text-bordeaux-dim px-6 text-center'
+    : 'text-sm text-bordeaux-dim';
 
   if (isLoading) {
     return (
@@ -126,7 +126,7 @@ function EventsBoardPreview({ fullHeight }: { fullHeight: boolean }) {
         <button
           type="button"
           onClick={() => openNotificationCenter('events')}
-          className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           Все мероприятия →
         </button>
@@ -172,8 +172,8 @@ function EventsBoardFull({ fullHeight }: { fullHeight: boolean }) {
   const gridClasses = fullHeight ? 'max-w-2xl mx-auto grid gap-4 sm:grid-cols-2' : 'grid gap-4 sm:grid-cols-2';
   const wrapperClasses = fullHeight ? 'w-full h-full overflow-y-auto px-6 py-6' : '';
   const emptyClasses = fullHeight
-    ? 'w-full h-full flex items-center justify-center text-sm text-ink-400 px-6 text-center'
-    : 'text-sm text-ink-400';
+    ? 'w-full h-full flex items-center justify-center text-sm text-bordeaux-dim px-6 text-center'
+    : 'text-sm text-bordeaux-dim';
 
   if (events === null && !error) {
     return (
@@ -208,9 +208,9 @@ function EventsBoardFull({ fullHeight }: { fullHeight: boolean }) {
             type="button"
             onClick={loadMore}
             disabled={loadingMore}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-5 py-2.5
-                       hover:bg-parchment-300 transition-colors disabled:opacity-40"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-5 py-2.5
+                       hover:bg-powder-deep transition-colors disabled:opacity-40"
           >
             {loadingMore ? 'Загрузка…' : 'Показать ещё'}
           </button>

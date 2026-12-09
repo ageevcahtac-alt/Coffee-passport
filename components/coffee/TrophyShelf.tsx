@@ -25,10 +25,10 @@ export function TrophyShelf({
   const sortedCountries = Array.from(byCountry.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+    <div className="rounded-md border border-powder-line bg-surface p-4">
       <p className="section-label mb-4">Трофейная витрина</p>
       {pins.length === 0 ? (
-        <p className="text-xs text-ink-400">
+        <p className="text-xs text-bordeaux-dim">
           Здесь появятся булавки открытых регионов — по одной за каждую кофейню, где вы
           дегустировали лот из этой страны.
         </p>
@@ -36,12 +36,12 @@ export function TrophyShelf({
         <div className="flex flex-col gap-4">
           {sortedCountries.map(([country, group]) => (
             <div key={country}>
-              <p className="text-xs font-medium text-ink-900 mb-2">{country}</p>
+              <p className="text-xs font-medium text-bordeaux mb-2">{country}</p>
               <div className="flex flex-wrap gap-2">
                 {group.map((pin) => {
                   const shop = getCoffeeShopById(pin.coffeeShopId);
                   const selected = selectedShopId === pin.coffeeShopId;
-                  const color = shop?.brandColor ?? 'var(--color-gold-500)';
+                  const color = shop?.brandColor ?? 'var(--color-coral-deep)';
                   return (
                     <button
                       key={`${pin.country}::${pin.coffeeShopId}`}
@@ -52,10 +52,10 @@ export function TrophyShelf({
                     >
                       <span
                         className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs
-                                   text-ink-900 transition-colors"
+                                   text-bordeaux transition-colors"
                         style={{
                           borderColor: color,
-                          backgroundColor: selected ? `${color}26` : 'var(--color-parchment-100)',
+                          backgroundColor: selected ? `${color}26` : 'var(--color-surface)',
                         }}
                       >
                         <span

@@ -52,7 +52,7 @@ drop table if exists public.subscriptions;
 -- =========================================================
 alter table public.shop_ranks
   add column if not exists circuit text not null default 'hall',
-  add column if not exists color_hex text not null default '#6F4E37'
+  add column if not exists color_hex text not null default '#BE4136'
     check (color_hex ~ '^#[0-9A-Fa-f]{6}$');
 
 -- Процент ранга теперь — КЭШБЭК ЗЁРНАМИ (не скидка у кассы: скидки в новой
@@ -580,11 +580,11 @@ delete from public.shop_ranks where shop_id = 'shop-xo-vsevolozhsk';
 insert into public.shop_ranks
   (shop_id, circuit, rank_name, rank_order, color_hex, beans_percent, required_spend_30d)
 values
-  ('shop-xo-vsevolozhsk', 'hall', 'Первый глоток',    0, '#7FA650', 2,  0),
-  ('shop-xo-vsevolozhsk', 'hall', 'Любитель',         1, '#D2B48C', 3,  1000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Дегустатор',       2, '#B08968', 4,  2000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Ценитель',         3, '#8B6B4A', 5,  3000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Знаток',           4, '#6F4E37', 6,  5000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Энтузиаст',        5, '#4E3429', 8,  8000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Хранитель вкуса',  6, '#2D1E18', 10, 10000)
+  ('shop-xo-vsevolozhsk', 'hall', 'Первый глоток',    0, '#4A7442', 2,  0),
+  ('shop-xo-vsevolozhsk', 'hall', 'Любитель',         1, '#3A7460', 3,  1000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Дегустатор',       2, '#27706A', 4,  2000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Ценитель',         3, '#1F5F5A', 5,  3000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Знаток',           4, '#BE4136', 6,  5000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Энтузиаст',        5, '#A63E36', 8,  8000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Хранитель вкуса',  6, '#722F37', 10, 10000)
 on conflict (shop_id, circuit, rank_name) do nothing;

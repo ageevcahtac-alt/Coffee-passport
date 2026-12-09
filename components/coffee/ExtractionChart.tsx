@@ -46,18 +46,18 @@ export function ExtractionChart({
   return (
     <div className="w-full">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full h-auto" role="img" aria-label="График экстракции: крепость к проценту экстракции">
-        <line x1={PAD_LEFT} y1={PAD_TOP} x2={PAD_LEFT} y2={PAD_TOP + innerHeight} stroke="#C7B9A6" strokeWidth={1} />
+        <line x1={PAD_LEFT} y1={PAD_TOP} x2={PAD_LEFT} y2={PAD_TOP + innerHeight} stroke="#DCC3B8" strokeWidth={1} />
         <line
           x1={PAD_LEFT}
           y1={PAD_TOP + innerHeight}
           x2={WIDTH - PAD_RIGHT}
           y2={PAD_TOP + innerHeight}
-          stroke="#C7B9A6"
+          stroke="#DCC3B8"
           strokeWidth={1}
         />
 
-        <rect x={idealX} y={idealY} width={idealWidth} height={idealHeight} fill="#5C6B4F" opacity={0.15} />
-        <rect x={idealX} y={idealY} width={idealWidth} height={idealHeight} fill="none" stroke="#5C6B4F" strokeWidth={1} strokeDasharray="3 3" />
+        <rect x={idealX} y={idealY} width={idealWidth} height={idealHeight} fill="#4E7048" opacity={0.15} />
+        <rect x={idealX} y={idealY} width={idealWidth} height={idealHeight} fill="none" stroke="#4E7048" strokeWidth={1} strokeDasharray="3 3" />
 
         {points.map((point) => {
           const clamped = clampPointToBand(point, band);
@@ -68,7 +68,7 @@ export function ExtractionChart({
               cy={y(clamped.strengthPercent)}
               r={5}
               fill={point.color}
-              stroke="#1C1410"
+              stroke="#722F37"
               strokeWidth={1}
             />
           );
@@ -78,7 +78,7 @@ export function ExtractionChart({
           x={PAD_LEFT}
           y={HEIGHT - PAD_BOTTOM + 14}
           fontSize={9}
-          fill="#6E5C48"
+          fill="#8A5A5E"
           style={{ fontFamily: 'var(--font-mono)' }}
         >
           {band.eyMin}%
@@ -88,26 +88,26 @@ export function ExtractionChart({
           y={HEIGHT - PAD_BOTTOM + 14}
           textAnchor="end"
           fontSize={9}
-          fill="#6E5C48"
+          fill="#8A5A5E"
           style={{ fontFamily: 'var(--font-mono)' }}
         >
           {band.eyMax}%
         </text>
-        <text x={PAD_LEFT + innerWidth / 2} y={HEIGHT - 4} textAnchor="middle" fontSize={9} fill="#6E5C48">
+        <text x={PAD_LEFT + innerWidth / 2} y={HEIGHT - 4} textAnchor="middle" fontSize={9} fill="#8A5A5E">
           Экстракция, EY%
         </text>
 
-        <text x={2} y={PAD_TOP + 8} fontSize={9} fill="#6E5C48" style={{ fontFamily: 'var(--font-mono)' }}>
+        <text x={2} y={PAD_TOP + 8} fontSize={9} fill="#8A5A5E" style={{ fontFamily: 'var(--font-mono)' }}>
           {band.strengthMax}%
         </text>
-        <text x={2} y={PAD_TOP + innerHeight} fontSize={9} fill="#6E5C48" style={{ fontFamily: 'var(--font-mono)' }}>
+        <text x={2} y={PAD_TOP + innerHeight} fontSize={9} fill="#8A5A5E" style={{ fontFamily: 'var(--font-mono)' }}>
           {band.strengthMin}%
         </text>
         <text
           x={2}
           y={PAD_TOP + innerHeight / 2}
           fontSize={9}
-          fill="#6E5C48"
+          fill="#8A5A5E"
           textAnchor="middle"
           transform={`rotate(-90 8 ${PAD_TOP + innerHeight / 2})`}
         >
@@ -115,7 +115,7 @@ export function ExtractionChart({
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-[11px] text-ink-400">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-[11px] text-bordeaux-dim">
         {points.map((point) => (
           <span key={point.label} className="inline-flex items-center gap-1.5">
             <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: point.color }} />
@@ -123,7 +123,7 @@ export function ExtractionChart({
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-moss-500 bg-moss-100" />
+          <span className="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-pistachio bg-pistachio-light" />
           Ориентировочная «идеальная» зона
         </span>
       </div>

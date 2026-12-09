@@ -50,10 +50,10 @@ describe('rowToCoffeeShop', () => {
 describe('rowToRoaster', () => {
   it('keeps the built-in card for a thin anchor row created by the lot backfill', () => {
     const roaster = rowToRoaster(roasterRow(), {
-      id: 'roaster-xo', name: 'XO COFFEE Roasting', slug: 'xo-coffee', color: '#D4AF37',
+      id: 'roaster-xo', name: 'XO COFFEE Roasting', slug: 'xo-coffee', color: '#FF6F61',
       philosophy: 'P', city: 'Всеволожск', country: 'Россия', status: 'active',
     });
-    expect(roaster).toMatchObject({ id: 'roaster-xo', slug: 'xo-coffee', city: 'Всеволожск', philosophy: 'P', color: '#D4AF37' });
+    expect(roaster).toMatchObject({ id: 'roaster-xo', slug: 'xo-coffee', city: 'Всеволожск', philosophy: 'P', color: '#FF6F61' });
   });
 });
 

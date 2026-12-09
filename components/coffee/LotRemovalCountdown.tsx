@@ -23,7 +23,7 @@ export function LotRemovalCountdown({
   className,
   // 'inline' — bare timer, for embedding inside an already-styled parent
   // (e.g. BarUpdatesPanel's announcement card). 'notice' — wraps itself in
-  // a bordered scorch notice box with a label line, for a bare page
+  // a bordered terracotta notice box with a label line, for a bare page
   // context that has no such styling of its own (the guest passport page).
   variant = 'inline',
 }: {
@@ -50,8 +50,8 @@ export function LotRemovalCountdown({
   if (variant === 'inline') return timer;
 
   return (
-    <div className="rounded-md border border-scorch bg-scorch/10 px-4 py-3.5">
-      <p className="text-sm text-scorch font-medium mb-1">Этот лот скоро выведут из меню</p>
+    <div className="rounded-md border border-terracotta bg-terracotta/10 px-4 py-3.5">
+      <p className="text-sm text-terracotta font-medium mb-1">Этот лот скоро выведут из меню</p>
       {timer}
     </div>
   );

@@ -111,33 +111,33 @@ export default function RoasterDashboardPage() {
       <div className="max-w-2xl mx-auto w-full">
         <div className="flex items-start justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
               {roaster?.name ?? 'Обжарщик'}
             </p>
-            <h1 className="font-display text-3xl text-ink-900">Лоты</h1>
+            <h1 className="font-display text-3xl text-bordeaux">Лоты</h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
               <ProductionNavLink />
               <Link
                 href="/dashboard/roaster/equipment"
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 ⚙️ Оборудование ростерии
               </Link>
               <Link
                 href="/dashboard/roaster/partner-card"
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 🏢 Карточка предприятия
               </Link>
               <Link
                 href="/dashboard/roaster/billing"
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 💳 Оплата участия
               </Link>
               <Link
                 href="/map"
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 🗺️ Карта кофеен
               </Link>
@@ -145,9 +145,9 @@ export default function RoasterDashboardPage() {
           </div>
           <Link
             href="/dashboard/roaster/new"
-            className="inline-flex items-center justify-center rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-5 py-3
-                       hover:bg-ink-800 transition-colors shrink-0"
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-5 py-3
+                       hover:bg-bordeaux-deep transition-colors shrink-0"
           >
             + Добавить лот
           </Link>
@@ -171,7 +171,7 @@ export default function RoasterDashboardPage() {
         </div>
 
         {shownLots.length === 0 ? (
-          <p className="text-ink-500 text-sm">
+          <p className="text-bordeaux-dim text-sm">
             {myLots.length === 0
               ? 'Пока нет ни одного лота. Добавьте первый, чтобы сгенерировать его паспорт.'
               : tab === 'active'
@@ -205,7 +205,7 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
       aria-selected={active}
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
-                  ${active ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium' : 'border-ink-200 text-ink-500'}`}
+                  ${active ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'}`}
     >
       {label}
     </button>
@@ -283,58 +283,58 @@ function LotRow({
       const dataUrl = await QRCode.toDataURL(url, {
         width: 240,
         margin: 2,
-        color: { dark: '#1a1a1a', light: '#faf8f5' },
+        color: { dark: '#722F37', light: '#F7EDE8' },
       });
       setQrUrl(dataUrl);
     }
   }
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-200 p-5">
+    <div className="rounded-md border border-powder-line bg-powder p-5">
       <div className="flex items-start justify-between gap-4 mb-2">
         <div>
-          <h3 className="font-display text-lg text-ink-900 leading-tight">{lot.name}</h3>
-          <p className="text-xs text-ink-400 mt-1">
+          <h3 className="font-display text-lg text-bordeaux leading-tight">{lot.name}</h3>
+          <p className="text-xs text-bordeaux-dim mt-1">
             {lot.country} · {lot.region}
           </p>
         </div>
-        <span className="data-value text-sm text-gold-500 shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <span
-          className="rounded-full border border-gold-400 text-gold-500 text-[11px]
+          className="rounded-full border border-coral text-bordeaux text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
         </span>
-        <span className="data-value text-[11px] text-ink-400">{lot.cropYear}</span>
-        <span className="data-value text-[11px] text-ink-300">{lot.id}</span>
+        <span className="data-value text-[11px] text-bordeaux-dim">{lot.cropYear}</span>
+        <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
         {!lot.inRoasterCatalog && (
           <span
-            className="rounded-full border border-dashed border-ink-300 bg-parchment-100
-                       text-ink-500 text-[11px] px-2.5 py-1"
+            className="rounded-full border border-dashed border-bordeaux-mute bg-surface
+                       text-bordeaux-dim text-[11px] px-2.5 py-1"
           >
             В архиве
           </span>
         )}
         {canonicalStatus && canonicalStatus !== 'active' && (
           <span
-            className="rounded-full border border-ink-300 bg-parchment-100
-                       text-ink-500 text-[11px] px-2.5 py-1"
+            className="rounded-full border border-bordeaux-mute bg-surface
+                       text-bordeaux-dim text-[11px] px-2.5 py-1"
           >
             Статус: {STATUS_LABELS[canonicalStatus]}
           </span>
         )}
       </div>
 
-      <div className="rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 mb-4">
+      <div className="rounded-md border border-powder-line bg-surface px-4 py-3 mb-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-ink-900">
+            <p className="text-sm text-bordeaux">
               {lot.inRoasterCatalog ? 'В каталоге обжарщика' : 'Снят с обжарки'}
             </p>
-            <p className="text-xs text-ink-400">
+            <p className="text-xs text-bordeaux-dim">
               {lot.inRoasterCatalog
                 ? 'Кофейни могут заказать этот лот в меню.'
                 : 'Кофейни не смогут заказать этот лот заново — уже добавленные меню не затронуты.'}
@@ -348,34 +348,34 @@ function LotRow({
             onClick={handleToggleCatalog}
             disabled={togglingCatalog}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
-                        transition-colors disabled:opacity-60 ${lot.inRoasterCatalog ? 'bg-ink-900' : 'bg-ink-200'}`}
+                        transition-colors disabled:opacity-60 ${lot.inRoasterCatalog ? 'bg-bordeaux' : 'bg-powder-line'}`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-parchment-100
+              className={`inline-block h-4 w-4 transform rounded-full bg-surface
                           transition-transform ${lot.inRoasterCatalog ? 'translate-x-6' : 'translate-x-1'}`}
             />
           </button>
         </div>
-        {catalogSyncError && <p className="text-xs text-red-600 mt-2">{catalogSyncError}</p>}
+        {catalogSyncError && <p className="text-xs text-error mt-2">{catalogSyncError}</p>}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <Link
           href={`/dashboard/roaster/${lot.id}/edit`}
-          className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           Редактировать
         </Link>
         <Link
           href={`/passport/${lot.id}?preview=1`}
-          className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           Предпросмотр паспорта
         </Link>
         <button
           type="button"
           onClick={handleCopyLink}
-          className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900"
+          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
         >
           {copied ? 'Ссылка скопирована!' : 'Скопировать ссылку / QR'}
         </button>
@@ -383,7 +383,7 @@ function LotRow({
           type="button"
           onClick={handleDownloadPdf}
           disabled={downloadingPdf}
-          className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900
+          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {downloadingPdf ? 'Готовим PDF…' : 'Скачать QR (PDF)'}
@@ -396,9 +396,9 @@ function LotRow({
           <img
             src={qrUrl}
             alt={`QR-код паспорта лота ${lot.name}`}
-            className="w-24 h-24 rounded-md border border-ink-200"
+            className="w-24 h-24 rounded-md border border-powder-line"
           />
-          <p className="text-xs text-ink-400">Отсканируйте, чтобы открыть паспорт лота</p>
+          <p className="text-xs text-bordeaux-dim">Отсканируйте, чтобы открыть паспорт лота</p>
         </div>
       )}
 

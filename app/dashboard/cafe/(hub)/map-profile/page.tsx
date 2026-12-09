@@ -21,7 +21,7 @@ const CoordinatePicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full flex items-center justify-center text-ink-400 text-sm">
+      <div className="w-full h-full flex items-center justify-center text-bordeaux-dim text-sm">
         Загрузка карты…
       </div>
     ),
@@ -29,8 +29,8 @@ const CoordinatePicker = dynamic(
 );
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 const MAX_PHOTOS = 3;
 
@@ -233,16 +233,16 @@ export default function CafeMapProfilePage() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-10">
       {legacy && (
-        <div className="rounded-md border border-gold-400 bg-gold-400/10 p-5">
-          <p className="text-sm text-ink-700 mb-3">
+        <div className="rounded-md border border-coral bg-coral-light/10 p-5">
+          <p className="text-sm text-bordeaux mb-3">
             В этом браузере есть профиль на карте, сохранённый только здесь — гости его не видят.
           </p>
           <button
             type="button"
             onClick={handleTransferLegacy}
             disabled={saving}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100
-                       font-body font-medium text-sm px-4 py-2.5 hover:bg-ink-800 transition-colors
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux text-surface
+                       font-body font-medium text-sm px-4 py-2.5 hover:bg-bordeaux-deep transition-colors
                        disabled:opacity-40 disabled:pointer-events-none"
           >
             Перенести в базу
@@ -253,7 +253,7 @@ export default function CafeMapProfilePage() {
         <p className="section-label mb-4">Название и город</p>
         <div className="flex flex-col gap-3">
           <div>
-            <label htmlFor="profile-name" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-name" className="block text-xs text-bordeaux-dim mb-1.5">
               Название кофейни
             </label>
             <input
@@ -264,7 +264,7 @@ export default function CafeMapProfilePage() {
             />
           </div>
           <div>
-            <label htmlFor="profile-city" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-city" className="block text-xs text-bordeaux-dim mb-1.5">
               Город
             </label>
             <input
@@ -279,10 +279,10 @@ export default function CafeMapProfilePage() {
 
       <div>
         <p className="section-label mb-4">Точка на карте</p>
-        <p className="text-xs text-ink-400 mb-3">
+        <p className="text-xs text-bordeaux-dim mb-3">
           Кликните по карте, чтобы поставить точку, перетащите метку, или найдите точку по адресу ниже.
         </p>
-        <div className="h-72 rounded-md border border-ink-200 overflow-hidden">
+        <div className="h-72 rounded-md border border-powder-line overflow-hidden">
           <CoordinatePicker
             lat={form.lat}
             lng={form.lng}
@@ -292,30 +292,30 @@ export default function CafeMapProfilePage() {
         </div>
         <div className="flex items-center justify-between gap-3 mt-2">
           {form.lat !== null && form.lng !== null ? (
-            <p className="text-xs text-ink-400 data-value">
+            <p className="text-xs text-bordeaux-dim data-value">
               {form.lat.toFixed(5)}, {form.lng.toFixed(5)}
             </p>
           ) : (
-            <p className="text-xs text-ink-400">Точка ещё не установлена</p>
+            <p className="text-xs text-bordeaux-dim">Точка ещё не установлена</p>
           )}
           <button
             type="button"
             onClick={handleGeocode}
             disabled={geocoding}
-            className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900
+            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux
                        disabled:opacity-40 disabled:pointer-events-none shrink-0"
           >
             {geocoding ? 'Ищем…' : 'Найти на карте по адресу'}
           </button>
         </div>
-        {geocodeError && <p className="text-xs text-ink-500 mt-2">⚠ {geocodeError}</p>}
+        {geocodeError && <p className="text-xs text-bordeaux-dim mt-2">⚠ {geocodeError}</p>}
       </div>
 
       <div>
         <p className="section-label mb-4">Адрес и контакты</p>
         <div className="flex flex-col gap-3">
           <div>
-            <label htmlFor="profile-address" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-address" className="block text-xs text-bordeaux-dim mb-1.5">
               Адрес
             </label>
             <input
@@ -328,7 +328,7 @@ export default function CafeMapProfilePage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="profile-phone" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="profile-phone" className="block text-xs text-bordeaux-dim mb-1.5">
                 Телефон
               </label>
               <input
@@ -340,7 +340,7 @@ export default function CafeMapProfilePage() {
               />
             </div>
             <div>
-              <label htmlFor="profile-hours" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="profile-hours" className="block text-xs text-bordeaux-dim mb-1.5">
                 Часы работы
               </label>
               <input
@@ -359,7 +359,7 @@ export default function CafeMapProfilePage() {
         <p className="section-label mb-4">Соцсети и сайт</p>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="profile-telegram" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-telegram" className="block text-xs text-bordeaux-dim mb-1.5">
               Telegram
             </label>
             <input
@@ -371,7 +371,7 @@ export default function CafeMapProfilePage() {
             />
           </div>
           <div>
-            <label htmlFor="profile-instagram" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-instagram" className="block text-xs text-bordeaux-dim mb-1.5">
               Instagram
             </label>
             <input
@@ -383,7 +383,7 @@ export default function CafeMapProfilePage() {
             />
           </div>
           <div>
-            <label htmlFor="profile-vk" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-vk" className="block text-xs text-bordeaux-dim mb-1.5">
               VK
             </label>
             <input
@@ -395,7 +395,7 @@ export default function CafeMapProfilePage() {
             />
           </div>
           <div>
-            <label htmlFor="profile-website" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="profile-website" className="block text-xs text-bordeaux-dim mb-1.5">
               Сайт
             </label>
             <input
@@ -425,7 +425,7 @@ export default function CafeMapProfilePage() {
 
       <div>
         <p className="section-label mb-1">Фото (до {MAX_PHOTOS}, необязательно)</p>
-        <p className="text-xs text-ink-400 mb-4">
+        <p className="text-xs text-bordeaux-dim mb-4">
           Загрузите фотографии прямо с устройства — профиль можно сохранить и без них.
         </p>
         <div className="grid grid-cols-3 gap-3">
@@ -435,17 +435,17 @@ export default function CafeMapProfilePage() {
             const isUploading = uploadingSlot === slot;
             return (
               <div key={slot} className="flex flex-col gap-2">
-                <div className="aspect-square rounded-md border border-ink-200 bg-parchment-200 overflow-hidden flex items-center justify-center">
+                <div className="aspect-square rounded-md border border-powder-line bg-powder overflow-hidden flex items-center justify-center">
                   {value ? (
                     // eslint-disable-next-line @next/next/no-img-element -- data: URL / partner-supplied URL, not a Next-optimizable local asset
                     <img src={value} alt={`Фото ${slot}`} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-xs text-ink-300">Нет фото</span>
+                    <span className="text-xs text-bordeaux-dim">Нет фото</span>
                   )}
                 </div>
                 <label
-                  className="text-center text-xs rounded-md border border-ink-200 px-2 py-2 cursor-pointer
-                             text-ink-700 hover:bg-parchment-300 transition-colors
+                  className="text-center text-xs rounded-md border border-powder-line px-2 py-2 cursor-pointer
+                             text-bordeaux hover:bg-powder-deep transition-colors
                              aria-disabled:opacity-40 aria-disabled:pointer-events-none"
                   aria-disabled={isUploading}
                 >
@@ -466,7 +466,7 @@ export default function CafeMapProfilePage() {
                   <button
                     type="button"
                     onClick={() => update(key, '')}
-                    className="text-[11px] text-ink-400 underline underline-offset-2 hover:text-ink-700"
+                    className="text-[11px] text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
                   >
                     Удалить
                   </button>
@@ -475,20 +475,20 @@ export default function CafeMapProfilePage() {
             );
           })}
         </div>
-        {uploadError && <p className="text-xs text-ink-500 mt-3">⚠ {uploadError}</p>}
+        {uploadError && <p className="text-xs text-bordeaux-dim mt-3">⚠ {uploadError}</p>}
       </div>
 
       {saveError && (
-        <p role="alert" className="text-sm text-ink-700">
+        <p role="alert" className="text-sm text-bordeaux">
           ⚠ {saveError}
         </p>
       )}
       <button
         type="submit"
         disabled={!canSave || saving}
-        className="inline-flex items-center justify-center rounded-md bg-ink-900
-                   text-parchment-100 font-body font-medium text-sm px-6 py-4
-                   hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+        className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                   text-surface font-body font-medium text-sm px-6 py-4
+                   hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
       >
         {saving ? 'Сохраняем…' : saved ? 'Сохранено!' : 'Сохранить профиль на карте'}
       </button>

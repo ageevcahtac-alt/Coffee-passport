@@ -79,9 +79,9 @@ export default function CafeTeamPage() {
           <button
             type="button"
             onClick={() => startAdding()}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-5 py-3
-                       hover:bg-ink-800 transition-colors shrink-0"
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-5 py-3
+                       hover:bg-bordeaux-deep transition-colors shrink-0"
           >
             + Добавить сотрудника
           </button>
@@ -98,20 +98,20 @@ export default function CafeTeamPage() {
       )}
 
       {message && (
-        <p role="status" className="mb-6 text-sm text-ink-700">
+        <p role="status" className="mb-6 text-sm text-bordeaux">
           {message}
         </p>
       )}
 
       <p className="section-label mb-4">Учётки сотрудников</p>
       {loadError ? (
-        <p role="alert" className="text-sm text-rating mb-10">
+        <p role="alert" className="text-sm text-turquoise-deep mb-10">
           {loadError}
         </p>
       ) : accounts === null ? (
-        <p className="text-sm text-ink-500 mb-10">Загружаем…</p>
+        <p className="text-sm text-bordeaux-dim mb-10">Загружаем…</p>
       ) : accounts.length === 0 ? (
-        <p className="text-sm text-ink-500 mb-10">Учёток пока нет. Нажмите «+ Добавить сотрудника».</p>
+        <p className="text-sm text-bordeaux-dim mb-10">Учёток пока нет. Нажмите «+ Добавить сотрудника».</p>
       ) : (
         <BaristaAccountsList accounts={accounts} ratings={ratings} onChanged={handleChanged} />
       )}
@@ -127,12 +127,12 @@ export default function CafeTeamPage() {
                 <div key={member.id} className="flex flex-col gap-2">
                   <StaffCard member={member} averageRating={rating?.average ?? 0} ratingCount={rating?.count ?? 0} />
                   {browserOnly && (
-                    <div className="text-center text-xs text-ink-500">
+                    <div className="text-center text-xs text-bordeaux-dim">
                       <p>Сохранено только в этом браузере.</p>
                       <button
                         type="button"
                         onClick={() => startAdding(member.name)}
-                        className="mt-1 text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                        className="mt-1 text-bordeaux underline underline-offset-2 hover:text-bordeaux"
                       >
                         Создать учётку
                       </button>

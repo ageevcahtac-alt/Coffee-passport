@@ -18,10 +18,10 @@ export function CustomCoffeeCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-md border border-ink-200 bg-parchment-100 overflow-hidden
-                 hover:border-gold-400 transition-colors"
+      className="w-full text-left rounded-md border border-powder-line bg-surface overflow-hidden
+                 hover:border-coral transition-colors"
     >
-      <div className="aspect-[4/3] bg-parchment-200 flex items-center justify-center overflow-hidden">
+      <div className="aspect-[4/3] bg-powder flex items-center justify-center overflow-hidden">
         {coffee.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- data: URL, not a Next-optimizable local asset
           <img src={coffee.photoUrl} alt={coffee.lotName} className="w-full h-full object-cover" />
@@ -32,13 +32,13 @@ export function CustomCoffeeCard({
         )}
       </div>
       <div className="p-4">
-        <h3 className="font-display text-lg text-ink-900 leading-tight truncate">{coffee.lotName}</h3>
+        <h3 className="font-display text-lg text-bordeaux leading-tight truncate">{coffee.lotName}</h3>
         {coffee.roasterName && (
-          <p className="text-xs uppercase tracking-widest2 text-ink-400 mt-1 truncate">{coffee.roasterName}</p>
+          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1 truncate">{coffee.roasterName}</p>
         )}
-        {origin && <p className="text-sm text-ink-700 mt-2 truncate">{origin}</p>}
-        {coffee.purchaseLocation && <p className="text-xs text-ink-400 mt-1 truncate">📍 {coffee.purchaseLocation}</p>}
-        <p className="text-xs text-ink-300 mt-3">
+        {origin && <p className="text-sm text-bordeaux mt-2 truncate">{origin}</p>}
+        {coffee.purchaseLocation && <p className="text-xs text-bordeaux-dim mt-1 truncate">📍 {coffee.purchaseLocation}</p>}
+        <p className="text-xs text-bordeaux-dim mt-3">
           {cuppingCount === 0 ? 'Ещё не оценено' : `Оценок: ${cuppingCount}`}
         </p>
       </div>

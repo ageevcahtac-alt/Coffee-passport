@@ -62,7 +62,7 @@ export function CatalogHierarchy({
   );
 
   if (lots.length === 0) {
-    return <p className="text-sm text-ink-400">{emptyText}</p>;
+    return <p className="text-sm text-bordeaux-dim">{emptyText}</p>;
   }
 
   // ===== Level 1 — Country =====
@@ -79,11 +79,11 @@ export function CatalogHierarchy({
                 setSelectedCountry(country);
                 setLevel('roastType');
               }}
-              className="rounded-md border border-ink-200 bg-parchment-100 px-4 py-5 text-left
-                         hover:border-gold-400 transition-colors"
+              className="rounded-md border border-powder-line bg-surface px-4 py-5 text-left
+                         hover:border-coral transition-colors"
             >
-              <p className="font-display text-base text-ink-900 leading-tight">{country}</p>
-              <p className="data-value text-xs text-ink-400 mt-1">
+              <p className="font-display text-base text-bordeaux leading-tight">{country}</p>
+              <p className="data-value text-xs text-bordeaux-dim mt-1">
                 {count} {pluralizeLots(count)}
               </p>
             </button>
@@ -121,13 +121,13 @@ export function CatalogHierarchy({
                   setSelectedRoastType(roastType);
                   setLevel('lots');
                 }}
-                className="rounded-md border border-ink-200 bg-parchment-100 px-4 py-5 text-left
-                           hover:border-gold-400 transition-colors"
+                className="rounded-md border border-powder-line bg-surface px-4 py-5 text-left
+                           hover:border-coral transition-colors"
               >
-                <p className="font-display text-base text-ink-900 leading-tight">
+                <p className="font-display text-base text-bordeaux leading-tight">
                   {ROAST_TYPE_LABELS[roastType]}
                 </p>
-                <p className="data-value text-xs text-ink-400 mt-1">
+                <p className="data-value text-xs text-bordeaux-dim mt-1">
                   {count} {pluralizeLots(count)}
                 </p>
               </button>
@@ -163,11 +163,11 @@ function Breadcrumb({ segments }: { segments: { label: string; onClick: () => vo
     <div className="flex items-center flex-wrap gap-1.5 text-sm">
       {segments.map((segment, index) => (
         <span key={segment.label} className="flex items-center gap-1.5">
-          {index > 0 && <span className="text-ink-300" aria-hidden="true">/</span>}
+          {index > 0 && <span className="text-bordeaux-mute" aria-hidden="true">/</span>}
           <button
             type="button"
             onClick={segment.onClick}
-            className="text-ink-700 underline underline-offset-2 hover:text-ink-900"
+            className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
           >
             {segment.label}
           </button>

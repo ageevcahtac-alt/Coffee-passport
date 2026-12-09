@@ -18,7 +18,7 @@ const CafeMapClient = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full flex items-center justify-center text-ink-400 text-sm">
+      <div className="w-full h-full flex items-center justify-center text-bordeaux-dim text-sm">
         Загрузка карты…
       </div>
     ),
@@ -86,24 +86,24 @@ export default function MapPage() {
   }, [selectedCity, geocodedShops]);
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-parchment-100">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-ink-200 bg-parchment-100 z-[1000]">
+    <div className="fixed inset-0 flex flex-col bg-surface">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-powder-line bg-surface z-[1000]">
         <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" className="text-xs uppercase tracking-widest2 text-ink-400 font-body shrink-0">
+          <Link href="/" className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body shrink-0">
             ← Coffee Passport
           </Link>
-          <h1 className="font-display text-lg text-ink-900 truncate">
+          <h1 className="font-display text-lg text-bordeaux truncate">
             {view === 'map' ? 'Карта кофеен-партнёров' : 'Ближайшие мероприятия'}
           </h1>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center rounded-md border border-ink-200 overflow-hidden text-xs">
+          <div className="flex items-center rounded-md border border-powder-line overflow-hidden text-xs">
             <button
               type="button"
               onClick={() => setView('map')}
               aria-pressed={view === 'map'}
               className={`px-3 py-2 transition-colors ${
-                view === 'map' ? 'bg-ink-900 text-parchment-100' : 'bg-parchment-200 text-ink-700'
+                view === 'map' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
               }`}
             >
               🗺️ Кофейни
@@ -113,19 +113,19 @@ export default function MapPage() {
               onClick={() => setView('events')}
               aria-pressed={view === 'events'}
               className={`px-3 py-2 transition-colors ${
-                view === 'events' ? 'bg-ink-900 text-parchment-100' : 'bg-parchment-200 text-ink-700'
+                view === 'events' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
               }`}
             >
               📅 Мероприятия
             </button>
           </div>
           {view === 'map' && (
-            <label className="flex items-center gap-2 text-xs text-ink-400 shrink-0">
+            <label className="flex items-center gap-2 text-xs text-bordeaux-dim shrink-0">
               Город
               <select
                 value={selectedCity}
                 onChange={(event) => setSelectedCity(event.target.value)}
-                className="rounded-md border border-ink-200 bg-parchment-200 px-3 py-2 text-sm text-ink-900"
+                className="rounded-md border border-powder-line bg-powder px-3 py-2 text-sm text-bordeaux"
               >
                 <option value="all">Все города ({shops.length})</option>
                 {cityCounts.map(([city, count]) => (
@@ -146,8 +146,8 @@ export default function MapPage() {
           <ErrorBoundary
             fallback={
               <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-                <p className="text-sm text-ink-700">Не удалось отобразить карту.</p>
-                <p className="text-xs text-ink-400">Обновите страницу — данные о кофейнях не пострадали.</p>
+                <p className="text-sm text-bordeaux">Не удалось отобразить карту.</p>
+                <p className="text-xs text-bordeaux-dim">Обновите страницу — данные о кофейнях не пострадали.</p>
               </div>
             }
           >
@@ -164,15 +164,15 @@ export default function MapPage() {
         <ErrorBoundary
           fallback={
             <div
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
               onClick={() => setSelectedShopId(null)}
             >
-              <div className="w-full sm:max-w-md rounded-t-md sm:rounded-md bg-parchment-100 p-6 text-center">
-                <p className="text-sm text-ink-700 mb-3">Не удалось показать карточку этой кофейни.</p>
+              <div className="w-full sm:max-w-md rounded-t-md sm:rounded-md bg-surface p-6 text-center">
+                <p className="text-sm text-bordeaux mb-3">Не удалось показать карточку этой кофейни.</p>
                 <button
                   type="button"
                   onClick={() => setSelectedShopId(null)}
-                  className="text-sm text-ink-500 underline underline-offset-2"
+                  className="text-sm text-bordeaux-dim underline underline-offset-2"
                 >
                   Закрыть
                 </button>

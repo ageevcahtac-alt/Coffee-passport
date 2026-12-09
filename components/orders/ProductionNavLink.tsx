@@ -31,14 +31,14 @@ export function ProductionNavLink() {
     <Link
       href="/dashboard/roaster/production"
       aria-label={badge ? `Производство и отгрузка, новых заказов: ${badge}` : undefined}
-      className="inline-flex items-center gap-1.5 text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+      className="inline-flex items-center gap-1.5 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
     >
       🏭 Производство и отгрузка
       {badge ? (
         <span
           aria-hidden="true"
           title="Новые заказы в очереди"
-          className="min-w-[16px] h-4 px-1 rounded-full bg-ink-900 text-parchment-100
+          className="min-w-[16px] h-4 px-1 rounded-full bg-bordeaux text-surface
                      text-[10px] leading-4 text-center font-medium no-underline"
         >
           {badge}

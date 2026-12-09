@@ -5,8 +5,8 @@ import type { CoffeeEvent } from '@/lib/types/coffee';
 import type { EventFormValues } from '@/lib/data/events';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Manual add/edit form for /dashboard/admin/events — a new event is saved
 // directly as status='active' (see saveEvent in lib/data/events.ts), an
@@ -43,9 +43,9 @@ export function EventForm({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="flex flex-col gap-4 rounded-md border border-powder-line bg-surface p-5">
       <div>
-        <label htmlFor="event-title" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="event-title" className="block text-xs text-bordeaux-dim mb-1.5">
           Название
         </label>
         <input
@@ -59,7 +59,7 @@ export function EventForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="event-start" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="event-start" className="block text-xs text-bordeaux-dim mb-1.5">
             Дата начала
           </label>
           <input
@@ -71,7 +71,7 @@ export function EventForm({
           />
         </div>
         <div>
-          <label htmlFor="event-end" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="event-end" className="block text-xs text-bordeaux-dim mb-1.5">
             Дата окончания
           </label>
           <input
@@ -85,7 +85,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-location" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="event-location" className="block text-xs text-bordeaux-dim mb-1.5">
           Город / площадка
         </label>
         <input
@@ -98,7 +98,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-description" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="event-description" className="block text-xs text-bordeaux-dim mb-1.5">
           Описание
         </label>
         <textarea
@@ -111,7 +111,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-link" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="event-link" className="block text-xs text-bordeaux-dim mb-1.5">
           Ссылка на регистрацию / подробнее
         </label>
         <input
@@ -128,9 +128,9 @@ export function EventForm({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-5 py-3 flex-1
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-5 py-3 flex-1
+                       hover:bg-powder-deep transition-colors"
           >
             Отмена
           </button>
@@ -139,9 +139,9 @@ export function EventForm({
           type="button"
           disabled={!canSave}
           onClick={handleSubmit}
-          className="inline-flex items-center justify-center rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-5 py-3 flex-[2]
-                     hover:bg-ink-800 transition-colors
+          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-5 py-3 flex-[2]
+                     hover:bg-bordeaux-deep transition-colors
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {initial ? 'Сохранить изменения' : 'Добавить мероприятие'}

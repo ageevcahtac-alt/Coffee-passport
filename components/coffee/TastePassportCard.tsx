@@ -17,9 +17,9 @@ export function TastePassportCard({ records }: { records: TastingRecord[] }) {
   if (profile.sampleSize === 0) return null;
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5 reveal-fade">
+    <div className="rounded-md border border-powder-line bg-surface p-5 reveal-fade">
       <p className="section-label mb-1">Вкусовой Паспорт</p>
-      <p className="text-xs text-ink-400 mb-5">
+      <p className="text-xs text-bordeaux-dim mb-5">
         По {profile.sampleSize} дегустациям с оценкой 4★ и выше
       </p>
 
@@ -27,7 +27,7 @@ export function TastePassportCard({ records }: { records: TastingRecord[] }) {
         series={[
           {
             label: 'Ваш вкус',
-            color: 'var(--color-rating)',
+            color: 'var(--color-turquoise-deep)',
             values: [profile.acidity, profile.sweetness, profile.body, profile.bitterness],
           },
         ]}
@@ -43,8 +43,8 @@ export function TastePassportCard({ records }: { records: TastingRecord[] }) {
           ] as const
         ).map(([label, value]) => (
           <div key={label} className="flex items-center justify-between text-xs">
-            <span className="text-ink-700">{label}</span>
-            <span className="data-value text-ink-400">{value.toFixed(1)}/5</span>
+            <span className="text-bordeaux">{label}</span>
+            <span className="data-value text-bordeaux-dim">{value.toFixed(1)}/5</span>
           </div>
         ))}
       </div>
@@ -56,8 +56,8 @@ export function TastePassportCard({ records }: { records: TastingRecord[] }) {
             {regions.map((region) => (
               <li
                 key={region.label}
-                className="rounded-full border border-ink-200 bg-parchment-200 px-2.5 py-1
-                           text-[11px] text-ink-700"
+                className="rounded-full border border-powder-line bg-powder px-2.5 py-1
+                           text-[11px] text-bordeaux"
               >
                 {region.label} · {region.count}
               </li>
@@ -73,7 +73,7 @@ export function TastePassportCard({ records }: { records: TastingRecord[] }) {
             {processes.map((process) => (
               <li
                 key={process.label}
-                className="rounded-full border border-gold-400 text-gold-500 px-2.5 py-1
+                className="rounded-full border border-coral text-bordeaux px-2.5 py-1
                            text-[11px] uppercase tracking-widest2"
               >
                 {process.label} · {process.count}

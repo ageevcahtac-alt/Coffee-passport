@@ -9,8 +9,8 @@ import {
 import { MilkBaseSelector } from './MilkBaseSelector';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 // Level 1 (drink category) + Level 2 (specific drink / brew method, plus the
 // milk decision tree for milk-based drinks) of the guest's pre-tasting
@@ -77,15 +77,15 @@ export function DrinkTypeSelector({
                   aria-pressed={active}
                   className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                               ${active
-                                ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                                : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                                ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                                : 'border-powder-line bg-powder text-bordeaux-dim'}`}
                 >
                   {type.label}
                 </button>
               );
             })}
           </div>
-          {selectedType?.hint && <p className="text-xs text-ink-400 mt-2">{selectedType.hint}</p>}
+          {selectedType?.hint && <p className="text-xs text-bordeaux-dim mt-2">{selectedType.hint}</p>}
           {value.drinkType === 'custom' && (
             <input
               type="text"
@@ -118,8 +118,8 @@ function CategoryCard({ label, checked, onClick }: { label: string; checked: boo
       aria-pressed={checked}
       className={`flex items-center rounded-md border px-4 py-4 text-sm text-left transition-colors
                   ${checked
-                    ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                    : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                    : 'border-powder-line bg-surface text-bordeaux'}`}
     >
       {label}
     </button>

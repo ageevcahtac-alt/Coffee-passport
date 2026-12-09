@@ -5,10 +5,10 @@ import { signInWithPassword, signUpWithPassword } from '@/app/auth/actions';
 import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
 
 const fieldClasses =
-  'rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
-const checkboxClasses = 'mt-0.5 h-4 w-4 shrink-0 accent-ink-900';
+const checkboxClasses = 'mt-0.5 h-4 w-4 shrink-0 accent-bordeaux';
 
 // Default entry point on the landing page — Кофейный энтузиаст only (see
 // app/(site)/page.tsx). Coffee shop / roaster accounts are onboarded
@@ -63,13 +63,13 @@ export function EnthusiastAuthForm({
   }
 
   return (
-    <div className="max-w-sm mx-auto w-full rounded-md border border-ink-200 bg-parchment-100 p-6">
-      <div className="flex rounded-md border border-ink-200 p-1 mb-6">
+    <div className="max-w-sm mx-auto w-full rounded-md border border-powder-line bg-surface p-6">
+      <div className="flex rounded-md border border-powder-line p-1 mb-6">
         <button
           type="button"
           onClick={() => setMode('login')}
           className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
-                      ${mode === 'login' ? 'bg-ink-900 text-parchment-100' : 'text-ink-500'}`}
+                      ${mode === 'login' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
         >
           Войти
         </button>
@@ -77,7 +77,7 @@ export function EnthusiastAuthForm({
           type="button"
           onClick={() => setMode('signup')}
           className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
-                      ${mode === 'signup' ? 'bg-ink-900 text-parchment-100' : 'text-ink-500'}`}
+                      ${mode === 'signup' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
         >
           Регистрация
         </button>
@@ -92,7 +92,7 @@ export function EnthusiastAuthForm({
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="errorRedirect" value={errorRedirect} />
 
-        <label htmlFor="enthusiast-email" className="text-xs uppercase tracking-widest2 text-ink-400">
+        <label htmlFor="enthusiast-email" className="text-xs uppercase tracking-widest2 text-bordeaux-dim">
           Email
         </label>
         <input
@@ -106,7 +106,7 @@ export function EnthusiastAuthForm({
 
         <label
           htmlFor="enthusiast-password"
-          className="text-xs uppercase tracking-widest2 text-ink-400 mt-1"
+          className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1"
         >
           Пароль
         </label>
@@ -120,11 +120,11 @@ export function EnthusiastAuthForm({
           className={fieldClasses}
         />
 
-        {error && <p className="text-sm text-rating">{error}</p>}
+        {error && <p className="text-sm text-turquoise-deep">{error}</p>}
 
         {mode === 'signup' && (
           <div className="flex flex-col gap-2.5 mt-1">
-            <label className="flex items-start gap-2 text-sm text-ink-700 cursor-pointer">
+            <label className="flex items-start gap-2 text-sm text-bordeaux cursor-pointer">
               <input
                 id="enthusiast-consent-pd"
                 name="consent_pd"
@@ -144,18 +144,18 @@ export function EnthusiastAuthForm({
                   href="/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-ink-900"
+                  className="underline underline-offset-2 hover:text-bordeaux"
                 >
                   условиями обработки персональных данных
                 </a>
               </span>
             </label>
             {consentError && (
-              <p id="enthusiast-consent-pd-error" role="alert" className="text-sm text-rating">
+              <p id="enthusiast-consent-pd-error" role="alert" className="text-sm text-turquoise-deep">
                 {CONSENT_PD_REQUIRED_MESSAGE}
               </p>
             )}
-            <label className="flex items-start gap-2 text-sm text-ink-700 cursor-pointer">
+            <label className="flex items-start gap-2 text-sm text-bordeaux cursor-pointer">
               <input
                 id="enthusiast-consent-notifications"
                 name="consent_notifications"
@@ -166,7 +166,7 @@ export function EnthusiastAuthForm({
               />
               <span>Хочу получать уведомления о заказах, бонусах и акциях на email</span>
             </label>
-            <p className="text-xs text-ink-400 -mt-0.5 pl-6">
+            <p className="text-xs text-bordeaux-dim -mt-0.5 pl-6">
               Если снять галочку, вы можете пропустить важную информацию о начислении
               зёрен, статусах заказов и акциях
             </p>
@@ -176,10 +176,10 @@ export function EnthusiastAuthForm({
         <button
           type="submit"
           disabled={mode === 'signup' && !consentPd}
-          className={`mt-3 inline-flex items-center justify-center rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-6 py-4
+          className={`mt-3 inline-flex items-center justify-center rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-6 py-4
                      transition-colors
-                     ${mode === 'signup' && !consentPd ? 'opacity-50 cursor-not-allowed' : 'hover:bg-ink-800'}`}
+                     ${mode === 'signup' && !consentPd ? 'opacity-50 cursor-not-allowed' : 'hover:bg-bordeaux-deep'}`}
         >
           {mode === 'login' ? 'Войти в дневник вкуса' : 'Создать аккаунт энтузиаста'}
         </button>

@@ -54,7 +54,7 @@ describe('PUT /api/cafe/map-profile', () => {
     const response = await PUT(put(form));
     expect(response.status).toBe(200);
     const [insert] = db.calls.filter((call) => call.op === 'insert');
-    expect(insert.payload).toMatchObject({ slug: 'shop-xo-vsevolozhsk', status: 'active', brand_color: '#D4AF37', lat: 60.01 });
+    expect(insert.payload).toMatchObject({ slug: 'shop-xo-vsevolozhsk', status: 'active', brand_color: '#FF6F61', lat: 60.01 });
   });
 
   it('rejects a half-set point and a non-image photo', async () => {

@@ -119,26 +119,26 @@ export default function JourneyPage() {
       <BarUpdatesPanel />
 
       <div className="max-w-md mx-auto w-full mb-6">
-        <h1 className="font-display text-3xl leading-[1.1] text-ink-900 mb-2">
+        <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-2">
           Моё кофейное путешествие
         </h1>
-        <p className="text-ink-500 text-sm mb-6">
+        <p className="text-bordeaux-dim text-sm mb-6">
           Кофейный пояс Земли — рассейте туман, дегустируя лоты вслепую.
         </p>
         <button
           type="button"
           onClick={() => setScanOpen(true)}
-          className="inline-flex items-center justify-center w-full rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-6 py-4
-                     hover:bg-ink-800 transition-colors"
+          className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-6 py-4
+                     hover:bg-bordeaux-deep transition-colors"
         >
           📷 Отсканировать новый лот
         </button>
         <Link
           href="/journey/cuppings"
-          className="inline-flex items-center justify-center w-full rounded-md border border-ink-200
-                     text-ink-700 font-body font-medium text-sm px-6 py-3.5 mt-2
-                     hover:bg-parchment-300 transition-colors"
+          className="inline-flex items-center justify-center w-full rounded-md border border-powder-line
+                     text-bordeaux font-body font-medium text-sm px-6 py-3.5 mt-2
+                     hover:bg-powder-deep transition-colors"
         >
           📝 Мои каппинги
         </Link>

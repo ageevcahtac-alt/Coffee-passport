@@ -12,8 +12,8 @@ const ROAST_TYPES: RoastType[] = ['filter', 'espresso', 'omni', 'alternative'];
 const PROCESS_FAMILY_OPTIONS = Object.entries(PROCESS_FAMILY_LABELS) as [ProcessFamily, string][];
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 interface LotFormState {
   name: string;
@@ -287,7 +287,7 @@ export function LotBuilderForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-10">
       {readOnly && (
-        <p className="rounded-md border border-ink-200 bg-parchment-200 px-4 py-3 text-xs text-ink-500">
+        <p className="rounded-md border border-powder-line bg-powder px-4 py-3 text-xs text-bordeaux-dim">
           Эти данные принадлежат обжарщику — кофейня видит их только для
           справки и не может их изменить.
         </p>
@@ -298,11 +298,11 @@ export function LotBuilderForm({
             <div key={label} className="flex-1 flex flex-col items-center gap-1.5">
               <div
                 className={`h-1.5 w-full rounded-full transition-colors ${
-                  i <= step ? 'bg-gold-400' : 'bg-ink-200'
+                  i <= step ? 'bg-coral-light' : 'bg-powder-line'
                 }`}
               />
               <span
-                className={`text-[10px] text-center ${i === step ? 'text-ink-900 font-medium' : 'text-ink-400'}`}
+                className={`text-[10px] text-center ${i === step ? 'text-bordeaux font-medium' : 'text-bordeaux-dim'}`}
               >
                 {label}
               </span>
@@ -317,7 +317,7 @@ export function LotBuilderForm({
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="lot-country" className="block text-xs text-ink-400 mb-1.5">
+                <label htmlFor="lot-country" className="block text-xs text-bordeaux-dim mb-1.5">
                   Страна происхождения *
                 </label>
                 <input
@@ -331,7 +331,7 @@ export function LotBuilderForm({
                 />
               </div>
               <div>
-                <label htmlFor="lot-region" className="block text-xs text-ink-400 mb-1.5">
+                <label htmlFor="lot-region" className="block text-xs text-bordeaux-dim mb-1.5">
                   Регион
                 </label>
                 <input
@@ -345,7 +345,7 @@ export function LotBuilderForm({
               </div>
             </div>
             <div>
-              <label htmlFor="lot-farmer" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-farmer" className="block text-xs text-bordeaux-dim mb-1.5">
                 Имя фермера / Кооператив *
               </label>
               <input
@@ -359,7 +359,7 @@ export function LotBuilderForm({
               />
             </div>
             <div>
-              <label htmlFor="lot-farm" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-farm" className="block text-xs text-bordeaux-dim mb-1.5">
                 Ферма / Станция мойки *
               </label>
               <input
@@ -373,7 +373,7 @@ export function LotBuilderForm({
               />
             </div>
             <div>
-              <label htmlFor="lot-altitude" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-altitude" className="block text-xs text-bordeaux-dim mb-1.5">
                 Высота произрастания
               </label>
               <input
@@ -394,7 +394,7 @@ export function LotBuilderForm({
           <p className="section-label mb-4">О лоте</p>
           <div className="flex flex-col gap-3">
             <div>
-              <label htmlFor="lot-name" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-name" className="block text-xs text-bordeaux-dim mb-1.5">
                 Название лота
               </label>
               <input
@@ -409,7 +409,7 @@ export function LotBuilderForm({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="lot-variety" className="block text-xs text-ink-400 mb-1.5">
+                <label htmlFor="lot-variety" className="block text-xs text-bordeaux-dim mb-1.5">
                   Разновидность
                 </label>
                 <input
@@ -422,7 +422,7 @@ export function LotBuilderForm({
                 />
               </div>
               <div>
-                <label htmlFor="lot-process" className="block text-xs text-ink-400 mb-1.5">
+                <label htmlFor="lot-process" className="block text-xs text-bordeaux-dim mb-1.5">
                   Способ обработки
                 </label>
                 <input
@@ -436,7 +436,7 @@ export function LotBuilderForm({
               </div>
             </div>
             <div>
-              <label htmlFor="lot-cropyear" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-cropyear" className="block text-xs text-bordeaux-dim mb-1.5">
                 Год урожая
               </label>
               <input
@@ -449,7 +449,7 @@ export function LotBuilderForm({
               />
             </div>
             <div>
-              <label htmlFor="lot-descriptors" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-descriptors" className="block text-xs text-bordeaux-dim mb-1.5">
                 Дескрипторы вкуса (через запятую)
               </label>
               <input
@@ -462,7 +462,7 @@ export function LotBuilderForm({
               />
             </div>
             <div>
-              <span className="block text-xs text-ink-400 mb-2">Назначение обжарки</span>
+              <span className="block text-xs text-bordeaux-dim mb-2">Назначение обжарки</span>
               <div className="grid grid-cols-4 gap-2">
                 {ROAST_TYPES.map((type) => {
                   const checked = form.roastType === type;
@@ -473,8 +473,8 @@ export function LotBuilderForm({
                                   px-2 py-3 text-xs transition-colors
                                   ${readOnly ? 'cursor-default' : 'cursor-pointer'}
                                   ${checked
-                                    ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                                    : 'border-ink-200 bg-parchment-100 text-ink-700'}
+                                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                                    : 'border-powder-line bg-surface text-bordeaux'}
                                   ${readOnly && !checked ? 'opacity-50' : ''}`}
                     >
                       <input
@@ -601,7 +601,7 @@ export function LotBuilderForm({
           <p className="section-label mb-4">Экспертные метрики</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="lot-qgrade" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="lot-qgrade" className="block text-xs text-bordeaux-dim mb-1.5">
                 Q-Score
               </label>
               <input
@@ -620,8 +620,8 @@ export function LotBuilderForm({
             </div>
             {lotId && (
               <div className="flex items-end">
-                <p className="text-xs text-ink-400">
-                  ID лота: <span className="data-value text-ink-700">{lotId}</span>
+                <p className="text-xs text-bordeaux-dim">
+                  ID лота: <span className="data-value text-bordeaux">{lotId}</span>
                 </p>
               </div>
             )}
@@ -657,10 +657,10 @@ export function LotBuilderForm({
       {showStory && canEditCatalogFlag && (
         <div>
           <p className="section-label mb-4">Каталог обжарщика</p>
-          <div className="flex items-start justify-between gap-4 rounded-md border border-ink-200 bg-parchment-100 p-4">
+          <div className="flex items-start justify-between gap-4 rounded-md border border-powder-line bg-surface p-4">
             <div>
-              <p className="text-sm text-ink-900 mb-1">Доступен для заказа кофейнями</p>
-              <p className="text-xs text-ink-400">
+              <p className="text-sm text-bordeaux mb-1">Доступен для заказа кофейнями</p>
+              <p className="text-xs text-bordeaux-dim">
                 Отключите, если лот снят с производства. Кофейни, уже добавившие его в своё меню,
                 продолжат его показывать — тумблер только закрывает заказ новых партий.
               </p>
@@ -673,10 +673,10 @@ export function LotBuilderForm({
               onClick={() => update('inRoasterCatalog', !form.inRoasterCatalog)}
               disabled={readOnly}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
-                          transition-colors disabled:opacity-50 ${form.inRoasterCatalog ? 'bg-ink-900' : 'bg-ink-200'}`}
+                          transition-colors disabled:opacity-50 ${form.inRoasterCatalog ? 'bg-bordeaux' : 'bg-powder-line'}`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-parchment-100
+                className={`inline-block h-4 w-4 transform rounded-full bg-surface
                             transition-transform ${form.inRoasterCatalog ? 'translate-x-6' : 'translate-x-1'}`}
               />
             </button>
@@ -689,9 +689,9 @@ export function LotBuilderForm({
           <button
             type="button"
             onClick={() => setStep((prev) => prev - 1)}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-6 py-4
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       hover:bg-powder-deep transition-colors"
           >
             ← Назад
           </button>
@@ -700,9 +700,9 @@ export function LotBuilderForm({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-6 py-4
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       hover:bg-powder-deep transition-colors"
           >
             Отмена
           </button>
@@ -711,9 +711,9 @@ export function LotBuilderForm({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-6 py-4
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       hover:bg-powder-deep transition-colors"
           >
             Отмена
           </button>
@@ -728,9 +728,9 @@ export function LotBuilderForm({
               (step === 1 && !canLeaveLotStep) ||
               (step === 2 && !canLeaveMetricsStep)
             }
-            className="flex-1 inline-flex items-center justify-center rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-6 py-4
-                       hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            className="flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-6 py-4
+                       hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
           >
             Далее →
           </button>
@@ -738,9 +738,9 @@ export function LotBuilderForm({
           <button
             type="submit"
             disabled={!canSave}
-            className="flex-1 inline-flex items-center justify-center rounded-md bg-ink-900
-                       text-parchment-100 font-body font-medium text-sm px-6 py-4
-                       hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            className="flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-6 py-4
+                       hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
           >
             {initialLot ? 'Сохранить изменения' : 'Создать паспорт лота'}
           </button>

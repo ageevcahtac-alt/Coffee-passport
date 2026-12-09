@@ -37,7 +37,7 @@ export function TastingDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={onClose}
     >
       <div
@@ -46,18 +46,18 @@ export function TastingDetailModal({
         aria-label={`${lot.name} — детали дегустации`}
         onClick={(event) => event.stopPropagation()}
         className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md
-                   bg-parchment-100 p-6"
+                   bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <h2 className="font-display text-2xl text-ink-900 leading-tight">{lot.name}</h2>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 mt-1">{roaster.name}</p>
+            <h2 className="font-display text-2xl text-bordeaux leading-tight">{lot.name}</h2>
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">{roaster.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>

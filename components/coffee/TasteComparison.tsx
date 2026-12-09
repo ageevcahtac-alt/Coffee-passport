@@ -77,13 +77,13 @@ export function TasteComparison({
 
   return (
     <div
-      className={`rounded-md border border-ink-200 bg-parchment-100 p-5 ${animate ? 'reveal-fade' : ''}`}
+      className={`rounded-md border border-powder-line bg-surface p-5 ${animate ? 'reveal-fade' : ''}`}
     >
       <p className="section-label mb-1">Ваше восприятие и профиль лота</p>
-      <p className="text-xs text-ink-400 mb-5">Это не экзамен на правильный вкус.</p>
+      <p className="text-xs text-bordeaux-dim mb-5">Это не экзамен на правильный вкус.</p>
 
       <div className="mb-5">
-        <p className="text-xs text-ink-400 mb-1.5">Насколько понравилась чашка?</p>
+        <p className="text-xs text-bordeaux-dim mb-1.5">Насколько понравилась чашка?</p>
         <StarRating value={tasting.rating} label={`Ваша оценка ${tasting.rating} из 5`} />
       </div>
 
@@ -93,25 +93,25 @@ export function TasteComparison({
               lot's declared profile below it — the guest's own read is the
               headline, not a column beside the "official" one. */}
           <div className="mb-5">
-            <p className="text-sm font-medium text-ink-900 mb-2">Вы почувствовали</p>
+            <p className="text-sm font-medium text-bordeaux mb-2">Вы почувствовали</p>
             {comparison.guestDescriptors.length > 0 ? (
               <DescriptorTags descriptors={comparison.guestDescriptors} />
             ) : (
-              <p className="text-sm text-ink-400">—</p>
+              <p className="text-sm text-bordeaux-dim">—</p>
             )}
           </div>
 
           <div className="mb-5">
-            <p className="text-xs text-ink-400 mb-2">Профиль лота (текущий)</p>
+            <p className="text-xs text-bordeaux-dim mb-2">Профиль лота (текущий)</p>
             {comparison.referenceDescriptors.length > 0 ? (
               <DescriptorTags descriptors={comparison.referenceDescriptors} />
             ) : (
-              <p className="text-sm text-ink-400">—</p>
+              <p className="text-sm text-bordeaux-dim">—</p>
             )}
           </div>
 
           {comparison.referenceDescriptors.length === 0 ? (
-            <p className="text-xs text-ink-500">
+            <p className="text-xs text-bordeaux-dim">
               Обжарщик пока не указал дескрипторы вкуса для этого лота — сравнивать пока не с чем,
               но ваше собственное впечатление уже сохранено.
             </p>
@@ -119,24 +119,24 @@ export function TasteComparison({
             <>
               {comparison.shared.length > 0 && (
                 <div className="mb-3">
-                  <p className="text-xs text-ink-400 mb-2">Совпало</p>
+                  <p className="text-xs text-bordeaux-dim mb-2">Совпало</p>
                   <DescriptorTags descriptors={comparison.shared} />
                 </div>
               )}
 
               {hasDifference && (
                 <div className="mb-3">
-                  <p className="text-xs text-ink-400 mb-2">По-разному</p>
+                  <p className="text-xs text-bordeaux-dim mb-2">По-разному</p>
                   <div className="flex flex-col gap-3">
                     {comparison.guestOnly.length > 0 && (
                       <div>
-                        <p className="text-[11px] text-ink-300 mb-1">У вас</p>
+                        <p className="text-[11px] text-bordeaux-dim mb-1">У вас</p>
                         <DescriptorTags descriptors={comparison.guestOnly} />
                       </div>
                     )}
                     {comparison.referenceOnly.length > 0 && (
                       <div>
-                        <p className="text-[11px] text-ink-300 mb-1">В профиле лота</p>
+                        <p className="text-[11px] text-bordeaux-dim mb-1">В профиле лота</p>
                         <DescriptorTags descriptors={comparison.referenceOnly} />
                       </div>
                     )}
@@ -145,14 +145,14 @@ export function TasteComparison({
               )}
 
               {!hasDifference && comparison.shared.length > 0 && (
-                <p className="text-xs text-ink-500">
+                <p className="text-xs text-bordeaux-dim">
                   Ваше восприятие совпало с профилем лота — это тоже одна из историй, не «правильный
                   ответ».
                 </p>
               )}
 
               {comparison.shared.length === 0 && hasDifference && (
-                <p className="text-xs text-ink-500">
+                <p className="text-xs text-bordeaux-dim">
                   Слова разошлись полностью — и это нормально: даже один и тот же кофе раскрывается
                   по-разному.
                 </p>
@@ -163,21 +163,21 @@ export function TasteComparison({
           )}
         </div>
       ) : (
-        <p className="text-xs text-ink-500 mb-2">
+        <p className="text-xs text-bordeaux-dim mb-2">
           Вы сосредоточились на числовых ощущениях, а не на конкретных дескрипторах — это тоже
           валидный способ пробовать.
         </p>
       )}
 
-      <div className="mt-5 border-t border-ink-200 pt-4">
+      <div className="mt-5 border-t border-powder-line pt-4">
         <button
           type="button"
           onClick={() => setDetailsExpanded((value) => !value)}
           aria-expanded={detailsExpanded}
-          className="flex w-full items-center justify-between text-left text-xs text-ink-500 hover:text-ink-900 transition-colors"
+          className="flex w-full items-center justify-between text-left text-xs text-bordeaux-dim hover:text-bordeaux transition-colors"
         >
           <span>Подробнее о восприятии</span>
-          <span aria-hidden="true" className="text-ink-300">
+          <span aria-hidden="true" className="text-bordeaux-mute">
             {detailsExpanded ? '−' : '+'}
           </span>
         </button>
@@ -186,21 +186,21 @@ export function TasteComparison({
           <div className="mt-4">
             <FlavorRadar
               series={[
-                { label: 'Вы', color: 'var(--color-rating)', values: guestValues },
-                { label: 'Обжарщик', color: 'var(--color-gold-500)', values: roasterValues },
+                { label: 'Вы', color: 'var(--color-turquoise-deep)', values: guestValues },
+                { label: 'Обжарщик', color: 'var(--color-coral-deep)', values: roasterValues },
               ]}
             />
 
-            <div className="flex items-center justify-center gap-4 mt-2 mb-5 text-xs text-ink-500">
+            <div className="flex items-center justify-center gap-4 mt-2 mb-5 text-xs text-bordeaux-dim">
               <span className="flex items-center gap-1.5">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: 'var(--color-rating)' }}
+                  style={{ backgroundColor: 'var(--color-turquoise-deep)' }}
                 />
                 Вы
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-gold-500 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-coral-deep shrink-0" />
                 Обжарщик
               </span>
             </div>
@@ -208,7 +208,7 @@ export function TasteComparison({
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="text-ink-400">
+                  <tr className="text-bordeaux-dim">
                     <th className="text-left font-normal pb-2">Ось восприятия</th>
                     <th className="text-right font-normal pb-2">Эталон обжарщика</th>
                     <th className="text-right font-normal pb-2">Ваша оценка</th>
@@ -219,13 +219,13 @@ export function TasteComparison({
                   {FLAVOR_AXES.map(({ key, label }, i) => {
                     const diff = guestValues[i] - roasterValues[i];
                     return (
-                      <tr key={key} className="border-t border-ink-200">
-                        <td className="py-2 text-ink-700">{label}</td>
-                        <td className="py-2 text-right data-value text-ink-900">{roasterValues[i]}/5</td>
-                        <td className="py-2 text-right data-value text-ink-900">{guestValues[i]}/5</td>
+                      <tr key={key} className="border-t border-powder-line">
+                        <td className="py-2 text-bordeaux">{label}</td>
+                        <td className="py-2 text-right data-value text-bordeaux">{roasterValues[i]}/5</td>
+                        <td className="py-2 text-right data-value text-bordeaux">{guestValues[i]}/5</td>
                         <td
                           className={`py-2 text-right data-value ${
-                            diff === 0 ? 'text-ink-400' : diff > 0 ? 'text-ink-900 font-medium' : 'text-ink-500'
+                            diff === 0 ? 'text-bordeaux-dim' : diff > 0 ? 'text-bordeaux font-medium' : 'text-bordeaux-dim'
                           }`}
                         >
                           {diff === 0 ? 'совпадение' : diff > 0 ? `+${diff}` : diff}

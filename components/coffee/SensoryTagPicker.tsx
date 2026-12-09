@@ -70,17 +70,17 @@ export function SensoryTagPicker({
               aria-expanded={hasSubOptions ? isExpanded : undefined}
               className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                           ${active
-                            ? 'border-gold-400 bg-gold-400/10 text-ink-900'
-                            : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                            ? 'border-coral bg-coral-light/10 text-bordeaux'
+                            : 'border-powder-line bg-surface text-bordeaux'}`}
             >
               {tag.label}
               {hasSubOptions && (
-                <span className="ml-1.5 text-[10px] text-ink-400 align-middle">
+                <span className="ml-1.5 text-[10px] text-bordeaux-dim align-middle">
                   {isExpanded ? '▲' : '▼'}
                 </span>
               )}
               {selectedSubs.length > 0 && (
-                <span className="data-value ml-1.5 text-[10px] text-gold-500 align-middle">
+                <span className="data-value ml-1.5 text-[10px] text-bordeaux align-middle">
                   {selectedSubs.length}
                 </span>
               )}
@@ -97,11 +97,11 @@ export function SensoryTagPicker({
                       onClick={() => toggleSubDescriptor(tag.id, sub)}
                       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
                                   ${subSelected
-                                    ? 'text-ink-900'
-                                    : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                                    ? 'text-bordeaux'
+                                    : 'border-powder-line bg-powder text-bordeaux-dim'}`}
                       style={
                         subSelected
-                          ? { borderColor: '#D4AF37', backgroundColor: 'rgba(212,175,55,0.16)' }
+                          ? { borderColor: '#FF6F61', backgroundColor: 'rgba(255,111,97,0.18)' }
                           : undefined
                       }
                     >

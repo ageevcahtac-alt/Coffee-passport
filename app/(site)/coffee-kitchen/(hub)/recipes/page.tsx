@@ -55,9 +55,9 @@ export default function MyRecipesPage() {
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center justify-center w-full rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-6 py-4 mb-10
-                     hover:bg-ink-800 transition-colors"
+          className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-6 py-4 mb-10
+                     hover:bg-bordeaux-deep transition-colors"
         >
           + Новый рецепт
         </button>
@@ -71,13 +71,13 @@ export default function MyRecipesPage() {
 
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="section-label flex-1">Мои рецепты</p>
-        <div className="flex items-center rounded-md border border-ink-200 overflow-hidden text-xs shrink-0">
+        <div className="flex items-center rounded-md border border-powder-line overflow-hidden text-xs shrink-0">
           <button
             type="button"
             onClick={() => setFilter('all')}
             aria-pressed={filter === 'all'}
             className={`px-3 py-1.5 transition-colors ${
-              filter === 'all' ? 'bg-ink-900 text-parchment-100' : 'bg-parchment-200 text-ink-700'
+              filter === 'all' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
             }`}
           >
             Все
@@ -87,7 +87,7 @@ export default function MyRecipesPage() {
             onClick={() => setFilter('top')}
             aria-pressed={filter === 'top'}
             className={`px-3 py-1.5 transition-colors ${
-              filter === 'top' ? 'bg-ink-900 text-parchment-100' : 'bg-parchment-200 text-ink-700'
+              filter === 'top' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
             }`}
           >
             ★ Мой топ
@@ -96,7 +96,7 @@ export default function MyRecipesPage() {
       </div>
 
       {shownRecipes.length === 0 ? (
-        <p className="text-sm text-ink-400">
+        <p className="text-sm text-bordeaux-dim">
           {recipes.length === 0
             ? 'Рецептов пока нет — добавьте первый выше.'
             : 'В «Моём топе» пока пусто — отметьте удачный рецепт флагом на его карточке.'}

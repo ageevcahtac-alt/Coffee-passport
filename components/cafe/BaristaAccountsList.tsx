@@ -85,13 +85,13 @@ function AccountRow({
   }
 
   return (
-    <li className="rounded-md border border-ink-200 bg-parchment-100 p-4" data-barista-id={account.baristaId}>
+    <li className="rounded-md border border-powder-line bg-surface p-4" data-barista-id={account.baristaId}>
       <div className="flex items-center gap-4">
         <StaffAvatar name={account.name} />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg text-ink-900 leading-tight">{account.name}</p>
-          <p className="text-xs text-ink-500 truncate">{account.email}</p>
-          <p className={`text-xs mt-1 ${account.status === 'expired' ? 'text-rating' : 'text-ink-400'}`}>
+          <p className="font-display text-lg text-bordeaux leading-tight">{account.name}</p>
+          <p className="text-xs text-bordeaux-dim truncate">{account.email}</p>
+          <p className={`text-xs mt-1 ${account.status === 'expired' ? 'text-turquoise-deep' : 'text-bordeaux-dim'}`}>
             {statusText(account)}
             {rating && rating.count > 0 && ` · ★ ${rating.average.toFixed(1)} · ${rating.count} оценок`}
           </p>
@@ -100,7 +100,7 @@ function AccountRow({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="shrink-0 text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900"
+            className="shrink-0 text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
           >
             Выдать новый временный пароль
           </button>
@@ -113,8 +113,8 @@ function AccountRow({
             <button
               type="submit"
               disabled={busy}
-              className="flex-1 rounded-md bg-ink-900 text-parchment-100 text-sm font-medium px-5 py-3
-                         hover:bg-ink-800 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md bg-bordeaux text-surface text-sm font-medium px-5 py-3
+                         hover:bg-bordeaux-deep transition-colors disabled:opacity-50"
             >
               {busy ? 'Выдаём…' : 'Выдать пароль'}
             </button>
@@ -124,13 +124,13 @@ function AccountRow({
                 setOpen(false);
                 setError(null);
               }}
-              className="rounded-md border border-ink-200 px-4 text-sm text-ink-700 hover:text-ink-900"
+              className="rounded-md border border-powder-line px-4 text-sm text-bordeaux hover:text-bordeaux"
             >
               Отмена
             </button>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-rating">
+            <p role="alert" className="text-sm text-turquoise-deep">
               {error}
             </p>
           )}

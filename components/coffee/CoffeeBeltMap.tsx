@@ -17,7 +17,7 @@ const HEIGHT = 450;
 const SCALE = 140;
 const PROJECTION_CONFIG = { scale: SCALE, center: [0, 0] as [number, number] };
 
-const FOG_FILL = '#C7C2B6';
+const FOG_FILL = '#E3CFC6';
 const TROPIC_LAT_TOP = 25; // ° с.ш.
 const TROPIC_LAT_BOTTOM = -30; // ° ю.ш.
 
@@ -76,7 +76,7 @@ export function CoffeeBeltMap({
   const activatedCountryNames = new Set(byCountry.keys());
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+    <div className="rounded-md border border-powder-line bg-surface p-4">
       <ComposableMap
         width={WIDTH}
         height={HEIGHT}
@@ -89,9 +89,9 @@ export function CoffeeBeltMap({
       >
         <defs>
           <radialGradient id="belt-reveal-gradient">
-            <stop offset="0%" stopColor="var(--color-gold-300)" />
-            <stop offset="60%" stopColor="var(--color-gold-400)" />
-            <stop offset="100%" stopColor="var(--color-gold-500)" />
+            <stop offset="0%" stopColor="var(--color-coral)" />
+            <stop offset="60%" stopColor="var(--color-coral)" />
+            <stop offset="100%" stopColor="var(--color-coral-deep)" />
           </radialGradient>
           <filter id="belt-paper-grain" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency={0.85} numOctaves={2} seed={7} result="noise" />
@@ -103,7 +103,7 @@ export function CoffeeBeltMap({
           </filter>
         </defs>
 
-        <rect x={0} y={0} width={WIDTH} height={HEIGHT} fill="var(--color-parchment-100)" />
+        <rect x={0} y={0} width={WIDTH} height={HEIGHT} fill="var(--color-surface)" />
         <rect x={0} y={0} width={WIDTH} height={HEIGHT} filter="url(#belt-paper-grain)" />
 
         {/* Кофейный пояс: 25° с.ш. – 30° ю.ш. */}
@@ -112,12 +112,12 @@ export function CoffeeBeltMap({
           y={beltTopY}
           width={WIDTH}
           height={beltBottomY - beltTopY}
-          fill="var(--color-gold-300)"
+          fill="var(--color-coral)"
           fillOpacity={0.16}
         />
-        <line x1={0} y1={beltTopY} x2={WIDTH} y2={beltTopY} stroke="var(--color-gold-400)" strokeWidth={0.75} strokeDasharray="4 3" />
-        <line x1={0} y1={beltBottomY} x2={WIDTH} y2={beltBottomY} stroke="var(--color-gold-400)" strokeWidth={0.75} strokeDasharray="4 3" />
-        <line x1={0} y1={equatorY} x2={WIDTH} y2={equatorY} stroke="var(--color-ink-300)" strokeWidth={0.75} strokeDasharray="2 3" />
+        <line x1={0} y1={beltTopY} x2={WIDTH} y2={beltTopY} stroke="var(--color-coral)" strokeWidth={0.75} strokeDasharray="4 3" />
+        <line x1={0} y1={beltBottomY} x2={WIDTH} y2={beltBottomY} stroke="var(--color-coral)" strokeWidth={0.75} strokeDasharray="4 3" />
+        <line x1={0} y1={equatorY} x2={WIDTH} y2={equatorY} stroke="var(--color-bordeaux-mute)" strokeWidth={0.75} strokeDasharray="2 3" />
 
         {/* Туман войны на реальных контурах стран; открытые страны
             закрашиваются золотым градиентом прямо по их силуэту */}
@@ -130,7 +130,7 @@ export function CoffeeBeltMap({
                   key={geo.rsmKey}
                   geography={geo}
                   fill={isActivated ? 'url(#belt-reveal-gradient)' : FOG_FILL}
-                  stroke={isActivated ? 'var(--color-gold-500)' : 'var(--color-ink-300)'}
+                  stroke={isActivated ? 'var(--color-coral-deep)' : 'var(--color-bordeaux-mute)'}
                   strokeWidth={0.5}
                   style={{
                     default: { outline: 'none' },
@@ -143,9 +143,9 @@ export function CoffeeBeltMap({
           }
         </Geographies>
 
-        <rect x={5} y={5} width={WIDTH - 10} height={HEIGHT - 10} fill="none" stroke="var(--color-ink-300)" strokeWidth={2} />
-        <rect x={9} y={9} width={WIDTH - 18} height={HEIGHT - 18} fill="none" stroke="var(--color-ink-300)" strokeWidth={0.5} />
-        <text x={18} y={26} fontSize={11} letterSpacing={2} fill="var(--color-ink-400)">
+        <rect x={5} y={5} width={WIDTH - 10} height={HEIGHT - 10} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={2} />
+        <rect x={9} y={9} width={WIDTH - 18} height={HEIGHT - 18} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={0.5} />
+        <text x={18} y={26} fontSize={11} letterSpacing={2} fill="var(--color-bordeaux-dim)">
           MAPPA MUNDI · COFFEE BELT
         </text>
         <CompassRose cx={WIDTH - 40} cy={40} />
@@ -158,7 +158,7 @@ export function CoffeeBeltMap({
             const [dLon, dLat] = PIN_OFFSETS_DEG[i % PIN_OFFSETS_DEG.length] ?? [0, 0];
             const coordinates: [number, number] = [base[0] + dLon, base[1] + dLat];
             const shop = getCoffeeShopById(pin.coffeeShopId);
-            const color = shop?.brandColor ?? 'var(--color-gold-500)';
+            const color = shop?.brandColor ?? 'var(--color-coral-deep)';
             const selected = selectedPin?.country === country && selectedPin?.coffeeShopId === pin.coffeeShopId;
             const scale = selected ? 1.3 : 1;
 
@@ -195,8 +195,8 @@ export function CoffeeBeltMap({
                   style={{ cursor: 'pointer' }}
                 >
                   <g className={pin.justActivated ? 'pin-plant' : undefined}>
-                    <path d={PIN_MARKER_PATH} fill={color} stroke="var(--color-parchment-100)" strokeWidth={1} />
-                    <circle cx={12} cy={9} r={2.6} fill="var(--color-parchment-100)" />
+                    <path d={PIN_MARKER_PATH} fill={color} stroke="var(--color-surface)" strokeWidth={1} />
+                    <circle cx={12} cy={9} r={2.6} fill="var(--color-surface)" />
                   </g>
                   <title>{shop?.name ?? pin.coffeeShopId}</title>
                 </g>
@@ -206,7 +206,7 @@ export function CoffeeBeltMap({
         })}
       </ComposableMap>
 
-      <p className="text-center text-[11px] text-ink-400 mt-3">
+      <p className="text-center text-[11px] text-bordeaux-dim mt-3">
         {pins.length === 0
           ? 'Кофейный пояс Земли, 25° с.ш. – 30° ю.ш. Отсканируйте первый лот, чтобы рассеять туман.'
           : 'Кликните на булавку, чтобы увидеть последний угаданный лот региона.'}
@@ -218,10 +218,10 @@ export function CoffeeBeltMap({
 function CompassRose({ cx, cy }: { cx: number; cy: number }) {
   return (
     <g transform={`translate(${cx}, ${cy})`} aria-hidden="true" opacity={0.65}>
-      <circle r={16} fill="none" stroke="var(--color-ink-300)" strokeWidth={0.75} />
-      <path d="M0,-14 L4,0 L0,14 L-4,0 Z" fill="var(--color-ink-300)" />
-      <path d="M-14,0 L0,4 L14,0 L0,-4 Z" fill="var(--color-ink-200)" />
-      <text y={-19} textAnchor="middle" fontSize={7} fill="var(--color-ink-400)">N</text>
+      <circle r={16} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={0.75} />
+      <path d="M0,-14 L4,0 L0,14 L-4,0 Z" fill="var(--color-bordeaux-mute)" />
+      <path d="M-14,0 L0,4 L14,0 L0,-4 Z" fill="var(--color-powder-line)" />
+      <text y={-19} textAnchor="middle" fontSize={7} fill="var(--color-bordeaux-dim)">N</text>
     </g>
   );
 }

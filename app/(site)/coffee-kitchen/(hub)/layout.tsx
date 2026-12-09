@@ -24,21 +24,21 @@ export default function CoffeeKitchenHubLayout({ children }: { children: React.R
       <div className="max-w-md mx-auto w-full">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">Вы</p>
-            <h1 className="font-display text-3xl text-ink-900">🍳 Кофейная кухня</h1>
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">Вы</p>
+            <h1 className="font-display text-3xl text-bordeaux">🍳 Кофейная кухня</h1>
           </div>
           <Link
             href="/coffee-kitchen/equipment"
-            className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 shrink-0 mt-1"
+            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0 mt-1"
           >
             ⚙️ Оборудование
           </Link>
         </div>
-        <p className="text-sm text-ink-500 mb-8">
+        <p className="text-sm text-bordeaux-dim mb-8">
           Полностью автономное пространство для домашних экспериментов — не связано с посещением кофеен.
         </p>
 
-        <nav className="flex gap-1 border-b border-ink-200 mb-8">
+        <nav className="flex gap-1 border-b border-powder-line mb-8">
           {TABS.map((tab) => {
             const active = tab.href === pathname;
             return (
@@ -47,8 +47,8 @@ export default function CoffeeKitchenHubLayout({ children }: { children: React.R
                 href={tab.href}
                 className={`shrink-0 px-4 py-3 text-sm font-body border-b-2 -mb-px transition-colors
                             ${active
-                              ? 'border-gold-400 text-ink-900 font-medium'
-                              : 'border-transparent text-ink-400 hover:text-ink-700'}`}
+                              ? 'border-coral text-bordeaux font-medium'
+                              : 'border-transparent text-bordeaux-dim hover:text-bordeaux'}`}
               >
                 {tab.label}
               </Link>
@@ -60,7 +60,7 @@ export default function CoffeeKitchenHubLayout({ children }: { children: React.R
 
         <Link
           href="/journey"
-          className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900 mt-10 inline-block"
+          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-10 inline-block"
         >
           ← Моё кофейное путешествие
         </Link>

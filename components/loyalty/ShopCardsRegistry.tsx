@@ -11,14 +11,14 @@ export function ShopCardsRegistry({
   guestNames: Map<string, string>;
 }) {
   if (cards.length === 0) {
-    return <p className="text-sm text-ink-400">Карты пока не продавались.</p>;
+    return <p className="text-sm text-bordeaux-dim">Карты пока не продавались.</p>;
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="text-ink-400 text-xs text-left">
+          <tr className="text-bordeaux-dim text-xs text-left">
             <th className="font-normal pb-2 pr-4">Гость</th>
             <th className="font-normal pb-2 pr-4">Баланс карты</th>
             <th className="font-normal pb-2">Обновлена</th>
@@ -26,10 +26,10 @@ export function ShopCardsRegistry({
         </thead>
         <tbody>
           {cards.map((card) => (
-            <tr key={card.id} className="border-t border-ink-200">
-              <td className="py-2.5 pr-4 text-ink-900">{guestNames.get(card.guestId) ?? card.guestId.slice(0, 8)}</td>
-              <td className="py-2.5 pr-4 data-value text-ink-900">{card.balance.toLocaleString('ru-RU')} ₽</td>
-              <td className="py-2.5 text-xs text-ink-400">
+            <tr key={card.id} className="border-t border-powder-line">
+              <td className="py-2.5 pr-4 text-bordeaux">{guestNames.get(card.guestId) ?? card.guestId.slice(0, 8)}</td>
+              <td className="py-2.5 pr-4 data-value text-bordeaux">{card.balance.toLocaleString('ru-RU')} ₽</td>
+              <td className="py-2.5 text-xs text-bordeaux-dim">
                 {new Date(card.updatedAt).toLocaleDateString('ru-RU')}
               </td>
             </tr>

@@ -45,7 +45,7 @@ export function MyRecipesShelf({ userId }: { userId: string }) {
   return (
     <div className="max-w-md mx-auto w-full mb-6">
       <p className="section-label mb-4">Мои рецепты</p>
-      {actionError && <p className="text-xs text-rating mb-4">{actionError}</p>}
+      {actionError && <p className="text-xs text-turquoise-deep mb-4">{actionError}</p>}
       <div className="flex flex-col gap-5">
         {recipes.map((recipe) => {
           const lot = getMergedLotById(recipe.lotId);
@@ -57,11 +57,11 @@ export function MyRecipesShelf({ userId }: { userId: string }) {
               <div className="flex items-center justify-between gap-3 mb-2">
                 <Link
                   href={`/passport/${lot.id}`}
-                  className="text-sm text-ink-900 font-medium underline underline-offset-2 hover:text-gold-500"
+                  className="text-sm text-bordeaux font-medium underline underline-offset-2 hover:text-bordeaux"
                 >
                   {lot.name}
                 </Link>
-                <span className="text-xs text-ink-400 shrink-0">{methodLabel}</span>
+                <span className="text-xs text-bordeaux-dim shrink-0">{methodLabel}</span>
               </div>
               <RecipeCard
                 recipe={recipe}

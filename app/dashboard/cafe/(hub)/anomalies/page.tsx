@@ -13,7 +13,7 @@ export default function CafeAnomaliesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm text-ink-500">
+      <p className="text-sm text-bordeaux-dim">
         Бариста вводит суммы чеков вручную. Этот экран ничего не запрещает и ничего не меняет — он
         показывает, где начисления выглядят необычно, чтобы вы могли сверить их глазами с кассой.
       </p>

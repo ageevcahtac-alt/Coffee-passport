@@ -7,7 +7,7 @@ export function StarRating({ value, label }: { value: number; label?: string }) 
       {[1, 2, 3, 4, 5].map((star) => (
         <span
           key={star}
-          style={{ color: star <= value ? 'var(--color-rating)' : 'var(--color-ink-200)' }}
+          style={{ color: star <= value ? 'var(--color-turquoise-deep)' : 'var(--color-powder-line)' }}
         >
           ★
         </span>

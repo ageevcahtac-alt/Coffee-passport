@@ -35,7 +35,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={() => {
         if (!busy) onClose();
       }}
@@ -45,25 +45,25 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
-        className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-parchment-100 p-6"
+        className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-4">
-          <h2 className="font-display text-xl text-ink-900">{title}</h2>
+          <h2 className="font-display text-xl text-bordeaux">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none px-1 shrink-0 disabled:opacity-40"
+            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0 disabled:opacity-40"
           >
             ×
           </button>
         </div>
 
-        {children ? <div className="text-sm text-ink-600 flex flex-col gap-3 mb-5">{children}</div> : null}
+        {children ? <div className="text-sm text-bordeaux-dim flex flex-col gap-3 mb-5">{children}</div> : null}
 
         {error ? (
-          <p role="alert" className="text-sm text-red-600 mb-4">
+          <p role="alert" className="text-sm text-error mb-4">
             {error}
           </p>
         ) : null}
@@ -73,8 +73,8 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200 px-5 py-3
-                       text-sm font-body text-ink-700 hover:border-ink-400 transition-colors disabled:opacity-40"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line px-5 py-3
+                       text-sm font-body text-bordeaux hover:border-bordeaux-dim transition-colors disabled:opacity-40"
           >
             Отмена
           </button>
@@ -82,8 +82,8 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy || confirmDisabled}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100
-                       font-body font-medium text-sm px-5 py-3 hover:bg-ink-800 transition-colors
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux text-surface
+                       font-body font-medium text-sm px-5 py-3 hover:bg-bordeaux-deep transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? 'Отправка…' : confirmLabel}

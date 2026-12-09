@@ -17,9 +17,9 @@ export default function EquipmentGaragePage() {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">{CURRENT_USER_NAME}</p>
-        <h1 className="font-display text-2xl text-ink-900 mb-2">Мой гараж</h1>
-        <p className="text-sm text-ink-500 mb-8">
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">{CURRENT_USER_NAME}</p>
+        <h1 className="font-display text-2xl text-bordeaux mb-2">Мой гараж</h1>
+        <p className="text-sm text-bordeaux-dim mb-8">
           Сохранённый сетап подставляется автоматически при записи нового рецепта — выберите способ приготовления,
           и поля кофемолки/машины/воды заполнятся сами.
         </p>
@@ -32,7 +32,7 @@ export default function EquipmentGaragePage() {
           machineOptions={ESPRESSO_MACHINE_MODELS}
         />
 
-        <Link href="/coffee-kitchen" className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900 mt-8 inline-block">
+        <Link href="/coffee-kitchen" className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-8 inline-block">
           ← Кофейная кухня
         </Link>
       </div>

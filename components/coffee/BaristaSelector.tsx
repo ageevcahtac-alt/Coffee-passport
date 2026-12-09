@@ -20,16 +20,16 @@ export function BaristaSelector({
             key={barista.id}
             className={`flex items-center justify-between rounded-md border px-4 py-4
                         cursor-pointer transition-colors
-                        ${checked ? 'border-gold-400 bg-gold-400/10' : 'border-ink-200 bg-parchment-100'}`}
+                        ${checked ? 'border-coral bg-coral-light/10' : 'border-powder-line bg-surface'}`}
           >
-            <span className="text-sm font-medium text-ink-900">{barista.name}</span>
+            <span className="text-sm font-medium text-bordeaux">{barista.name}</span>
             <input
               type="radio"
               name={name}
               value={barista.id}
               checked={checked}
               onChange={() => onChange(barista.id)}
-              className="h-4 w-4 accent-current text-gold-500"
+              className="h-4 w-4 accent-current text-bordeaux"
             />
           </label>
         );

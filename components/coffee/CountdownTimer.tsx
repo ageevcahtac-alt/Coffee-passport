@@ -76,7 +76,7 @@ export function CountdownTimer({
   }, [parts.expired, onExpire]);
 
   if (parts.expired) {
-    return <span className={`text-scorch font-medium ${className}`}>Выведен из меню</span>;
+    return <span className={`text-terracotta font-medium ${className}`}>Выведен из меню</span>;
   }
 
   const isUrgent = parts.totalMs < ONE_DAY_MS;
@@ -87,7 +87,7 @@ export function CountdownTimer({
 
   return (
     <span
-      className={`data-value ${isUrgent ? 'text-scorch font-semibold animate-pulse' : 'text-ink-500'} ${className}`}
+      className={`data-value ${isUrgent ? 'text-terracotta font-semibold animate-pulse' : 'text-bordeaux-dim'} ${className}`}
     >
       Осталось: {timeText}
     </span>

@@ -20,10 +20,10 @@ import { fetchPartnerProfile } from '@/lib/data/partnerProfiles';
 // уже посчитала просрочку). Неоплата ничего не отключает — только бейдж.
 
 const STATUS_BADGE_CLASSES: Record<PartnerInvoiceStatusViewRow['effective_status'], string> = {
-  issued: 'border-ink-300 bg-parchment-100 text-ink-700',
-  paid: 'border-gold-400 bg-gold-400/10 text-ink-900',
-  overdue: 'border-red-400 bg-red-400/10 text-red-800',
-  cancelled: 'border-ink-200 bg-parchment-100 text-ink-400 line-through',
+  issued: 'border-bordeaux-mute bg-surface text-bordeaux',
+  paid: 'border-coral bg-coral-light/10 text-bordeaux',
+  overdue: 'border-error bg-error/10 text-error',
+  cancelled: 'border-powder-line bg-surface text-bordeaux-dim line-through',
 };
 
 export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfileKindDb; partnerRef: string }) {
@@ -51,12 +51,12 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
   }, [kind, partnerRef]);
 
   if (!loaded) {
-    return <p className="text-sm text-ink-400">Загрузка счетов…</p>;
+    return <p className="text-sm text-bordeaux-dim">Загрузка счетов…</p>;
   }
 
   if (loadError) {
     return (
-      <p className="rounded-md border border-red-400 bg-red-400/10 px-4 py-3 text-sm text-red-800">
+      <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
         Не удалось загрузить данные об оплате: {loadError}
       </p>
     );
@@ -64,9 +64,9 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
 
   if (profile?.is_own) {
     return (
-      <div className="rounded-md border border-gold-400 bg-gold-400/10 p-5">
+      <div className="rounded-md border border-coral bg-coral-light/10 p-5">
         <p className="section-label mb-2">Оплата участия</p>
-        <p className="text-sm text-ink-900">Участие без оплаты — собственная точка.</p>
+        <p className="text-sm text-bordeaux">Участие без оплаты — собственная точка.</p>
       </div>
     );
   }
@@ -79,7 +79,7 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
   return (
     <div className="flex flex-col gap-8">
       {needsPayment && (
-        <p className="rounded-md border border-red-400 bg-red-400/10 px-4 py-3 text-sm text-red-800">
+        <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
           Требуется оплата — есть неоплаченный счёт за участие.
         </p>
       )}
@@ -87,13 +87,13 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
       <div>
         <p className="section-label mb-3">Текущий счёт</p>
         {current ? (
-          <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+          <div className="rounded-md border border-powder-line bg-surface p-5">
             <div className="flex items-start justify-between gap-4 mb-2">
               <div>
-                <p className="font-display text-lg text-ink-900">
+                <p className="font-display text-lg text-bordeaux">
                   {formatBillingPeriod(current.period)} · {formatRubles(current.amount_rubles)}
                 </p>
-                <p className="text-xs text-ink-400 mt-1">
+                <p className="text-xs text-bordeaux-dim mt-1">
                   Выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}
                   {current.paid_at && ` · оплачен ${new Date(current.paid_at).toLocaleDateString('ru-RU')}`}
                 </p>
@@ -102,12 +102,12 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
             </div>
             {invoiceNeedsPayment(current) && (
               <>
-                <p className="text-xs text-ink-700 mt-3 mb-2">
+                <p className="text-xs text-bordeaux mt-3 mb-2">
                   Оплатите банковским переводом по счёту. После перевода администратор отметит оплату — статус
                   обновится здесь.
                 </p>
                 {receiverConfigured ? (
-                  <dl className="rounded-md border border-ink-200 bg-parchment-200 px-4 py-3 flex flex-col gap-1">
+                  <dl className="rounded-md border border-powder-line bg-powder px-4 py-3 flex flex-col gap-1">
                     <ReceiverRow label="Получатель" value={receiver.name} />
                     <ReceiverRow label="ИНН" value={receiver.inn} />
                     <ReceiverRow label="Банк" value={receiver.bankName} />
@@ -116,16 +116,16 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
                     <ReceiverRow label="Корсчёт" value={receiver.corrAccount} />
                   </dl>
                 ) : (
-                  <p className="rounded-md border border-dashed border-ink-300 bg-parchment-200 px-4 py-3 text-xs text-ink-500">
+                  <p className="rounded-md border border-dashed border-bordeaux-mute bg-powder px-4 py-3 text-xs text-bordeaux-dim">
                     Реквизиты получателя пока не настроены — уточните счёт для оплаты у администратора.
                   </p>
                 )}
               </>
             )}
-            {current.comment && <p className="text-xs text-ink-500 mt-3">Комментарий: {current.comment}</p>}
+            {current.comment && <p className="text-xs text-bordeaux-dim mt-3">Комментарий: {current.comment}</p>}
           </div>
         ) : (
-          <p className="text-sm text-ink-500">
+          <p className="text-sm text-bordeaux-dim">
             Счётов пока не выставлялось. Первый тестовый месяц — условная оплата, администратор выставит счёт
             в начале периода.
           </p>
@@ -135,19 +135,19 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
       <div>
         <p className="section-label mb-3">История счетов</p>
         {(invoices ?? []).length === 0 ? (
-          <p className="text-sm text-ink-400">История пуста.</p>
+          <p className="text-sm text-bordeaux-dim">История пуста.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {(invoices ?? []).map((invoice) => (
               <li
                 key={invoice.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-ink-200 bg-parchment-100 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-md border border-powder-line bg-surface px-4 py-3"
               >
                 <div>
-                  <p className="text-sm text-ink-900">
+                  <p className="text-sm text-bordeaux">
                     {formatBillingPeriod(invoice.period)} · {formatRubles(invoice.amount_rubles)}
                   </p>
-                  <p className="text-[11px] text-ink-400">
+                  <p className="text-[11px] text-bordeaux-dim">
                     выставлен {new Date(invoice.issued_at).toLocaleDateString('ru-RU')}
                   </p>
                 </div>
@@ -172,8 +172,8 @@ function StatusBadge({ status }: { status: PartnerInvoiceStatusViewRow['effectiv
 function ReceiverRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-xs">
-      <dt className="text-ink-400 shrink-0">{label}</dt>
-      <dd className="data-value text-ink-900 text-right wrap-anywhere">{value}</dd>
+      <dt className="text-bordeaux-dim shrink-0">{label}</dt>
+      <dd className="data-value text-bordeaux text-right wrap-anywhere">{value}</dd>
     </div>
   );
 }

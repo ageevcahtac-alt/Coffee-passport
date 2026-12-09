@@ -28,21 +28,21 @@ export function CoffeeShopProfileCard({
   const regionsCount = new Set(lots.map((lot) => lot.country)).size;
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex items-center gap-2.5 mb-1">
         <span
           className="w-3 h-3 rounded-full shrink-0"
           style={{ backgroundColor: shop.brandColor }}
           aria-hidden="true"
         />
-        <h3 className="font-display text-lg text-ink-900 leading-tight">{shop.name}</h3>
+        <h3 className="font-display text-lg text-bordeaux leading-tight">{shop.name}</h3>
       </div>
-      <p className="text-sm text-ink-400 mb-5">{shop.city}</p>
+      <p className="text-sm text-bordeaux-dim mb-5">{shop.city}</p>
 
       <dl className="grid gap-2.5 text-sm mb-5">
         <div className="flex justify-between gap-4">
-          <dt className="text-ink-400 shrink-0">Регионов открыто</dt>
-          <dd className="data-value text-gold-500 text-right">{regionsCount}</dd>
+          <dt className="text-bordeaux-dim shrink-0">Регионов открыто</dt>
+          <dd className="data-value text-bordeaux text-right">{regionsCount}</dd>
         </div>
       </dl>
 
@@ -55,11 +55,11 @@ export function CoffeeShopProfileCard({
               <Link
                 href={`/passport/${lot.id}`}
                 className="flex items-center justify-between gap-3 rounded-md px-2.5 py-2 -mx-2.5
-                           text-sm text-ink-700 hover:bg-parchment-200 hover:text-ink-900
+                           text-sm text-bordeaux hover:bg-powder hover:text-bordeaux
                            transition-colors"
               >
                 <span>{lot.name}</span>
-                <span className="data-value text-xs text-ink-400 shrink-0">
+                <span className="data-value text-xs text-bordeaux-dim shrink-0">
                   {roaster?.name ?? lot.country}
                 </span>
               </Link>
@@ -70,7 +70,7 @@ export function CoffeeShopProfileCard({
 
       <Link
         href={`/shop/${shop.id}`}
-        className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900"
+        className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
       >
         Смотреть меню кофейни →
       </Link>

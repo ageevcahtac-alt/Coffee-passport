@@ -7,7 +7,7 @@ Pilot roaster: XO Coffee. Architecture supports many roasters, shops, coffees, l
 
 Done so far:
 - Next.js 14 (App Router) + TypeScript + Tailwind scaffolded
-- Design tokens + type system in `tailwind.config.ts` / `app/globals.css` (rationale in `DESIGN.md`)
+- Design tokens + type system in `app/globals.css` `@theme` (rationale in `DESIGN.md`)
 - Landing page (`app/(site)/page.tsx`)
 - Supabase browser/server clients (`lib/supabase/`)
 - Auth-aware middleware protecting `/dashboard`

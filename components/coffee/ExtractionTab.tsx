@@ -186,7 +186,7 @@ export function ExtractionTab({
     <div>
       <p className="section-label mb-4">Способ приготовления</p>
       {methodsWithRecipes.length === 0 ? (
-        <p className="text-sm text-ink-400">
+        <p className="text-sm text-bordeaux-dim">
           Для этого лота пока нет рецептов — запишите первый ниже.
         </p>
       ) : (
@@ -200,8 +200,8 @@ export function ExtractionTab({
               onClick={() => setSelectedMethod(methodId)}
               className={`rounded-full border px-3 py-1.5 text-xs transition-colors
                           ${selectedMethod === methodId
-                            ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                            : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                            ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                            : 'border-powder-line bg-surface text-bordeaux'}`}
             >
               {resolveBrewMethodLabel(methodId, customBrewMethods)}
             </button>
@@ -210,7 +210,7 @@ export function ExtractionTab({
       )}
 
       {actionError && (
-        <p className="mt-3 text-xs text-rating">{actionError}</p>
+        <p className="mt-3 text-xs text-turquoise-deep">{actionError}</p>
       )}
 
       {selectedMethod && (
@@ -225,8 +225,8 @@ export function ExtractionTab({
                 onClick={() => setScopeTab(tab.id)}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors
                             ${scopeTab === tab.id
-                              ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                              : 'border-ink-200 text-ink-500'}`}
+                              ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                              : 'border-powder-line text-bordeaux-dim'}`}
               >
                 {tab.label}
               </button>
@@ -236,7 +236,7 @@ export function ExtractionTab({
           <div className="flex flex-col gap-8">
             {scopeTab === 'mine' && (
               myRecipes.length === 0 ? (
-                <p className="text-sm text-ink-400">
+                <p className="text-sm text-bordeaux-dim">
                   У вас пока нет рецепта для этого способа — запишите свой ниже.
                 </p>
               ) : (
@@ -331,7 +331,7 @@ export function ExtractionTab({
             <button
               type="button"
               onClick={() => setLoggingStandalone(true)}
-              className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900 self-start"
+              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux self-start"
             >
               + Записать свой рецепт для этого лота
             </button>
@@ -341,7 +341,7 @@ export function ExtractionTab({
 
       {(adaptingRecipe || loggingStandalone || editingRecipe) && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
           onClick={() => {
             setAdaptingRecipe(null);
             setLoggingStandalone(false);
@@ -353,10 +353,10 @@ export function ExtractionTab({
             aria-modal="true"
             aria-label="Мой рецепт"
             onClick={(event) => event.stopPropagation()}
-            className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-parchment-100 p-6"
+            className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-surface p-6"
           >
             <div className="flex items-start justify-between gap-4 mb-6">
-              <h2 className="font-display text-xl text-ink-900">{editingRecipe ? 'Редактировать рецепт' : 'Мой рецепт'}</h2>
+              <h2 className="font-display text-xl text-bordeaux">{editingRecipe ? 'Редактировать рецепт' : 'Мой рецепт'}</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -365,7 +365,7 @@ export function ExtractionTab({
                   setEditingRecipe(null);
                 }}
                 aria-label="Закрыть"
-                className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+                className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
               >
                 ×
               </button>
@@ -429,7 +429,7 @@ function MyRecipeWithCompare({
         <button
           type="button"
           onClick={() => setComparing((prev) => !prev)}
-          className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900 mt-2"
+          className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-2"
         >
           {comparing ? 'Скрыть сравнение с обжарщиком' : '⇄ Сравнить с бенчмарком обжарщика'}
         </button>
@@ -468,7 +468,7 @@ function RecipeGroup({
     <div>
       <p className="section-label mb-4">{title}</p>
       {recipes.length === 0 ? (
-        <p className="text-sm text-ink-400">{emptyText}</p>
+        <p className="text-sm text-bordeaux-dim">{emptyText}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {recipes.map((recipe) => (

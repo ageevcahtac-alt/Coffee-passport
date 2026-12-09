@@ -20,8 +20,8 @@ import { RecipeBrewMethodSelector } from '@/components/coffee/RecipeBrewMethodSe
 import { RecipeQuotaPanel } from '@/components/coffee/RecipeQuotaPanel';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 type RecipeInput = Omit<BrewingRecipe, 'id' | 'createdAt'>;
 
@@ -248,7 +248,7 @@ export function EnthusiastRecipeForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {sourceRecipe && !editingRecipe && (
-        <p className="text-xs text-ink-400">
+        <p className="text-xs text-bordeaux-dim">
           Адаптируется от рецепта «{sourceRecipe.authorName}» — доза, выход, вода и заметки скопированы, помол и
           оборудование оставлены пустыми под вашу технику.
         </p>
@@ -275,19 +275,19 @@ export function EnthusiastRecipeForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="er-dose" className="block text-xs text-ink-400 mb-1.5">Доза, г</label>
+          <label htmlFor="er-dose" className="block text-xs text-bordeaux-dim mb-1.5">Доза, г</label>
           <input id="er-dose" type="number" step="0.1" value={form.doseG}
             onChange={(e) => update('doseG', e.target.value)} required className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="er-yield" className="block text-xs text-ink-400 mb-1.5">Выход, г/мл</label>
+          <label htmlFor="er-yield" className="block text-xs text-bordeaux-dim mb-1.5">Выход, г/мл</label>
           <input id="er-yield" type="number" step="0.1" value={form.yieldG}
             onChange={(e) => update('yieldG', e.target.value)} required className={fieldClasses} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="er-measured-tds" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="er-measured-tds" className="block text-xs text-bordeaux-dim mb-1.5">
           TDS чашки, % (если мерили рефрактометром) — необязательно
         </label>
         <input id="er-measured-tds" type="number" step="0.01" min="0" value={form.measuredTds}
@@ -298,14 +298,14 @@ export function EnthusiastRecipeForm({
         onChange={(v) => update('grinderModel', v)} />
 
       {grindEstimate && (
-        <div className="rounded-md border border-dashed border-gold-400/60 bg-gold-50/50 px-4 py-3 flex items-start justify-between gap-3">
-          <p className="text-xs text-ink-700 leading-relaxed">
+        <div className="rounded-md border border-dashed border-coral/60 bg-coral-light/50 px-4 py-3 flex items-start justify-between gap-3">
+          <p className="text-xs text-bordeaux leading-relaxed">
             {sourceRecipe?.grinderModel} → {form.grinderModel}: {grindEstimate.displayText}
           </p>
           <button
             type="button"
             onClick={() => update('grinderSetting', String(grindEstimate.rawValue))}
-            className="text-xs text-ink-900 underline underline-offset-2 hover:text-ink-700 shrink-0"
+            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux shrink-0"
           >
             Подставить
           </button>
@@ -313,32 +313,32 @@ export function EnthusiastRecipeForm({
       )}
 
       <div>
-        <label htmlFor="er-setting" className="block text-xs text-ink-400 mb-1.5">Настройка помола</label>
+        <label htmlFor="er-setting" className="block text-xs text-bordeaux-dim mb-1.5">Настройка помола</label>
         <input id="er-setting" value={form.grinderSetting} onChange={(e) => update('grinderSetting', e.target.value)}
           placeholder="Клик 18 / деление 4.5" className={fieldClasses} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="er-temp" className="block text-xs text-ink-400 mb-1.5">Температура воды, °C</label>
+          <label htmlFor="er-temp" className="block text-xs text-bordeaux-dim mb-1.5">Температура воды, °C</label>
           <input id="er-temp" type="number" value={form.waterTempC} onChange={(e) => update('waterTempC', e.target.value)}
             className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="er-time" className="block text-xs text-ink-400 mb-1.5">Общее время, сек</label>
+          <label htmlFor="er-time" className="block text-xs text-bordeaux-dim mb-1.5">Общее время, сек</label>
           <input id="er-time" type="number" value={form.totalTimeSec} onChange={(e) => update('totalTimeSec', e.target.value)}
             className={fieldClasses} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="er-water" className="block text-xs text-ink-400 mb-1.5">Вода / минерализация</label>
+        <label htmlFor="er-water" className="block text-xs text-bordeaux-dim mb-1.5">Вода / минерализация</label>
         <input id="er-water" value={form.waterCustomMineralization} onChange={(e) => update('waterCustomMineralization', e.target.value)}
           placeholder="Third Wave Water Classic, бутилированная и т.п." className={fieldClasses} />
       </div>
 
       <div>
-        <label htmlFor="er-bloom" className="block text-xs text-ink-400 mb-1.5">Блум, сек</label>
+        <label htmlFor="er-bloom" className="block text-xs text-bordeaux-dim mb-1.5">Блум, сек</label>
         <input id="er-bloom" type="number" value={form.bloomTimeSec} onChange={(e) => update('bloomTimeSec', e.target.value)}
           className={fieldClasses} />
       </div>
@@ -362,14 +362,14 @@ export function EnthusiastRecipeForm({
       </div>
 
       {!editingRecipe && (
-        <label className="flex items-start gap-3 rounded-md border border-ink-200 bg-parchment-100 p-4 cursor-pointer">
+        <label className="flex items-start gap-3 rounded-md border border-powder-line bg-surface p-4 cursor-pointer">
           <input
             type="checkbox"
             checked={form.isPublic}
             onChange={(e) => update('isPublic', e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-current text-gold-500 shrink-0"
+            className="mt-0.5 h-4 w-4 accent-current text-bordeaux shrink-0"
           />
-          <span className="text-xs text-ink-700 leading-relaxed">
+          <span className="text-xs text-bordeaux leading-relaxed">
             Опубликовать рецепт в общедоступной базе Coffee Passport (отказываюсь от авторских претензий, разрешаю
             свободное использование рецепта сообществом) — при доступной публикации для этого способа.
           </span>
@@ -379,16 +379,16 @@ export function EnthusiastRecipeForm({
       <div className="flex gap-3">
         {onCancel && (
           <button type="button" onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-6 py-4
-                       hover:bg-parchment-300 transition-colors">
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       hover:bg-powder-deep transition-colors">
             Отмена
           </button>
         )}
         <button type="submit" disabled={!canSave}
-          className="flex-1 inline-flex items-center justify-center rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-6 py-4
-                     hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+          className="flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-6 py-4
+                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none">
           {editingRecipe ? 'Сохранить изменения' : 'Сохранить в мой лог'}
         </button>
       </div>

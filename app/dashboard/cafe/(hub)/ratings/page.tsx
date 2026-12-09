@@ -53,34 +53,34 @@ export default function CafeRatingsPage() {
   const maxCount = Math.max(1, ...histogram.map((bucket) => bucket.count));
 
   if (!cafeId) {
-    return <p className="text-sm text-ink-500">Аккаунт не привязан к кофейне — оценки недоступны.</p>;
+    return <p className="text-sm text-bordeaux-dim">Аккаунт не привязан к кофейне — оценки недоступны.</p>;
   }
 
   return (
     <>
       <p className="section-label mb-2">Рейтинг и отзывы</p>
-      <p className="text-xs text-ink-400 mb-8">
+      <p className="text-xs text-bordeaux-dim mb-8">
         Все оценки этой кофейни, включая низкие, — ничего не скрывается.
       </p>
 
       {rows === null ? (
-        <p className="text-sm text-ink-400 mb-8">Загрузка оценок…</p>
+        <p className="text-sm text-bordeaux-dim mb-8">Загрузка оценок…</p>
       ) : summary.count === 0 ? (
-        <p className="text-sm text-ink-500 mb-8">
+        <p className="text-sm text-bordeaux-dim mb-8">
           Оценок пока нет. Как только гости оценят кофейню, здесь появятся средний балл,
           распределение и отзывы.
         </p>
       ) : (
-        <div className="rounded-md border border-ink-200 bg-parchment-100 p-5 mb-8">
+        <div className="rounded-md border border-powder-line bg-surface p-5 mb-8">
           <div className="flex items-end justify-between gap-4 mb-5">
             <div>
-              <p className="font-display text-3xl text-ink-900 leading-none">
+              <p className="font-display text-3xl text-bordeaux leading-none">
                 {summary.average !== null ? summary.average.toFixed(1).replace('.', ',') : '—'}
               </p>
-              <p className="text-xs text-ink-400 mt-1">средний балл</p>
+              <p className="text-xs text-bordeaux-dim mt-1">средний балл</p>
             </div>
             <div className="text-right">
-              <p className="font-body font-medium text-ink-900">{formatRatingsCount(summary.count)}</p>
+              <p className="font-body font-medium text-bordeaux">{formatRatingsCount(summary.count)}</p>
               <div className="mt-1">
                 <BeanRating value={summary.average ?? 0} size={13} />
               </div>
@@ -90,17 +90,17 @@ export default function CafeRatingsPage() {
           <div className="flex flex-col gap-2">
             {histogram.map((bucket) => (
               <div key={bucket.score} className="flex items-center gap-3">
-                <span className="w-20 shrink-0 text-xs text-ink-700 text-right">{formatBeans(bucket.score)}</span>
-                <div className="flex-1 h-4 rounded-sm bg-parchment-200 overflow-hidden">
+                <span className="w-20 shrink-0 text-xs text-bordeaux text-right">{formatBeans(bucket.score)}</span>
+                <div className="flex-1 h-4 rounded-sm bg-powder overflow-hidden">
                   <div
                     className="h-full rounded-sm transition-[width]"
                     style={{
                       width: `${(bucket.count / maxCount) * 100}%`,
-                      backgroundColor: bucket.count > 0 ? 'var(--color-rating)' : 'transparent',
+                      backgroundColor: bucket.count > 0 ? 'var(--color-turquoise-deep)' : 'transparent',
                     }}
                   />
                 </div>
-                <span className="w-16 shrink-0 text-xs text-ink-500">
+                <span className="w-16 shrink-0 text-xs text-bordeaux-dim">
                   {bucket.count} {bucket.count === 1 ? 'оценка' : bucket.count >= 2 && bucket.count <= 4 ? 'оценки' : 'оценок'}
                 </span>
               </div>
@@ -117,18 +117,18 @@ export default function CafeRatingsPage() {
               const rawName = row.user_id ? names.get(row.user_id) : undefined;
               const authorName = rawName && rawName.trim() ? rawName.trim() : 'Гость без имени';
               return (
-                <li key={row.id} className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+                <li key={row.id} className="rounded-md border border-powder-line bg-surface p-4">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-sm font-medium text-ink-900 truncate">{authorName}</span>
-                    <span className="text-[11px] text-ink-400 shrink-0">{formatDate(row.created_at)}</span>
+                    <span className="text-sm font-medium text-bordeaux truncate">{authorName}</span>
+                    <span className="text-[11px] text-bordeaux-dim shrink-0">{formatDate(row.created_at)}</span>
                   </div>
                   <div className="mb-1.5">
                     <BeanRating value={row.score} size={13} />
                   </div>
                   {row.review ? (
-                    <p className="text-sm text-ink-700 leading-relaxed">{row.review}</p>
+                    <p className="text-sm text-bordeaux leading-relaxed">{row.review}</p>
                   ) : (
-                    <p className="text-xs text-ink-400 italic">Оценка без текста</p>
+                    <p className="text-xs text-bordeaux-dim italic">Оценка без текста</p>
                   )}
                 </li>
               );

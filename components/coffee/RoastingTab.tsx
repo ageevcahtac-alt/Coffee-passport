@@ -13,8 +13,8 @@ export function RoastingTab({ lot }: { lot: Lot }) {
 
   if (profiles.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-ink-200 bg-parchment-100 p-5 text-center">
-        <p className="text-sm text-ink-500">Обжарщик ещё не опубликовал профиль обжарки для этого лота.</p>
+      <div className="rounded-md border border-dashed border-powder-line bg-surface p-5 text-center">
+        <p className="text-sm text-bordeaux-dim">Обжарщик ещё не опубликовал профиль обжарки для этого лота.</p>
       </div>
     );
   }
@@ -22,7 +22,7 @@ export function RoastingTab({ lot }: { lot: Lot }) {
   return (
     <div className="flex flex-col gap-6">
       {profiles.map((profile) => (
-        <div key={profile.id} className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+        <div key={profile.id} className="rounded-md border border-powder-line bg-surface p-5">
           <RoastCurveChart
             points={profile.curve}
             chargeTemp={profile.chargeTemp}
@@ -38,11 +38,11 @@ export function RoastingTab({ lot }: { lot: Lot }) {
             <MetricRow label="DTR" value={profile.dtrPercent !== null ? `${profile.dtrPercent.toFixed(1)}%` : '—'} />
           </dl>
 
-          <p className="text-xs text-ink-400 mt-4">
-            Машина: <span className="data-value text-ink-700">{profile.machineModel || '—'}</span>
+          <p className="text-xs text-bordeaux-dim mt-4">
+            Машина: <span className="data-value text-bordeaux">{profile.machineModel || '—'}</span>
           </p>
 
-          {profile.notes && <p className="text-sm text-ink-700 mt-3 leading-relaxed">{profile.notes}</p>}
+          {profile.notes && <p className="text-sm text-bordeaux mt-3 leading-relaxed">{profile.notes}</p>}
         </div>
       ))}
     </div>
@@ -52,8 +52,8 @@ export function RoastingTab({ lot }: { lot: Lot }) {
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-ink-400">{label}</dt>
-      <dd className="data-value text-ink-900">{value}</dd>
+      <dt className="text-bordeaux-dim">{label}</dt>
+      <dd className="data-value text-bordeaux">{value}</dd>
     </div>
   );
 }

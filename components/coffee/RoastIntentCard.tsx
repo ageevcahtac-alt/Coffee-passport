@@ -23,7 +23,7 @@ export function RoastIntentCard({ profile }: { profile: ActiveReferenceRoastProf
   if (!hasContent) return null;
 
   return (
-    <div className="rounded-md border border-gold-400/50 bg-parchment-100 p-5">
+    <div className="rounded-md border border-coral/50 bg-surface p-5">
       <p className="section-label mb-4">Задумано обжарщиком</p>
 
       {profile.targetCurve.length > 0 && <RoastCurveChart points={profile.targetCurve} />}
@@ -31,20 +31,20 @@ export function RoastIntentCard({ profile }: { profile: ActiveReferenceRoastProf
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mt-5">
         {profile.machineModel && (
           <div className="col-span-2 flex justify-between">
-            <dt className="text-ink-400">Машина</dt>
-            <dd className="data-value text-ink-900">{profile.machineModel}</dd>
+            <dt className="text-bordeaux-dim">Машина</dt>
+            <dd className="data-value text-bordeaux">{profile.machineModel}</dd>
           </div>
         )}
         {profile.agtronTarget !== null && (
           <div className="flex justify-between col-span-2">
-            <dt className="text-ink-400">Целевая степень обжарки (Agtron)</dt>
-            <dd className="data-value text-ink-900">{profile.agtronTarget}</dd>
+            <dt className="text-bordeaux-dim">Целевая степень обжарки (Agtron)</dt>
+            <dd className="data-value text-bordeaux">{profile.agtronTarget}</dd>
           </div>
         )}
       </dl>
 
       {profile.notes && (
-        <p className="text-sm text-ink-700 leading-relaxed mt-5 pt-5 border-t border-ink-100">{profile.notes}</p>
+        <p className="text-sm text-bordeaux leading-relaxed mt-5 pt-5 border-t border-powder-line">{profile.notes}</p>
       )}
     </div>
   );

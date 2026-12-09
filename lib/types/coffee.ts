@@ -12,7 +12,7 @@ export interface Roaster {
   id: string;
   name: string;
   slug: string;
-  color: string; // brand pin color on the Coffee Belt map, e.g. "#D4AF37"
+  color: string; // brand pin color on the Coffee Belt map, e.g. "#FF6F61"
   philosophy: string; // short brand statement, shown on the roaster profile card
   city: string; // production/roastery location
   country: string;
@@ -49,10 +49,10 @@ export const LOT_MENU_STATUS_LABELS: Record<LotMenuStatus, string> = {
 // status — moss is already reserved for "fresh" content, scorch is the one
 // new token this feature adds for the warning state. null means "no accent,
 // this is the unremarkable default state."
-export const LOT_MENU_STATUS_ACCENT: Record<LotMenuStatus, 'moss' | 'scorch' | null> = {
-  new: 'moss',
+export const LOT_MENU_STATUS_ACCENT: Record<LotMenuStatus, 'fresh' | 'urgent' | null> = {
+  new: 'fresh',
   active: null,
-  discontinuing: 'scorch',
+  discontinuing: 'urgent',
 };
 
 // The roaster's own cupping read of the lot, 1-5 per axis — distinct from the
@@ -142,7 +142,7 @@ export interface CoffeeShop {
   id: string;
   name: string;
   city: string;
-  brandColor: string; // pin color on the Coffee Belt map, e.g. "#00A896"
+  brandColor: string; // pin color on the Coffee Belt map, e.g. "#5FBDB6"
   // "Профиль на карте" — set by the coffee shop's own dashboard (see
   // app/dashboard/cafe/(hub)/map-profile), read by the public /map module
   // (components/map/*). lat/lng null means the shop hasn't placed its pin

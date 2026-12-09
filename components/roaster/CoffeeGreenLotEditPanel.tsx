@@ -113,14 +113,14 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
   return (
     <div className="flex flex-col gap-4">
       {greenLot && (
-        <div className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+        <div className="rounded-md border border-powder-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="section-label text-ink-400">Партия зелёного кофе</p>
+            <p className="section-label text-bordeaux-dim">Партия зелёного кофе</p>
             {!editingGreenLot && (
               <button
                 type="button"
                 onClick={() => setEditingGreenLot(true)}
-                className="text-ink-700 underline underline-offset-2 hover:text-ink-900 text-xs"
+                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux text-xs"
               >
                 Редактировать
               </button>
@@ -138,20 +138,20 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
               }}
             />
           ) : (
-            <p className="text-xs text-ink-500">{describeCanonicalGreenLot(greenLot)}</p>
+            <p className="text-xs text-bordeaux-dim">{describeCanonicalGreenLot(greenLot)}</p>
           )}
         </div>
       )}
 
       {coffee && (
-        <div className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+        <div className="rounded-md border border-powder-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="section-label text-ink-400">Кофе</p>
+            <p className="section-label text-bordeaux-dim">Кофе</p>
             {!editingCoffee && (
               <button
                 type="button"
                 onClick={() => setEditingCoffee(true)}
-                className="text-ink-700 underline underline-offset-2 hover:text-ink-900 text-xs"
+                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux text-xs"
               >
                 Редактировать
               </button>
@@ -169,7 +169,7 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
               }}
             />
           ) : (
-            <p className="text-xs text-ink-500">{describeCanonicalCoffee(coffee)}</p>
+            <p className="text-xs text-bordeaux-dim">{describeCanonicalCoffee(coffee)}</p>
           )}
         </div>
       )}

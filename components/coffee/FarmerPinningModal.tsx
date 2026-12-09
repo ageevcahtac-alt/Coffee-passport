@@ -21,7 +21,7 @@ const PIN_MARKER_PATH =
 //
 // Deliberately not dismissible by backdrop click: the close (×) sends the
 // guest to the lot's own passport page (where the fuller unlock/comparison
-// already lives), the gold CTA sends them to the Coffee Belt map instead —
+// already lives), the coral CTA sends them to the Coffee Belt map instead —
 // both are real destinations, there's no plain "cancel" once the tasting
 // is already saved.
 export function FarmerPinningModal({
@@ -61,17 +61,17 @@ export function FarmerPinningModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/75 backdrop-blur-md p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-bordeaux/75 backdrop-blur-md p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Печать Фермера"
     >
-      <div className="relative w-full max-w-sm max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-md bg-parchment-100 px-6 py-10 text-center shadow-xl">
+      <div className="relative w-full max-w-sm max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-md bg-surface px-6 py-10 text-center shadow-xl">
         <button
           type="button"
           onClick={() => router.push(`/passport/${lot.id}`)}
           aria-label="Закрыть"
-          className="absolute top-3 right-3 text-ink-400 text-2xl leading-none px-1 hover:text-ink-700"
+          className="absolute top-3 right-3 text-bordeaux-dim text-2xl leading-none px-1 hover:text-bordeaux"
         >
           ×
         </button>
@@ -81,7 +81,7 @@ export function FarmerPinningModal({
           <span className="text-5xl inline-block animate-bounce" aria-hidden="true">
             🖐️📍
           </span>
-          <h2 className="font-display text-2xl text-ink-900 mt-3">Печать Фермера</h2>
+          <h2 className="font-display text-2xl text-bordeaux mt-3">Печать Фермера</h2>
         </div>
 
         {/* Кадр 2 — булавка втыкается в карту региона, импульс цвета бренда */}
@@ -98,16 +98,16 @@ export function FarmerPinningModal({
               style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
             />
             <g transform="translate(48,42) scale(1.4)">
-              <path d={PIN_MARKER_PATH} fill={shop.brandColor} stroke="var(--color-parchment-100)" strokeWidth={1} />
-              <circle cx={12} cy={9} r={2.6} fill="var(--color-parchment-100)" />
+              <path d={PIN_MARKER_PATH} fill={shop.brandColor} stroke="var(--color-surface)" strokeWidth={1} />
+              <circle cx={12} cy={9} r={2.6} fill="var(--color-surface)" />
             </g>
           </svg>
-          <p className="font-display text-lg text-ink-900 mt-1">{lot.country}</p>
+          <p className="font-display text-lg text-bordeaux mt-1">{lot.country}</p>
         </div>
 
         {/* Кадр 3 — текст подтверждения */}
         <div className="reveal-fade mb-8" style={{ animationDelay: '1.4s' }}>
-          <p className="text-sm text-ink-700 leading-relaxed">
+          <p className="text-sm text-bordeaux leading-relaxed">
             Фермер отметил <strong className="font-medium">{lot.country}</strong> булавкой{' '}
             <span
               className="inline-block w-2.5 h-2.5 rounded-full align-middle mx-0.5"
@@ -133,23 +133,23 @@ export function FarmerPinningModal({
             (already the guest's existing "continue anonymously" path)
             stays fully available either way — nothing here blocks it. */}
         {!isAuthenticated && !saveDismissed && (
-          <div className="reveal-fade mb-6 rounded-md border border-gold-400 bg-gold-50 p-4" style={{ animationDelay: '1.85s' }}>
-            <p className="text-sm text-ink-900 leading-relaxed mb-3">
+          <div className="reveal-fade mb-6 rounded-md border border-coral bg-coral-light p-4" style={{ animationDelay: '1.85s' }}>
+            <p className="text-sm text-bordeaux leading-relaxed mb-3">
               Сохрани эту дегустацию в своём Coffee Passport — и собирай свою историю кофе.
             </p>
             <button
               type="button"
               onClick={() => router.push(`/auth/login?next=${encodeURIComponent(`/passport/${lot.id}`)}`)}
-              className="inline-flex items-center justify-center w-full rounded-md bg-gold-500
-                         text-parchment-100 font-body font-semibold text-sm px-6 py-4
-                         hover:bg-gold-400 transition-colors"
+              className="inline-flex items-center justify-center w-full rounded-md bg-coral-deep
+                         text-surface font-body font-semibold text-sm px-6 py-4
+                         hover:bg-coral-text transition-colors"
             >
               Сохранить в Coffee Passport
             </button>
             <button
               type="button"
               onClick={() => setSaveDismissed(true)}
-              className="mt-3 text-xs text-ink-400 underline underline-offset-2 hover:text-ink-700"
+              className="mt-3 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
             >
               Не сейчас
             </button>
@@ -161,9 +161,9 @@ export function FarmerPinningModal({
           <button
             type="button"
             onClick={() => router.push('/journey')}
-            className="inline-flex items-center justify-center w-full rounded-md bg-gold-500
-                       text-parchment-100 font-body font-semibold text-sm px-6 py-4
-                       hover:bg-gold-400 transition-colors"
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-deep
+                       text-surface font-body font-semibold text-sm px-6 py-4
+                       hover:bg-coral-text transition-colors"
           >
             Перейти к карте путешествия
           </button>

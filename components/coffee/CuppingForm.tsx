@@ -15,8 +15,8 @@ import { SensoryTagPicker } from './SensoryTagPicker';
 export type CuppingFormValues = Omit<CuppingRecord, 'id' | 'userId' | 'createdAt'>;
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -51,7 +51,7 @@ export function CuppingForm({
         <p className="section-label mb-4">Зерно и происхождение</p>
         <div className="flex flex-col gap-3">
           <div>
-            <label htmlFor="cupping-bean" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="cupping-bean" className="block text-xs text-bordeaux-dim mb-1.5">
               Наименование зерна
             </label>
             <input
@@ -63,7 +63,7 @@ export function CuppingForm({
             />
           </div>
           <div>
-            <label htmlFor="cupping-roaster" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="cupping-roaster" className="block text-xs text-bordeaux-dim mb-1.5">
               Обжарщик
             </label>
             <input
@@ -76,7 +76,7 @@ export function CuppingForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cupping-country" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="cupping-country" className="block text-xs text-bordeaux-dim mb-1.5">
                 Страна
               </label>
               <input
@@ -88,7 +88,7 @@ export function CuppingForm({
               />
             </div>
             <div>
-              <label htmlFor="cupping-region" className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor="cupping-region" className="block text-xs text-bordeaux-dim mb-1.5">
                 Регион
               </label>
               <input
@@ -107,7 +107,7 @@ export function CuppingForm({
         <p className="section-label mb-4">Дата и место каппинга</p>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="cupping-date" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="cupping-date" className="block text-xs text-bordeaux-dim mb-1.5">
               Дата
             </label>
             <input
@@ -119,7 +119,7 @@ export function CuppingForm({
             />
           </div>
           <div>
-            <label htmlFor="cupping-location" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="cupping-location" className="block text-xs text-bordeaux-dim mb-1.5">
               Место
             </label>
             <input
@@ -199,7 +199,7 @@ export function CuppingForm({
           <label htmlFor="cupping-score" className="section-label">
             Финальная оценка
           </label>
-          <span className="data-value text-sm text-gold-500">{finalScore}</span>
+          <span className="data-value text-sm text-bordeaux">{finalScore}</span>
         </div>
         <input
           id="cupping-score"
@@ -210,7 +210,7 @@ export function CuppingForm({
           value={finalScore}
           onChange={(e) => setFinalScore(Number(e.target.value))}
           className="w-full"
-          style={{ accentColor: 'var(--color-gold-500)' }}
+          style={{ accentColor: 'var(--color-coral-deep)' }}
         />
       </div>
 
@@ -219,9 +219,9 @@ export function CuppingForm({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-md border border-ink-200
-                       text-ink-700 font-body font-medium text-sm px-6 py-4 flex-1
-                       hover:bg-parchment-300 transition-colors"
+            className="inline-flex items-center justify-center rounded-md border border-powder-line
+                       text-bordeaux font-body font-medium text-sm px-6 py-4 flex-1
+                       hover:bg-powder-deep transition-colors"
           >
             Отмена
           </button>
@@ -248,16 +248,16 @@ export function CuppingForm({
               finalScore,
             })
           }
-          className="inline-flex items-center justify-center rounded-md bg-ink-900
-                     text-parchment-100 font-body font-medium text-sm px-6 py-4 flex-[2]
-                     hover:bg-ink-800 transition-colors
+          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                     text-surface font-body font-medium text-sm px-6 py-4 flex-[2]
+                     hover:bg-bordeaux-deep transition-colors
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           Сохранить каппинг
         </button>
       </div>
       {!canSave && (
-        <p className="text-xs text-ink-400 -mt-4 text-center">Укажите наименование зерна, чтобы сохранить</p>
+        <p className="text-xs text-bordeaux-dim -mt-4 text-center">Укажите наименование зерна, чтобы сохранить</p>
       )}
     </div>
   );

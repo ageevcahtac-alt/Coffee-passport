@@ -10,9 +10,9 @@ export function ServiceReviewCard({ record }: { record: TastingRecord }) {
   const barista = getMergedBaristaById(record.baristaId);
 
   return (
-    <div className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+    <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-sm text-ink-900 font-medium leading-tight">
+        <p className="text-sm text-bordeaux font-medium leading-tight">
           {barista?.name ?? 'Не указан'}
         </p>
         <StarRating
@@ -20,9 +20,9 @@ export function ServiceReviewCard({ record }: { record: TastingRecord }) {
           label={`Оценка бариста ${record.baristaRating} из 5`}
         />
       </div>
-      <p className="text-[11px] text-ink-300 mb-1.5">👤 NoName · Анонимный гость</p>
-      {record.baristaNote && <p className="text-xs text-ink-500 mb-1">{record.baristaNote}</p>}
-      <p className="text-[11px] text-ink-300 mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
+      {record.baristaNote && <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote}</p>}
+      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>
   );
 }

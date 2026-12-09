@@ -26,7 +26,7 @@ const NAV_ROLES = [
 const buttonClasses = (active: boolean) =>
   `flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs
    font-body font-medium text-center transition-colors
-   ${active ? 'bg-ink-900 text-parchment-100' : 'text-ink-700 hover:bg-parchment-300'}`;
+   ${active ? 'bg-bordeaux text-surface' : 'text-bordeaux hover:bg-powder-deep'}`;
 
 // Production readiness hardening (docs/reports/COFFEE_PASSPORT_PRODUCTION_READINESS_AUDIT.md):
 // the sign-in-as-pilot-staff buttons are a real privilege-escalation
@@ -59,21 +59,21 @@ export function DevRoleSwitcher() {
     <div className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
       {!collapsed && (
         <div
-          className="flex w-full max-w-xs flex-col gap-2 rounded-2xl border border-ink-200
-                     bg-parchment-100/95 backdrop-blur-sm px-3 py-2.5
-                     shadow-[0_8px_20px_-8px_rgba(26,20,16,0.35)]
+          className="flex w-full max-w-xs flex-col gap-2 rounded-2xl border border-powder-line
+                     bg-surface/95 backdrop-blur-sm px-3 py-2.5
+                     shadow-[0_8px_20px_-8px_rgba(114,47,55,0.35)]
                      sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-1
                      sm:rounded-full sm:px-1.5 sm:py-1.5"
         >
           <div className="flex items-center justify-between sm:contents">
-            <span className="text-[9px] uppercase tracking-widest2 text-ink-300 px-2 select-none">
+            <span className="text-[9px] uppercase tracking-widest2 text-bordeaux-mute px-2 select-none">
               Dev
             </span>
             <button
               type="button"
               onClick={() => setCollapsed(true)}
               aria-label="Свернуть переключатель ролей"
-              className="text-ink-300 hover:text-ink-600 px-2 text-sm leading-none sm:hidden"
+              className="text-bordeaux-mute hover:text-bordeaux-dim px-2 text-sm leading-none sm:hidden"
             >
               ×
             </button>
@@ -117,7 +117,7 @@ export function DevRoleSwitcher() {
             type="button"
             onClick={() => setCollapsed(true)}
             aria-label="Свернуть переключатель ролей"
-            className="hidden text-ink-300 hover:text-ink-600 px-2 text-sm leading-none sm:block"
+            className="hidden text-bordeaux-mute hover:text-bordeaux-dim px-2 text-sm leading-none sm:block"
           >
             ×
           </button>
@@ -128,8 +128,8 @@ export function DevRoleSwitcher() {
           type="button"
           onClick={() => setCollapsed(false)}
           aria-label="Показать переключатель ролей"
-          className="rounded-full border border-ink-200 bg-parchment-100/95 backdrop-blur-sm
-                     w-9 h-9 flex items-center justify-center text-sm shadow-[0_8px_20px_-8px_rgba(26,20,16,0.35)]"
+          className="rounded-full border border-powder-line bg-surface/95 backdrop-blur-sm
+                     w-9 h-9 flex items-center justify-center text-sm shadow-[0_8px_20px_-8px_rgba(114,47,55,0.35)]"
         >
           🛠️
         </button>
