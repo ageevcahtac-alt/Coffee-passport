@@ -71,12 +71,25 @@ export function useInstallState(): InstallState {
 }
 
 // Нативная установка. Возвращает outcome либо null, если диалог недоступен
-// (тогда вызывающий показывает инструкцию для своего браузера).
+// (тогда вызывающий показывает инструкцию для своего браузера) или уже
+// показывается (prompt одноразовый: повторный вызов на том же событии
+// браузер отклоняет — поэтому повторные тапы до ответа игнорируем).
+let prompting = false;
+
 export async function promptInstall(): Promise<'accepted' | 'dismissed' | null> {
   const { deferred } = getInstallState();
-  if (!deferred) return null;
-  await deferred.prompt();
-  const { outcome } = await deferred.userChoice;
-  setState({ deferred: null });
-  return outcome;
+  if (!deferred || prompting) return null;
+  prompting = true;
+  try {
+    await deferred.prompt();
+    const { outcome } = await deferred.userChoice;
+    return outcome;
+  } catch {
+    // Браузер отклонил вызов (диалог уже показывался и т.п.) — событие
+    // одноразовое, дальше только инструкция.
+    return null;
+  } finally {
+    prompting = false;
+    setState({ deferred: null });
+  }
 }

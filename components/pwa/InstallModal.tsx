@@ -36,7 +36,13 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
       if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      // Контейнер диалога (получает фокус при открытии) — не в списке
+      // focusable: обрабатываем его отдельно, иначе первый Shift+Tab
+      // уводил фокус за пределы модалки.
+      if (document.activeElement === dialog) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
