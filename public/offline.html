@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нет соединения — Кофейный паспорт</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #F7EDE8; color: #722F37;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+  }
+  .card { padding: 2rem; }
+  .bean { width: 96px; height: 96px; }
+  h1 { font-size: 1.25rem; margin: 1rem 0 0.5rem; }
+  p { margin: 0; color: #8A5A5E; font-size: 0.95rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main class="card">
+  <!-- Тот же знак, что в public/icons: пудра/бордо/коралл (scripts/generate-pwa-icons.cjs) -->
+  <svg class="bean" viewBox="0 0 512 512" aria-hidden="true">
+    <circle cx="256" cy="256" r="222" fill="none" stroke="#722F37" stroke-width="40"/>
+    <g transform="rotate(-28 256 256)">
+      <ellipse cx="256" cy="256" rx="110" ry="160" fill="#FF6F61"/>
+      <path d="M 256 115 C 355 160, 157 352, 256 397" fill="none" stroke="#F7EDE8" stroke-width="28" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <h1>Нет соединения</h1>
+  <p>Проверьте интернет и откройте приложение снова.<br>Данные паспорта ждут вас на сервере.</p>
+</main>
+</body>
+</html>
