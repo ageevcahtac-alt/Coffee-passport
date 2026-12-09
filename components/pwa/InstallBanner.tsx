@@ -52,6 +52,9 @@ export function InstallBanner() {
     let timer: number | undefined;
     if (ios) {
       timer = window.setTimeout(() => {
+        // Перед показом ещё раз проверяем отказ: его могли зафиксировать
+        // в другой вкладке, пока тут тикал таймер.
+        if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
         setVisible(true);
         window.sessionStorage.setItem(SESSION_KEY, '1');
       }, 30_000);
