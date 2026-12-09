@@ -44,13 +44,13 @@ export function XoStoreImportNotice({ lotId }: { lotId: string }) {
   if (!saved) return null;
   return (
     <div role="status" className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
-      <div className="max-w-md mx-auto rounded-md border border-gold-400 bg-gold-50 px-4 py-3 shadow-sm flex items-start gap-3">
-        <p className="flex-1 text-sm text-ink-700">Первичная оценка из XO COFFEE сохранена</p>
+      <div className="max-w-md mx-auto rounded-md border border-coral bg-coral-light px-4 py-3 shadow-sm flex items-start gap-3">
+        <p className="flex-1 text-sm text-bordeaux">Первичная оценка из XO COFFEE сохранена</p>
         <button
           type="button"
           aria-label="Закрыть"
           onClick={() => setSaved(false)}
-          className="text-ink-400 hover:text-ink-700 text-sm leading-none"
+          className="text-bordeaux-dim hover:text-bordeaux text-sm leading-none"
         >
           ×
         </button>

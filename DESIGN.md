@@ -8,26 +8,36 @@ to burlap. That vernacular is the design material here, not a generic "coffee sh
 
 ## Signature element
 The **Q-score seal**: a circular stamp (like a wax seal / inspector's stamp on a cupping
-form), rendered in gold monospace numerals on a hairline-ringed circle, slightly rotated.
-It appears once per passport, is never reused as decoration elsewhere, and it's the one
-place gold appears at full saturation. Everything else stays quiet so this reads as an
-event, not a badge.
+form), rendered in bordeaux monospace numerals inside a coral hairline-ringed circle,
+slightly rotated. It appears once per passport, is never reused as decoration elsewhere.
+Everything else stays quiet so this reads as an event, not a badge.
 
 ## Palette (named, not default)
-- `ink` #1C1410 — roasted-bean near-black; primary text and dark surfaces
-- `parchment` #F6F1E7 — cupping-form paper; primary light background
-- `bark` (ink-500) #4A3728 — secondary text, muted labels
-- `gold` #B8863B — the seal accent; used ONLY for Q-score + primary CTA, nowhere else
-- `moss` #5C6B4F — origin/fresh-crop tags, quiet secondary accent (not gold, not red)
-- `rating` #A0522D — personal-rating accent, deliberately distinct from `gold` so the
-  Q-score vs. user-rating distinction (the core product idea) is visually reinforced
-- `scorch` #9A3B34 — the one warning/urgency accent (a lot a cafe is about to discontinue),
-  deliberately distinct from `rating`'s sienna so "warning" never reads as "someone's
-  personal rating"
+Фирменная палитра магазина xocoffee.ru (перекраска 2026-12-09, обоснование и маппинг —
+`docs/reports/palette-recon.md`). Живой источник токенов — блок `@theme` в
+`app/globals.css`; каждому токену — одна роль.
 
-This deliberately avoids the near-universal "warm cream + terracotta" AI-default — parchment
-reads as paper/form rather than a lifestyle-brand cream, and gold/moss/rating triangulate
-the app's three-quality-signals concept instead of one blanket accent.
+- `powder` #F7EDE8 — основной фон приложения; производные: `powder-deep` #EFDCD4
+  (subtle-заливки), `powder-line` #E7D2C8 (hairline-рамки), `powder-hover` #FDF6F2
+- `surface` #FFFFFF — карточки/инпуты; рамка карточек `surface-line` #EAD9D1
+- `bordeaux` #722F37 — основной текст и тёмные поверхности, focus-ring;
+  производные: `bordeaux-deep` #4A1F24 (глубокие поверхности), `bordeaux-dim` #8A5A5E
+  (secondary/muted текст 4.92:1), `bordeaux-mute` #A67D73 (слабый текст/декор)
+- `coral` #FF6F61 — главный акцент: ДЕКОР и графика без белого текста (белый на нём
+  2.73:1 — не проходит AA); производные: `coral-deep` #C94837 (CTA-фон + белый текст
+  4.70:1), `coral-text` #BB3F34 (тёплый акцент-текст), `coral-light` #FBE3DF /
+  `coral-softer` #F7D2CC / `coral-tint` #F4A89B (светлые заливки)
+- `turquoise` #5FBDB6 — вторичный акцент; `turquoise-deep` #27706A — личная оценка
+  (намеренно не бордо: различие «моя оценка vs Q-score» — ядро продукта) и info
+- `pistachio` #A8C3A0 — теги «свежее»; `pistachio-light` #E9F0E6 (фон тега),
+  `pistachio-deep` #4E7048 (success-текст)
+- `terracotta` #B03A2E — единственное «urgency» (лот снимается с меню); семантический
+  алиас `error` — то же значение
+- `umber` #7A551C — warning-текст (countdown и т.п.); семантические алиасы:
+  `success` #4E7048, `warning` #7A551C, `info` #27706A
+
+Бренд-исключение: градиент степени обжарки (Agtron-шкала) — инфографика прожарки зерна,
+не красится (см. комментарий в `RoastProfileSummaryCard.tsx`).
 
 ## Type
 - Display: **Fraunces** (variable, warm ink-trap serif with real character at large sizes) —
@@ -48,7 +58,7 @@ are read top-to-bottom as a form, not scanned as tiles.
 │  ETHIOPIA GUJI          │ <- Fraunces, large
 │  XO COFFEE              │ <- bark, small caps
 │                         │
-│      ( 87.0 )           │ <- gold seal, mono, rotated -2deg
+│      ( 87.0 )           │ <- bordeaux seal, mono, rotated -2deg
 │    Q-SCORE · SPECIALTY  │
 │                         │
 │  Origin ─────────────── │ <- hairline rule, eyebrow label
@@ -63,7 +73,7 @@ are read top-to-bottom as a form, not scanned as tiles.
 │  🍑 🌸 🍋 🍯 chips        │
 │                         │
 │  Your experience ────── │
-│  [ I TRIED THIS COFFEE ]│ <- gold primary button
+│  [ I TRIED THIS COFFEE ]│ <- coral-deep primary button
 └────────────────────────┘
 ```
 

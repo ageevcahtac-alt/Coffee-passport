@@ -28,7 +28,7 @@ const ROLE_LABELS: Record<ProfileRole, string> = {
 };
 
 const fieldClasses =
-  'rounded-md border border-ink-200 bg-parchment-100 px-3 py-2 text-sm text-ink-900 focus:border-gold-400';
+  'rounded-md border border-powder-line bg-surface px-3 py-2 text-sm text-bordeaux focus:border-bordeaux';
 
 // The Platform Feedback triage list — everything submitted through
 // components/shared/FeedbackWidget.tsx across all four dashboards (see
@@ -79,7 +79,7 @@ export default function AdminFeedbackPage() {
       <div>
         <div className="flex flex-wrap gap-3 mb-8">
           <div>
-            <label htmlFor="role-filter" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="role-filter" className="block text-xs text-bordeaux-dim mb-1.5">
               Роль отправителя
             </label>
             <select
@@ -97,7 +97,7 @@ export default function AdminFeedbackPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="status-filter" className="block text-xs text-ink-400 mb-1.5">
+            <label htmlFor="status-filter" className="block text-xs text-bordeaux-dim mb-1.5">
               Статус
             </label>
             <select
@@ -117,9 +117,9 @@ export default function AdminFeedbackPage() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-ink-400">Загрузка…</p>
+          <p className="text-sm text-bordeaux-dim">Загрузка…</p>
         ) : filtered.length === 0 ? (
-          <p className="text-sm text-ink-400">Ничего не найдено по этим фильтрам.</p>
+          <p className="text-sm text-bordeaux-dim">Ничего не найдено по этим фильтрам.</p>
         ) : (
           <div className="flex flex-col gap-4">
             {filtered.map((item) => (
@@ -147,29 +147,29 @@ function FeedbackRow({
   updating: boolean;
 }) {
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="rounded-full border border-gold-400 text-gold-500 text-[11px] uppercase tracking-widest2 px-2.5 py-1">
+          <span className="rounded-full border border-coral text-bordeaux text-[11px] uppercase tracking-widest2 px-2.5 py-1">
             {TYPE_LABELS[item.feedback_type]}
           </span>
-          <span className="data-value rounded-full bg-parchment-200 text-ink-700 text-[11px] px-2.5 py-1">
+          <span className="data-value rounded-full bg-powder text-bordeaux text-[11px] px-2.5 py-1">
             {ROLE_LABELS[item.user_role]}
           </span>
         </div>
-        <span className="text-[11px] text-ink-300">{formatTastingDate(item.created_at)}</span>
+        <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(item.created_at)}</span>
       </div>
 
-      <p className="text-sm text-ink-900 leading-relaxed mb-4">{item.message}</p>
+      <p className="text-sm text-bordeaux leading-relaxed mb-4">{item.message}</p>
 
       <div className="flex items-center gap-2">
-        <span className="text-xs text-ink-400">Статус:</span>
+        <span className="text-xs text-bordeaux-dim">Статус:</span>
         <select
           value={item.status}
           disabled={updating}
           onChange={(event) => onStatusChange(event.target.value as PlatformFeedbackStatus)}
-          className="rounded-md border border-ink-200 bg-parchment-100 px-2.5 py-1.5 text-xs
-                     text-ink-900 focus:border-gold-400 disabled:opacity-50"
+          className="rounded-md border border-powder-line bg-surface px-2.5 py-1.5 text-xs
+                     text-bordeaux focus:border-bordeaux disabled:opacity-50"
         >
           {STATUS_ORDER.map((status) => (
             <option key={status} value={status}>

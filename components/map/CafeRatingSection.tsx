@@ -184,15 +184,15 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
         {data.count > 0 && data.average !== null ? (
           <>
             <BeanRating value={data.average} />
-            <span className="font-body font-medium text-sm text-ink-900">{data.average.toFixed(1).replace('.', ',')}</span>
-            <span className="text-xs text-ink-400">· {formatRatingsCount(data.count)}</span>
+            <span className="font-body font-medium text-sm text-bordeaux">{data.average.toFixed(1).replace('.', ',')}</span>
+            <span className="text-xs text-bordeaux-dim">· {formatRatingsCount(data.count)}</span>
           </>
         ) : (
-          <span className="text-xs text-ink-400">Оценок пока нет — станьте первым</span>
+          <span className="text-xs text-bordeaux-dim">Оценок пока нет — станьте первым</span>
         )}
         {goodPlace && (
           <span
-            className="rounded-full border border-gold-400 bg-parchment-200 px-2.5 py-0.5 text-[11px] text-gold-500"
+            className="rounded-full border border-coral bg-powder px-2.5 py-0.5 text-[11px] text-bordeaux"
             title="Средняя оценка не ниже 4,5 и минимум 3 оценки"
           >
             Хорошее место — кофейное место
@@ -203,15 +203,15 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
       {reviews !== null && reviews.length > 0 && (
         <ul className="flex flex-col gap-3 mb-3">
           {reviews.map((review, index) => (
-            <li key={`${review.createdAt}-${index}`} className="rounded-md border border-ink-200 bg-parchment-200/60 p-3">
+            <li key={`${review.createdAt}-${index}`} className="rounded-md border border-powder-line bg-powder/60 p-3">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-xs font-medium text-ink-900 truncate">{review.authorName}</span>
-                <span className="text-[11px] text-ink-400 shrink-0">{formatDate(review.createdAt)}</span>
+                <span className="text-xs font-medium text-bordeaux truncate">{review.authorName}</span>
+                <span className="text-[11px] text-bordeaux-dim shrink-0">{formatDate(review.createdAt)}</span>
               </div>
               <div className="mb-1">
                 <BeanRating value={review.score} size={13} />
               </div>
-              {review.review && <p className="text-sm text-ink-700 leading-relaxed">{review.review}</p>}
+              {review.review && <p className="text-sm text-bordeaux leading-relaxed">{review.review}</p>}
             </li>
           ))}
         </ul>
@@ -220,46 +220,46 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
       {auth === 'loading' ? null : auth === 'anon' ? (
         <Link
           href={LOGIN_HREF}
-          className="inline-flex items-center justify-center rounded-md border border-ink-900 px-4 py-2
-                     text-sm font-medium text-ink-900 hover:bg-ink-900 hover:text-parchment-100 transition-colors"
+          className="inline-flex items-center justify-center rounded-md border border-bordeaux px-4 py-2
+                     text-sm font-medium text-bordeaux hover:bg-bordeaux hover:text-surface transition-colors"
         >
           Оценить
         </Link>
       ) : auth === 'enthusiast' ? (
         own ? (
-          <div className="rounded-md border border-ink-200 bg-parchment-200/60 p-3">
+          <div className="rounded-md border border-powder-line bg-powder/60 p-3">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-xs font-medium text-ink-900">Ваша оценка</span>
+              <span className="text-xs font-medium text-bordeaux">Ваша оценка</span>
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={busy}
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 disabled:opacity-50"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux disabled:opacity-50"
               >
                 {confirmDelete ? 'Точно удалить?' : 'Удалить оценку'}
               </button>
             </div>
             <BeanRating value={own.score} size={13} />
-            {own.review && <p className="text-sm text-ink-700 leading-relaxed mt-1">{own.review}</p>}
-            <p className="text-[11px] text-ink-400 mt-2">
+            {own.review && <p className="text-sm text-bordeaux leading-relaxed mt-1">{own.review}</p>}
+            <p className="text-[11px] text-bordeaux-dim mt-2">
               Переоценки нет: чтобы изменить мнение, удалите оценку и поставьте новую.
             </p>
           </div>
         ) : formOpen ? (
-          <div className="rounded-md border border-ink-200 bg-parchment-200/60 p-3">
+          <div className="rounded-md border border-powder-line bg-powder/60 p-3">
             <p className="section-label mb-2">Ваша оценка</p>
             <div className="mb-3">
               <BeanRatingInput value={draftScore} onChange={setDraftScore} />
             </div>
             <label className="block mb-3">
-              <span className="text-xs text-ink-500 mb-1 block">Отзыв (необязательно, публикуется с вашим именем)</span>
+              <span className="text-xs text-bordeaux-dim mb-1 block">Отзыв (необязательно, публикуется с вашим именем)</span>
               <textarea
                 value={draftReview}
                 onChange={(event) => setDraftReview(event.target.value)}
                 maxLength={CAFE_RATING_MAX_REVIEW_LENGTH}
                 rows={3}
                 placeholder="Какой кофе попробовали? Как сервис?"
-                className="w-full rounded-md border border-ink-200 bg-parchment-100 px-3 py-2 text-sm text-ink-900 focus:border-gold-400"
+                className="w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm text-bordeaux focus:border-bordeaux"
               />
             </label>
             <div className="flex items-center gap-3">
@@ -267,8 +267,8 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={busy || draftScore === 0}
-                className="inline-flex items-center justify-center rounded-md bg-ink-900 px-4 py-2 text-sm font-medium
-                           text-parchment-100 hover:bg-ink-800 transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-md bg-bordeaux px-4 py-2 text-sm font-medium
+                           text-surface hover:bg-bordeaux-deep transition-colors disabled:opacity-50"
               >
                 {busy ? 'Отправка…' : 'Отправить оценку'}
               </button>
@@ -279,12 +279,12 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
                   setError(null);
                 }}
                 disabled={busy}
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 disabled:opacity-50"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux disabled:opacity-50"
               >
                 Отмена
               </button>
             </div>
-            {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
+            {error && <p className="text-xs text-error mt-2">{error}</p>}
           </div>
         ) : (
           <button
@@ -293,16 +293,16 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
               setFormOpen(true);
               setNotice(null);
             }}
-            className="inline-flex items-center justify-center rounded-md bg-ink-900 px-4 py-2 text-sm font-medium
-                       text-parchment-100 hover:bg-ink-800 transition-colors"
+            className="inline-flex items-center justify-center rounded-md bg-bordeaux px-4 py-2 text-sm font-medium
+                       text-surface hover:bg-bordeaux-deep transition-colors"
           >
             Оценить
           </button>
         )
       ) : null}
 
-      {error && !formOpen && <p className="text-xs text-red-600 mt-2">{error}</p>}
-      {notice && !formOpen && <p className="text-xs text-moss-700 mt-2">{notice}</p>}
+      {error && !formOpen && <p className="text-xs text-error mt-2">{error}</p>}
+      {notice && !formOpen && <p className="text-xs text-pistachio-deep mt-2">{notice}</p>}
     </section>
   );
 }

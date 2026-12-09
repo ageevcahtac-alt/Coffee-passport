@@ -37,8 +37,8 @@ export default function ShopMenuPage({ params }: { params: { shopId: string } })
   if (!shop) {
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-ink-900 mb-2">Кофейня не найдена</h1>
-        <p className="text-ink-500 text-sm">Проверьте ссылку.</p>
+        <h1 className="font-display text-2xl text-bordeaux mb-2">Кофейня не найдена</h1>
+        <p className="text-bordeaux-dim text-sm">Проверьте ссылку.</p>
       </main>
     );
   }
@@ -52,16 +52,16 @@ export default function ShopMenuPage({ params }: { params: { shopId: string } })
             style={{ backgroundColor: shop.brandColor }}
             aria-hidden="true"
           />
-          <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body">{shop.city}</p>
+          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body">{shop.city}</p>
         </div>
-        <h1 className="font-display text-3xl text-ink-900 mb-6">{shop.name}</h1>
+        <h1 className="font-display text-3xl text-bordeaux mb-6">{shop.name}</h1>
 
         <div className="mb-10">
           <ShopMuteToggle shopId={params.shopId} />
         </div>
 
         {menuLots.length === 0 ? (
-          <p className="text-ink-500 text-sm">Меню кофейни пока не заполнено.</p>
+          <p className="text-bordeaux-dim text-sm">Меню кофейни пока не заполнено.</p>
         ) : (
           <CatalogHierarchy
             lots={menuLots}

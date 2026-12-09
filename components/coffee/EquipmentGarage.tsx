@@ -9,8 +9,8 @@ import { ComboSelect } from '@/components/shared/ComboSelect';
 import { FavoriteDevicePicker } from '@/components/coffee/FavoriteDevicePicker';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 type EditingSection = 'espresso' | 'filter' | null;
 
@@ -117,7 +117,7 @@ export function EquipmentGarage({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+      <section className="rounded-md border border-powder-line bg-surface p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <p className="section-label">☕ Espresso Setup</p>
           {editing !== 'espresso' && (
@@ -130,7 +130,7 @@ export function EquipmentGarage({
             <ComboSelect label="Кофемолка под эспрессо" options={grinderOptions} value={espressoGrinder} onChange={setEspressoGrinder} />
             <ComboSelect label="Эспрессо-машина" options={machineOptions} value={espressoMachine} onChange={setEspressoMachine} />
             <div>
-              <label htmlFor="eq-espresso-water" className="block text-xs text-ink-400 mb-1.5">Вода</label>
+              <label htmlFor="eq-espresso-water" className="block text-xs text-bordeaux-dim mb-1.5">Вода</label>
               <input id="eq-espresso-water" value={espressoWater} onChange={(e) => setEspressoWater(e.target.value)}
                 placeholder="Third Wave Water Classic" className={fieldClasses} />
             </div>
@@ -143,11 +143,11 @@ export function EquipmentGarage({
             <SetupRow label="Вода" value={saved!.espressoWater} />
           </dl>
         ) : (
-          <p className="text-sm text-ink-400">Сетап ещё не указан.</p>
+          <p className="text-sm text-bordeaux-dim">Сетап ещё не указан.</p>
         )}
       </section>
 
-      <section className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+      <section className="rounded-md border border-powder-line bg-surface p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <p className="section-label">🧪 Filter Setup</p>
           {editing !== 'filter' && (
@@ -159,7 +159,7 @@ export function EquipmentGarage({
           <div className="flex flex-col gap-3 mb-5">
             <ComboSelect label="Кофемолка под фильтр" options={grinderOptions} value={filterGrinder} onChange={setFilterGrinder} />
             <div>
-              <label htmlFor="eq-filter-water" className="block text-xs text-ink-400 mb-1.5">Вода</label>
+              <label htmlFor="eq-filter-water" className="block text-xs text-bordeaux-dim mb-1.5">Вода</label>
               <input id="eq-filter-water" value={filterWater} onChange={(e) => setFilterWater(e.target.value)}
                 placeholder="Бутилированная, TDS ~120 ppm" className={fieldClasses} />
             </div>
@@ -171,10 +171,10 @@ export function EquipmentGarage({
             <SetupRow label="Вода" value={saved!.filterWater} />
           </dl>
         ) : (
-          <p className="text-sm text-ink-400 mb-5">Сетап ещё не указан.</p>
+          <p className="text-sm text-bordeaux-dim mb-5">Сетап ещё не указан.</p>
         )}
 
-        <p className="text-xs text-ink-400 mb-2">Любимые девайсы</p>
+        <p className="text-xs text-bordeaux-dim mb-2">Любимые девайсы</p>
         {devicePickerOpen ? (
           <FavoriteDevicePicker
             selectedIds={selectedDeviceIds}
@@ -187,14 +187,14 @@ export function EquipmentGarage({
             {selectedDeviceIds.map((id) => (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-gold-400 bg-gold-400/10 text-ink-900 text-sm pl-3 pr-2 py-1.5"
+                className="inline-flex items-center gap-1.5 rounded-full border border-coral bg-coral-light/10 text-bordeaux text-sm pl-3 pr-2 py-1.5"
               >
                 {deviceLabel(id)}
                 <button
                   type="button"
                   onClick={() => removeDevice(id)}
                   aria-label={`Убрать ${deviceLabel(id)}`}
-                  className="text-ink-400 hover:text-ink-900 leading-none"
+                  className="text-bordeaux-dim hover:text-bordeaux leading-none"
                 >
                   ×
                 </button>
@@ -202,12 +202,12 @@ export function EquipmentGarage({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-ink-400">Девайсы ещё не выбраны.</p>
+          <p className="text-sm text-bordeaux-dim">Девайсы ещё не выбраны.</p>
         )}
         <button
           type="button"
           onClick={() => setDevicePickerOpen((prev) => !prev)}
-          className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900 mt-3"
+          className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-3"
         >
           {devicePickerOpen ? 'Готово' : selectedDeviceIds.length > 0 ? 'Изменить девайсы' : '+ Добавить девайс'}
         </button>
@@ -219,13 +219,13 @@ export function EquipmentGarage({
 function EditTrigger({ hasData, onClick, label }: { hasData: boolean; onClick: () => void; label: string }) {
   if (hasData) {
     return (
-      <button type="button" onClick={onClick} aria-label={`Редактировать ${label}`} className="text-ink-400 hover:text-ink-900 shrink-0">
+      <button type="button" onClick={onClick} aria-label={`Редактировать ${label}`} className="text-bordeaux-dim hover:text-bordeaux shrink-0">
         ✏️
       </button>
     );
   }
   return (
-    <button type="button" onClick={onClick} className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900 shrink-0">
+    <button type="button" onClick={onClick} className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux shrink-0">
       + Добавить сетап
     </button>
   );
@@ -235,11 +235,11 @@ function EditActions({ onCancel, onSave }: { onCancel: () => void; onSave: () =>
   return (
     <div className="flex gap-3 mt-1">
       <button type="button" onClick={onCancel}
-        className="text-sm text-ink-500 underline underline-offset-2 hover:text-ink-900">
+        className="text-sm text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux">
         Отмена
       </button>
       <button type="button" onClick={onSave}
-        className="text-sm text-ink-900 font-medium underline underline-offset-2 hover:text-gold-500">
+        className="text-sm text-bordeaux font-medium underline underline-offset-2 hover:text-bordeaux">
         Сохранить
       </button>
     </div>
@@ -250,8 +250,8 @@ function SetupRow({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-ink-400">{label}</dt>
-      <dd className="data-value text-ink-900 text-right">{value}</dd>
+      <dt className="text-bordeaux-dim">{label}</dt>
+      <dd className="data-value text-bordeaux text-right">{value}</dd>
     </div>
   );
 }

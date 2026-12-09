@@ -94,7 +94,7 @@ create table if not exists public.shop_ranks (
   rank_order integer not null default 0,
   -- Цвет ранга по шкале обжарки (hex) — им красятся значок, прогресс-бар и
   -- акценты карточки в ЛК.
-  color_hex text not null default '#6F4E37' check (color_hex ~ '^#[0-9A-Fa-f]{6}$'),
+  color_hex text not null default '#BE4136' check (color_hex ~ '^#[0-9A-Fa-f]{6}$'),
   -- Кэшбэк зёрнами на чек, % (1 зерно = 1 ₽). Не скидка у кассы.
   beans_percent integer not null default 0 check (beans_percent between 0 and 100),
   -- Порог — сумма трат за скользящие 30 дней (критерий визитов убран).
@@ -645,11 +645,11 @@ where shop_id = 'shop-xo-vsevolozhsk' and circuit = 'hall';
 insert into public.shop_ranks
   (shop_id, circuit, rank_name, rank_order, color_hex, beans_percent, required_spend_30d)
 values
-  ('shop-xo-vsevolozhsk', 'hall', 'Первый глоток',    0, '#7FA650', 2,  0),
-  ('shop-xo-vsevolozhsk', 'hall', 'Любитель',         1, '#D2B48C', 3,  1000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Дегустатор',       2, '#B08968', 4,  2000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Ценитель',         3, '#8B6B4A', 5,  3000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Знаток',           4, '#6F4E37', 6,  5000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Энтузиаст',        5, '#4E3429', 8,  8000),
-  ('shop-xo-vsevolozhsk', 'hall', 'Хранитель вкуса',  6, '#2D1E18', 10, 10000)
+  ('shop-xo-vsevolozhsk', 'hall', 'Первый глоток',    0, '#4A7442', 2,  0),
+  ('shop-xo-vsevolozhsk', 'hall', 'Любитель',         1, '#3A7460', 3,  1000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Дегустатор',       2, '#27706A', 4,  2000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Ценитель',         3, '#1F5F5A', 5,  3000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Знаток',           4, '#BE4136', 6,  5000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Энтузиаст',        5, '#A63E36', 8,  8000),
+  ('shop-xo-vsevolozhsk', 'hall', 'Хранитель вкуса',  6, '#722F37', 10, 10000)
 on conflict (shop_id, circuit, rank_name) do nothing;

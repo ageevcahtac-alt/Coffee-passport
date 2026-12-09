@@ -24,20 +24,20 @@ import {
 } from '@/lib/data/canonicalLotStore';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const primaryButtonClasses =
-  'flex-1 inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100 ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux text-surface ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const secondaryButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-ink-200 text-ink-700 ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-parchment-300 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md border border-powder-line text-bordeaux ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-powder-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const dashedButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-dashed border-ink-300 text-ink-700 ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-parchment-300 transition-colors';
+  'inline-flex items-center justify-center rounded-md border border-dashed border-bordeaux-mute text-bordeaux ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-powder-deep transition-colors';
 
 // Coffee-level identity/provenance -> LotBuilderForm's Origin-step defaults
 // (Phase 4.5.9). Only the fields both models actually share; Q-grade,
@@ -216,8 +216,8 @@ export default function NewLotPage() {
   if (!roaster) {
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-ink-900 mb-2">Обжарщик не настроен</h1>
-        <p className="text-ink-500 text-sm">
+        <h1 className="font-display text-2xl text-bordeaux mb-2">Обжарщик не настроен</h1>
+        <p className="text-bordeaux-dim text-sm">
           Для вашего аккаунта не найден профиль обжарщика. Обратитесь к администратору.
         </p>
       </main>
@@ -227,13 +227,13 @@ export default function NewLotPage() {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">{roaster.name}</p>
-        <h1 className="font-display text-2xl text-ink-900 mb-8">Новый лот</h1>
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">{roaster.name}</p>
+        <h1 className="font-display text-2xl text-bordeaux mb-8">Новый лот</h1>
 
-        {roasterUuid === undefined && <p className="text-sm text-ink-400">Загрузка...</p>}
+        {roasterUuid === undefined && <p className="text-sm text-bordeaux-dim">Загрузка...</p>}
 
         {roasterUuid === null && (
-          <p className="text-sm text-red-600">
+          <p className="text-sm text-error">
             Этот обжарщик ещё не подключён к каноническому каталогу лотов. Обратитесь к администратору.
           </p>
         )}
@@ -274,26 +274,26 @@ export default function NewLotPage() {
 
         {roasterUuid && coffee && greenLot && stage === 'lotDetails' && (
           <div className="flex flex-col gap-6">
-            <div className="rounded-md border border-ink-200 bg-parchment-100 p-4 text-xs text-ink-500">
+            <div className="rounded-md border border-powder-line bg-surface p-4 text-xs text-bordeaux-dim">
               <p>
-                <span className="text-ink-400">Кофе: </span>
+                <span className="text-bordeaux-dim">Кофе: </span>
                 {describeCanonicalCoffee(coffee)}
               </p>
               <p className="mt-1">
-                <span className="text-ink-400">Партия: </span>
+                <span className="text-bordeaux-dim">Партия: </span>
                 {describeCanonicalGreenLot(greenLot)}
               </p>
               <button
                 type="button"
                 onClick={() => setStage('greenLot')}
-                className="mt-2 text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                className="mt-2 text-bordeaux underline underline-offset-2 hover:text-bordeaux"
               >
                 Изменить происхождение
               </button>
             </div>
 
-            {lotSaveError && <p className="text-sm text-red-600">{lotSaveError}</p>}
-            {savingLot && <p className="text-xs text-ink-400">Сохранение лота...</p>}
+            {lotSaveError && <p className="text-sm text-error">{lotSaveError}</p>}
+            {savingLot && <p className="text-xs text-bordeaux-dim">Сохранение лота...</p>}
 
             <LotBuilderForm
               roaster={roaster}
@@ -347,14 +347,14 @@ function CoffeeStep({
     <div className="flex flex-col gap-4">
       <div>
         <p className="section-label mb-2">Кофе</p>
-        <p className="text-xs text-ink-400">
+        <p className="text-xs text-bordeaux-dim">
           Кофе описывает происхождение — страну, регион, ферму. Выберите уже существующий или добавьте новый.
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {coffees === null && !error && <p className="text-sm text-ink-400">Загрузка...</p>}
-      {coffees && coffees.length === 0 && <p className="text-sm text-ink-400">У этого обжарщика пока нет ни одного кофе.</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
+      {coffees === null && !error && <p className="text-sm text-bordeaux-dim">Загрузка...</p>}
+      {coffees && coffees.length === 0 && <p className="text-sm text-bordeaux-dim">У этого обжарщика пока нет ни одного кофе.</p>}
 
       {coffees && coffees.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -363,11 +363,11 @@ function CoffeeStep({
               key={c.id}
               type="button"
               onClick={() => onSelect(c)}
-              className="text-left rounded-md border border-ink-200 bg-parchment-100 p-4 hover:border-gold-400 transition-colors"
+              className="text-left rounded-md border border-powder-line bg-surface p-4 hover:border-coral transition-colors"
             >
-              <p className="text-sm text-ink-900 font-medium">{describeCanonicalCoffee(c)}</p>
+              <p className="text-sm text-bordeaux font-medium">{describeCanonicalCoffee(c)}</p>
               {(c.variety || c.processing) && (
-                <p className="text-xs text-ink-400 mt-1">{[c.variety, c.processing].filter(Boolean).join(' · ')}</p>
+                <p className="text-xs text-bordeaux-dim mt-1">{[c.variety, c.processing].filter(Boolean).join(' · ')}</p>
               )}
             </button>
           ))}
@@ -423,10 +423,10 @@ function NewCoffeeForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="section-label">Новый кофе</p>
-      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+      {saveError && <p className="text-sm text-error">{saveError}</p>}
 
       <div>
-        <label htmlFor="coffee-country" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="coffee-country" className="block text-xs text-bordeaux-dim mb-1.5">
           Страна происхождения *
         </label>
         <input
@@ -440,33 +440,33 @@ function NewCoffeeForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-region" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-region" className="block text-xs text-bordeaux-dim mb-1.5">
             Регион
           </label>
           <input id="coffee-region" value={region} onChange={(e) => setRegion(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-farm" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-farm" className="block text-xs text-bordeaux-dim mb-1.5">
             Ферма / станция
           </label>
           <input id="coffee-farm" value={farm} onChange={(e) => setFarm(e.target.value)} className={fieldClasses} />
         </div>
       </div>
       <div>
-        <label htmlFor="coffee-producer" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="coffee-producer" className="block text-xs text-bordeaux-dim mb-1.5">
           Производитель / кооператив
         </label>
         <input id="coffee-producer" value={producer} onChange={(e) => setProducer(e.target.value)} className={fieldClasses} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-variety" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-variety" className="block text-xs text-bordeaux-dim mb-1.5">
             Разновидность
           </label>
           <input id="coffee-variety" value={variety} onChange={(e) => setVariety(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-processing" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-processing" className="block text-xs text-bordeaux-dim mb-1.5">
             Способ обработки
           </label>
           <input
@@ -479,13 +479,13 @@ function NewCoffeeForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-altitude" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-altitude" className="block text-xs text-bordeaux-dim mb-1.5">
             Высота произрастания
           </label>
           <input id="coffee-altitude" value={altitude} onChange={(e) => setAltitude(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-harvest" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="coffee-harvest" className="block text-xs text-bordeaux-dim mb-1.5">
             Год урожая
           </label>
           <input
@@ -542,16 +542,16 @@ function GreenLotStep({
     <div className="flex flex-col gap-4">
       <div>
         <p className="section-label mb-2">Партия зелёного кофе</p>
-        <p className="text-xs text-ink-400">
+        <p className="text-xs text-bordeaux-dim">
           {describeCanonicalCoffee(coffee)} — выберите уже закупленную физическую партию зерна или добавьте новую (например,
           если тот же кофе закупается повторно).
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {greenLots === null && !error && <p className="text-sm text-ink-400">Загрузка...</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
+      {greenLots === null && !error && <p className="text-sm text-bordeaux-dim">Загрузка...</p>}
       {greenLots && greenLots.length === 0 && (
-        <p className="text-sm text-ink-400">Для этого кофе ещё нет закупленных партий.</p>
+        <p className="text-sm text-bordeaux-dim">Для этого кофе ещё нет закупленных партий.</p>
       )}
 
       {greenLots && greenLots.length > 0 && (
@@ -561,9 +561,9 @@ function GreenLotStep({
               key={g.id}
               type="button"
               onClick={() => onSelect(g)}
-              className="text-left rounded-md border border-ink-200 bg-parchment-100 p-4 hover:border-gold-400 transition-colors"
+              className="text-left rounded-md border border-powder-line bg-surface p-4 hover:border-coral transition-colors"
             >
-              <p className="text-sm text-ink-900 font-medium">{describeCanonicalGreenLot(g)}</p>
+              <p className="text-sm text-bordeaux font-medium">{describeCanonicalGreenLot(g)}</p>
             </button>
           ))}
         </div>
@@ -609,11 +609,11 @@ function NewGreenLotForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="section-label">Новая партия зелёного кофе</p>
-      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+      {saveError && <p className="text-sm text-error">{saveError}</p>}
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="gl-kg" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="gl-kg" className="block text-xs text-bordeaux-dim mb-1.5">
             Закупленный вес, кг
           </label>
           <input
@@ -627,7 +627,7 @@ function NewGreenLotForm({
           />
         </div>
         <div>
-          <label htmlFor="gl-date" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="gl-date" className="block text-xs text-bordeaux-dim mb-1.5">
             Дата закупки
           </label>
           <input
@@ -640,7 +640,7 @@ function NewGreenLotForm({
         </div>
       </div>
       <div>
-        <label htmlFor="gl-contract" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="gl-contract" className="block text-xs text-bordeaux-dim mb-1.5">
           Номер контракта
         </label>
         <input
@@ -651,7 +651,7 @@ function NewGreenLotForm({
         />
       </div>
       <div>
-        <label htmlFor="gl-notes" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="gl-notes" className="block text-xs text-bordeaux-dim mb-1.5">
           Заметки
         </label>
         <textarea id="gl-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={fieldClasses} />

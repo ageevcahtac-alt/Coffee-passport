@@ -66,8 +66,8 @@ export function LegacyLotCreator() {
         width: 300,
         margin: 2,
         color: {
-          dark: '#1a1a1a',
-          light: '#faf8f5'
+          dark: '#722F37',
+          light: '#F7EDE8'
         }
       });
 
@@ -89,7 +89,7 @@ export function LegacyLotCreator() {
         <div style={{
           padding: '10px',
           marginBottom: '15px',
-          background: statusMessage.includes('Ошибка') ? '#ffe6e6' : '#e6ffe6',
+          background: statusMessage.includes('Ошибка') ? '#FBE3DF' : '#E9F0E6',
           borderRadius: '4px'
         }}>
           {statusMessage}
@@ -177,8 +177,8 @@ export function LegacyLotCreator() {
           disabled={loading}
           style={{
             padding: '12px',
-            background: loading ? '#ccc' : '#aa840a',
-            color: '#fff',
+            background: loading ? '#C9A79E' : '#C94837',
+            color: '#FFFFFF',
             border: 'none',
             borderRadius: '4px',
             cursor: loading ? 'not-allowed' : 'pointer',
@@ -190,11 +190,11 @@ export function LegacyLotCreator() {
       </form>
 
       {qrUrl && (
-        <div style={{ marginTop: '30px', textAlign: 'center', padding: '20px', border: '1px solid #ddd', borderRadius: '8px' }}>
+        <div style={{ marginTop: '30px', textAlign: 'center', padding: '20px', border: '1px solid #EAD9D1', borderRadius: '8px' }}>
           <h3>Готовый QR-код:</h3>
-          <img src={qrUrl} alt="QR Code" style={{ border: '1px solid #d4af37', padding: '10px', background: '#faf8f5' }} />
+          <img src={qrUrl} alt="QR Code" style={{ border: '1px solid #C94837', padding: '10px', background: '#F7EDE8' }} />
           <br />
-          <a href={qrUrl} download={formData.id + '-qr.png'} style={{ display: 'inline-block', marginTop: '15px', color: '#aa840a', fontWeight: 'bold' }}>
+          <a href={qrUrl} download={formData.id + '-qr.png'} style={{ display: 'inline-block', marginTop: '15px', color: '#C94837', fontWeight: 'bold' }}>
             Скачать QR-код (PNG)
           </a>
         </div>

@@ -18,7 +18,7 @@ export async function downloadLotQrPdf({
   const qrDataUrl = await QRCode.toDataURL(url, {
     width: 600,
     margin: 1,
-    color: { dark: '#1a1a1a', light: '#ffffff' },
+    color: { dark: '#722F37', light: '#FFFFFF' },
   });
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });

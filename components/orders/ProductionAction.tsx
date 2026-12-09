@@ -80,8 +80,8 @@ export function ProductionAction({
       <button
         type="button"
         onClick={openDialog}
-        className={`inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100
-                    font-body font-medium hover:bg-ink-800 transition-colors ${buttonClasses}`}
+        className={`inline-flex items-center justify-center rounded-md bg-bordeaux text-surface
+                    font-body font-medium hover:bg-bordeaux-deep transition-colors ${buttonClasses}`}
       >
         {step.label}
       </button>
@@ -100,7 +100,7 @@ export function ProductionAction({
           </p>
           {needsUnits ? (
             <div>
-              <label htmlFor={`units-${job.id}`} className="block text-xs text-ink-400 mb-1.5">
+              <label htmlFor={`units-${job.id}`} className="block text-xs text-bordeaux-dim mb-1.5">
                 {step.to === 'produced'
                   ? `Произведено упаковок (к производству: ${totals.toProduce})`
                   : `Отгружено упаковок (доступно: ${maxUnits} = произведено ${job.produced_units ?? 0} + со склада ${totals.fromStock})`}
@@ -113,10 +113,10 @@ export function ProductionAction({
                 max={maxUnits}
                 value={units}
                 onChange={(event) => setUnits(event.target.value)}
-                className="w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-base data-value text-ink-900 focus:border-gold-400"
+                className="w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-base data-value text-bordeaux focus:border-bordeaux"
               />
               {!unitsValid ? (
-                <p className="text-xs text-red-600 mt-1">
+                <p className="text-xs text-error mt-1">
                   Целое число от {minUnits} до {maxUnits}.
                 </p>
               ) : null}

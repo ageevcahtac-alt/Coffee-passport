@@ -10,8 +10,8 @@ import {
 } from '@/lib/data/customBrewMethodsStore';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 // Method picker for barista/enthusiast RECIPE authoring only — the 10
 // STANDARD_BREW_METHOD_CATEGORIES plus this owner's own custom methods
@@ -83,13 +83,13 @@ export function RecipeBrewMethodSelector({
               className={fieldClasses}
               autoFocus
             />
-            {error && <p className="text-xs text-rating">{error}</p>}
+            {error && <p className="text-xs text-turquoise-deep">{error}</p>}
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleAddCustomMethod}
                 disabled={!label.trim() || saving}
-                className="text-sm text-ink-900 underline underline-offset-2 hover:text-ink-700 disabled:opacity-40 disabled:pointer-events-none"
+                className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux disabled:opacity-40 disabled:pointer-events-none"
               >
                 {saving ? 'Сохранение…' : 'Добавить'}
               </button>
@@ -100,7 +100,7 @@ export function RecipeBrewMethodSelector({
                   setError(null);
                   setLabel('');
                 }}
-                className="text-sm text-ink-400 underline underline-offset-2 hover:text-ink-700"
+                className="text-sm text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 Отмена
               </button>
@@ -111,7 +111,7 @@ export function RecipeBrewMethodSelector({
             type="button"
             onClick={() => setAdding(true)}
             disabled={atCap}
-            className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900 disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
+            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
           >
             + Добавить свой метод (занято {customMethods.length}/{RECIPE_LIMITS.maxCustomMethods})
           </button>
@@ -127,8 +127,8 @@ function MethodPill({ label, checked, onClick }: { label: string; checked: boole
       className={`flex items-center justify-center text-center rounded-full border
                   px-3 py-1.5 text-xs cursor-pointer transition-colors
                   ${checked
-                    ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                    : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                    : 'border-powder-line bg-surface text-bordeaux'}`}
     >
       <input type="radio" name="recipe-brew-method" checked={checked} onChange={onClick} className="sr-only" />
       {label}

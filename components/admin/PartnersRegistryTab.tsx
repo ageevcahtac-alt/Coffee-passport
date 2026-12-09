@@ -24,12 +24,12 @@ import type { CoffeeShop, Roaster } from '@/lib/types/coffee';
 import type { PartnerInvoiceStatusViewRow, PartnerProfileRow, PartnerStatus } from '@/lib/types/database';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-200 px-3 py-2 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-powder px-3 py-2 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const buttonClasses =
-  'inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100 font-body ' +
-  'font-medium text-sm px-4 py-2.5 hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +
+  'font-medium text-sm px-4 py-2.5 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 type ImportResult = { created: string[]; skipped: { id: string; reason: 'exists' | 'invalid' }[] };
 
@@ -176,19 +176,19 @@ function LegacyTransfer() {
   ];
 
   return (
-    <div className="rounded-md border border-gold-400 bg-gold-400/10 p-5">
+    <div className="rounded-md border border-coral bg-coral-light/10 p-5">
       <p className="section-label mb-2">Данные из этого браузера</p>
       {items.length > 0 && (
         <>
-          <p className="text-sm text-ink-700 mb-3">
+          <p className="text-sm text-bordeaux mb-3">
             Эти карточки раньше сохранялись только в этом браузере и не видны другим посетителям.
           </p>
           <ul className="flex flex-col gap-1.5 mb-4">
             {items.map((item) => (
-              <li key={`${item.label}:${item.id}`} className="flex items-center gap-2 text-sm text-ink-900">
+              <li key={`${item.label}:${item.id}`} className="flex items-center gap-2 text-sm text-bordeaux">
                 <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                 <span className="flex-1">{item.name}</span>
-                <span className="data-value text-xs text-ink-400">
+                <span className="data-value text-xs text-bordeaux-dim">
                   {item.label} · {item.id}
                 </span>
               </li>
@@ -200,7 +200,7 @@ function LegacyTransfer() {
         </>
       )}
       {message && (
-        <p role="status" className="text-sm text-ink-700 mt-3">
+        <p role="status" className="text-sm text-bordeaux mt-3">
           {message}
         </p>
       )}
@@ -237,11 +237,11 @@ function StatusAndBadge({
 }) {
   return (
     <div className="flex items-center gap-3 mb-3">
-      <label className="text-xs text-ink-400 shrink-0">Статус</label>
+      <label className="text-xs text-bordeaux-dim shrink-0">Статус</label>
       <select
         value={status}
         onChange={(e) => onChange(e.target.value as PartnerStatus)}
-        className="rounded-md border border-ink-200 bg-parchment-200 px-2 py-1.5 text-sm text-ink-900"
+        className="rounded-md border border-powder-line bg-powder px-2 py-1.5 text-sm text-bordeaux"
       >
         {PARTNER_STATUSES.map((value) => (
           <option key={value} value={value}>
@@ -249,7 +249,7 @@ function StatusAndBadge({
           </option>
         ))}
       </select>
-      <span className="text-[11px] text-ink-400">
+      <span className="text-[11px] text-bordeaux-dim">
         {inDatabase ? 'в базе' : 'встроенная карточка — попадёт в базу при сохранении'}
       </span>
     </div>
@@ -287,23 +287,23 @@ function RoasterEditor({
   });
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex items-center gap-2.5 mb-4">
         <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: form.color }} />
-        <h3 className="font-display text-lg text-ink-900 leading-tight flex-1">{roaster.name}</h3>
+        <h3 className="font-display text-lg text-bordeaux leading-tight flex-1">{roaster.name}</h3>
         {hasOverdueInvoice && (
-          <span className="rounded-full border border-red-400 bg-red-400/10 text-red-800 text-[11px] px-2.5 py-1 shrink-0">
+          <span className="rounded-full border border-error bg-error/10 text-error text-[11px] px-2.5 py-1 shrink-0">
             просрочен счёт
           </span>
         )}
-        <span className="data-value text-xs text-ink-400">{lotCount} лотов</span>
+        <span className="data-value text-xs text-bordeaux-dim">{lotCount} лотов</span>
       </div>
 
       <StatusAndBadge status={form.status} inDatabase={inDatabase} onChange={(status) => setForm({ ...form, status })} />
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <label className="block text-xs text-ink-400 mb-1">Название</label>
+          <label className="block text-xs text-bordeaux-dim mb-1">Название</label>
           <input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -311,7 +311,7 @@ function RoasterEditor({
           />
         </div>
         <div>
-          <label className="block text-xs text-ink-400 mb-1">Город</label>
+          <label className="block text-xs text-bordeaux-dim mb-1">Город</label>
           <input
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -321,14 +321,14 @@ function RoasterEditor({
       </div>
 
       <div className="flex items-center gap-3 mb-3">
-        <label className="text-xs text-ink-400 shrink-0">Цвет</label>
+        <label className="text-xs text-bordeaux-dim shrink-0">Цвет</label>
         <input
           type="color"
           value={form.color}
           onChange={(e) => setForm({ ...form, color: e.target.value })}
-          className="w-8 h-8 rounded-full border border-ink-200 cursor-pointer p-0"
+          className="w-8 h-8 rounded-full border border-powder-line cursor-pointer p-0"
         />
-        <span className="data-value text-xs text-ink-400">{form.color}</span>
+        <span className="data-value text-xs text-bordeaux-dim">{form.color}</span>
       </div>
 
       <textarea
@@ -342,7 +342,7 @@ function RoasterEditor({
       <button type="button" disabled={!dirty || state === 'saving'} onClick={run} className={buttonClasses}>
         {state === 'saving' ? 'Сохраняем…' : state === 'saved' ? 'Сохранено!' : 'Сохранить'}
       </button>
-      {error && <p className="text-xs text-ink-700 mt-2">⚠ {error}</p>}
+      {error && <p className="text-xs text-bordeaux mt-2">⚠ {error}</p>}
 
       <div className="mt-4">
         <PartnerProfileAdminCard
@@ -383,23 +383,23 @@ function CoffeeShopEditor({
   });
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex items-center gap-2.5 mb-4">
         <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: form.brandColor }} />
-        <h3 className="font-display text-lg text-ink-900 leading-tight flex-1">{shop.name}</h3>
+        <h3 className="font-display text-lg text-bordeaux leading-tight flex-1">{shop.name}</h3>
         {hasOverdueInvoice && (
-          <span className="rounded-full border border-red-400 bg-red-400/10 text-red-800 text-[11px] px-2.5 py-1 shrink-0">
+          <span className="rounded-full border border-error bg-error/10 text-error text-[11px] px-2.5 py-1 shrink-0">
             просрочен счёт
           </span>
         )}
-        <span className="data-value text-xs text-ink-400">{shop.id}</span>
+        <span className="data-value text-xs text-bordeaux-dim">{shop.id}</span>
       </div>
 
       <StatusAndBadge status={form.status} inDatabase={inDatabase} onChange={(status) => setForm({ ...form, status })} />
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <label className="block text-xs text-ink-400 mb-1">Название</label>
+          <label className="block text-xs text-bordeaux-dim mb-1">Название</label>
           <input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -407,7 +407,7 @@ function CoffeeShopEditor({
           />
         </div>
         <div>
-          <label className="block text-xs text-ink-400 mb-1">Город</label>
+          <label className="block text-xs text-bordeaux-dim mb-1">Город</label>
           <input
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -417,20 +417,20 @@ function CoffeeShopEditor({
       </div>
 
       <div className="flex items-center gap-3 mb-4">
-        <label className="text-xs text-ink-400 shrink-0">Цвет</label>
+        <label className="text-xs text-bordeaux-dim shrink-0">Цвет</label>
         <input
           type="color"
           value={form.brandColor}
           onChange={(e) => setForm({ ...form, brandColor: e.target.value })}
-          className="w-8 h-8 rounded-full border border-ink-200 cursor-pointer p-0"
+          className="w-8 h-8 rounded-full border border-powder-line cursor-pointer p-0"
         />
-        <span className="data-value text-xs text-ink-400">{form.brandColor}</span>
+        <span className="data-value text-xs text-bordeaux-dim">{form.brandColor}</span>
       </div>
 
       <button type="button" disabled={!dirty || state === 'saving'} onClick={run} className={buttonClasses}>
         {state === 'saving' ? 'Сохраняем…' : state === 'saved' ? 'Сохранено!' : 'Сохранить'}
       </button>
-      {error && <p className="text-xs text-ink-700 mt-2">⚠ {error}</p>}
+      {error && <p className="text-xs text-bordeaux mt-2">⚠ {error}</p>}
 
       <div className="mt-4">
         <PartnerProfileAdminCard

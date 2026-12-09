@@ -29,11 +29,11 @@ function MyRatingPanel({
   const latest = records[0];
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <TastingRecordDetails record={latest} />
 
       {records.length > 1 && (
-        <div className="mt-6 pt-5 border-t border-ink-200">
+        <div className="mt-6 pt-5 border-t border-powder-line">
           <p className="section-label mb-2">Другие кофейни и даты ({records.length})</p>
           <ul className="flex flex-col gap-1.5">
             {records.map((record) => {
@@ -44,13 +44,13 @@ function MyRatingPanel({
                     type="button"
                     onClick={() => onOpenRecord(record)}
                     className="w-full flex items-center justify-between gap-3 text-left
-                               text-sm text-ink-700 hover:text-ink-900"
+                               text-sm text-bordeaux hover:text-bordeaux"
                   >
                     <span>
                       {shop?.name ?? record.coffeeShopId}
                       {shop?.city ? ` · ${shop.city}` : ''}
                     </span>
-                    <span className="data-value text-xs text-ink-400 shrink-0">
+                    <span className="data-value text-xs text-bordeaux-dim shrink-0">
                       {formatTastingDate(record.createdAt)}
                     </span>
                   </button>
@@ -123,7 +123,7 @@ export function LotPassportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={onClose}
     >
       <div
@@ -132,12 +132,12 @@ export function LotPassportModal({
         aria-label={`${lot.name} — паспорт лота`}
         onClick={(event) => event.stopPropagation()}
         className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md
-                   bg-parchment-100 p-6"
+                   bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-1">
           <div>
-            <h2 className="font-display text-2xl text-ink-900 leading-tight">{lot.name}</h2>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 mt-1">
+            <h2 className="font-display text-2xl text-bordeaux leading-tight">{lot.name}</h2>
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
               {roaster?.name ?? 'Обжарщик'}
             </p>
           </div>
@@ -145,13 +145,13 @@ export function LotPassportModal({
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
         </div>
 
-        <p className="text-xs text-ink-300 mb-6">
+        <p className="text-xs text-bordeaux-mute mb-6">
           Эталонный профиль обжарщика и ваш личный опыт — листайте свайпом или переключайте вкладками
         </p>
 

@@ -21,13 +21,13 @@ export default function LoginPage({
   const errorRedirect = next === '/' ? '/auth/login' : `/auth/login?next=${encodeURIComponent(next)}`;
 
   return (
-    <main className="min-h-dvh flex flex-col justify-center px-6 bg-parchment-200">
+    <main className="min-h-dvh flex flex-col justify-center px-6 bg-powder">
       <div className="max-w-sm mx-auto w-full">
-        <span className="text-xs uppercase tracking-widest2 text-ink-400 font-body">
+        <span className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body">
           Coffee Passport
         </span>
-        <h1 className="font-display text-3xl text-ink-900 mt-3 mb-2">Войти или создать аккаунт</h1>
-        <p className="text-ink-500 text-sm mb-8">
+        <h1 className="font-display text-3xl text-bordeaux mt-3 mb-2">Войти или создать аккаунт</h1>
+        <p className="text-bordeaux-dim text-sm mb-8">
           Одна и та же форма для входа в уже существующий аккаунт или для регистрации нового.
         </p>
 

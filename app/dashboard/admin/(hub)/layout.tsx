@@ -22,9 +22,9 @@ export default function AdminHubLayout({ children }: { children: React.ReactNode
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-2xl mx-auto w-full">
         <p className="section-label mb-2">Кабинет администратора</p>
-        <h1 className="font-display text-3xl text-ink-900 mb-8">Платформа</h1>
+        <h1 className="font-display text-3xl text-bordeaux mb-8">Платформа</h1>
 
-        <nav className="flex gap-1 border-b border-ink-200 mb-10 overflow-x-auto">
+        <nav className="flex gap-1 border-b border-powder-line mb-10 overflow-x-auto">
           {TABS.map((tab) => {
             const active = tab.href === pathname;
             return (
@@ -33,8 +33,8 @@ export default function AdminHubLayout({ children }: { children: React.ReactNode
                 href={tab.href}
                 className={`shrink-0 px-4 py-3 text-sm font-body border-b-2 -mb-px transition-colors
                             ${active
-                              ? 'border-gold-400 text-ink-900 font-medium'
-                              : 'border-transparent text-ink-400 hover:text-ink-700'}`}
+                              ? 'border-coral text-bordeaux font-medium'
+                              : 'border-transparent text-bordeaux-dim hover:text-bordeaux'}`}
               >
                 {tab.label}
               </Link>

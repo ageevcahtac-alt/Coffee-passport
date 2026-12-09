@@ -12,7 +12,7 @@ export function BeanIcon({ filled, size = 20 }: { filled: boolean; size?: number
       viewBox="0 0 24 24"
       aria-hidden="true"
       className="shrink-0"
-      style={{ color: filled ? 'var(--color-rating)' : 'var(--color-ink-200)' }}
+      style={{ color: filled ? 'var(--color-turquoise-deep)' : 'var(--color-powder-line)' }}
     >
       <ellipse
         cx="12"
@@ -26,7 +26,7 @@ export function BeanIcon({ filled, size = 20 }: { filled: boolean; size?: number
       <path
         d="M12 3.2 C 9.2 7.8, 14.8 15.2, 12 20.8"
         fill="none"
-        stroke={filled ? 'var(--color-parchment-100)' : 'currentColor'}
+        stroke={filled ? 'var(--color-surface)' : 'currentColor'}
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -56,7 +56,7 @@ export function BeanRatingInput({ value, onChange }: { value: number; onChange: 
           aria-checked={value === score}
           aria-label={`${score} из 5 зёрен`}
           onClick={() => onChange(score)}
-          className="p-1 rounded-md transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-rating"
+          className="p-1 rounded-md transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-turquoise-deep"
         >
           <BeanIcon filled={score <= value} size={30} />
         </button>

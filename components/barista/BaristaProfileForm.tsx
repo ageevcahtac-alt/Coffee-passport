@@ -5,8 +5,8 @@ import { BREWING_METHODS, type Barista } from '@/lib/types/coffee';
 import { saveBaristaProfile } from '@/lib/data/baristaProfileStore';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 // Self-service "Мой профиль" editor for a barista's own cabinet
 // (/dashboard/barista) — the favoriteOrigin/favoriteBrewMethod/avatarUrl
@@ -42,7 +42,7 @@ export function BaristaProfileForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label htmlFor="barista-origin" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="barista-origin" className="block text-xs text-bordeaux-dim mb-1.5">
           Любимый регион / страна
         </label>
         <input
@@ -58,7 +58,7 @@ export function BaristaProfileForm({
       </div>
 
       <div>
-        <label htmlFor="barista-method" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="barista-method" className="block text-xs text-bordeaux-dim mb-1.5">
           Любимый способ заваривания
         </label>
         <select
@@ -80,7 +80,7 @@ export function BaristaProfileForm({
       </div>
 
       <div>
-        <label htmlFor="barista-avatar" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="barista-avatar" className="block text-xs text-bordeaux-dim mb-1.5">
           Ссылка на фото (необязательно)
         </label>
         <input
@@ -98,9 +98,9 @@ export function BaristaProfileForm({
 
       <button
         type="submit"
-        className="inline-flex items-center justify-center rounded-md bg-ink-900
-                   text-parchment-100 font-body font-medium text-sm px-6 py-4
-                   hover:bg-ink-800 transition-colors self-start"
+        className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                   text-surface font-body font-medium text-sm px-6 py-4
+                   hover:bg-bordeaux-deep transition-colors self-start"
       >
         {saved ? 'Сохранено ✓' : 'Сохранить профиль'}
       </button>

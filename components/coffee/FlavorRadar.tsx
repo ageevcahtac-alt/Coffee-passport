@@ -50,7 +50,7 @@ export function FlavorRadar({ series, size = 200 }: { series: RadarSeries[]; siz
           key={level}
           points={ringPoints(level)}
           fill="none"
-          stroke="var(--color-ink-200)"
+          stroke="var(--color-powder-line)"
           strokeWidth={level === 5 ? 1 : 0.5}
         />
       ))}
@@ -64,7 +64,7 @@ export function FlavorRadar({ series, size = 200 }: { series: RadarSeries[]; siz
             y1={center}
             x2={x}
             y2={y}
-            stroke="var(--color-ink-200)"
+            stroke="var(--color-powder-line)"
             strokeWidth={0.5}
           />
         );
@@ -91,7 +91,7 @@ export function FlavorRadar({ series, size = 200 }: { series: RadarSeries[]; siz
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={8}
-            fill="var(--color-ink-400)"
+            fill="var(--color-bordeaux-dim)"
           >
             {RADAR_LABELS[axis.key] ?? axis.label}
           </text>

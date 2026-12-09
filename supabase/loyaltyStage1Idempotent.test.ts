@@ -66,13 +66,13 @@ describe('0040_loyalty_stage1_hall — идемпотентность', () => {
     expect(text).toContain(`delete from public.shop_ranks where shop_id = 'shop-xo-vsevolozhsk' and circuit = 'hall'`);
     expect(text.match(/\('shop-xo-vsevolozhsk', 'hall',/g)).toHaveLength(7);
     const ladder: Array<[string, number, number, number, string]> = [
-      ['первый глоток', 0, 2, 0, '#7fa650'],
-      ['любитель', 1, 3, 1000, '#d2b48c'],
-      ['дегустатор', 2, 4, 2000, '#b08968'],
-      ['ценитель', 3, 5, 3000, '#8b6b4a'],
-      ['знаток', 4, 6, 5000, '#6f4e37'],
-      ['энтузиаст', 5, 8, 8000, '#4e3429'],
-      ['хранитель вкуса', 6, 10, 10000, '#2d1e18'],
+      ['первый глоток', 0, 2, 0, '#4a7442'],
+      ['любитель', 1, 3, 1000, '#3a7460'],
+      ['дегустатор', 2, 4, 2000, '#27706a'],
+      ['ценитель', 3, 5, 3000, '#1f5f5a'],
+      ['знаток', 4, 6, 5000, '#be4136'],
+      ['энтузиаст', 5, 8, 8000, '#a63e36'],
+      ['хранитель вкуса', 6, 10, 10000, '#722f37'],
     ];
     for (const [name, order, percent, spend, color] of ladder) {
       expect(text).toMatch(

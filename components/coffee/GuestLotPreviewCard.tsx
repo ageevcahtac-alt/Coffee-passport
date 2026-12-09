@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { LOT_MENU_STATUS_LABELS, ROAST_TYPE_LABELS, type Lot, type LotMenuStatus } from '@/lib/types/coffee';
 
 const STATUS_ACCENT_CLASSES: Record<LotMenuStatus, string> = {
-  new: 'border-moss-500 bg-moss-100 text-moss-700',
+  new: 'border-pistachio bg-pistachio-light text-pistachio-deep',
   active: '',
-  discontinuing: 'border-scorch bg-scorch/10 text-scorch',
+  discontinuing: 'border-terracotta bg-terracotta/10 text-terracotta',
 };
 
 // The guest-facing, read-only lot card for the 3-level catalog
@@ -34,16 +34,16 @@ export function GuestLotPreviewCard({
   return (
     <Link
       href={`/passport/${lot.id}`}
-      className="block rounded-md border border-ink-200 bg-parchment-100 p-5 hover:border-gold-400 transition-colors"
+      className="block rounded-md border border-powder-line bg-surface p-5 hover:border-coral transition-colors"
     >
       <div className="flex items-start justify-between gap-4 mb-2">
-        <h3 className="font-display text-lg text-ink-900 leading-tight">{title}</h3>
-        <span className="data-value text-sm text-gold-500 shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <h3 className="font-display text-lg text-bordeaux leading-tight">{title}</h3>
+        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className="rounded-full border border-gold-400 text-gold-500 text-[11px]
+          className="rounded-full border border-coral text-bordeaux text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
@@ -57,8 +57,8 @@ export function GuestLotPreviewCard({
         )}
         {roasterDiscontinued && (
           <span
-            className="rounded-full border border-dashed border-ink-300 bg-parchment-200
-                       text-ink-500 text-[11px] px-2.5 py-1"
+            className="rounded-full border border-dashed border-bordeaux-mute bg-powder
+                       text-bordeaux-dim text-[11px] px-2.5 py-1"
           >
             Снято с производства обжарщиком
           </span>

@@ -50,17 +50,17 @@ export function FarmerRevealCard({
 
   return (
     <div
-      className={`max-w-md mx-auto w-full rounded-md border border-gold-300 bg-parchment-100
+      className={`max-w-md mx-auto w-full rounded-md border border-coral bg-surface
                   px-6 py-8 text-center ${animate ? 'reveal-rise' : ''}`}
     >
-      <div className="text-ink-700 flex justify-center mb-4">
+      <div className="text-bordeaux flex justify-center mb-4">
         <EngravingIllustration />
       </div>
-      <p className="text-xs uppercase tracking-widest2 text-gold-500 mb-2">
+      <p className="text-xs uppercase tracking-widest2 text-bordeaux mb-2">
         Кто вырастил этот кофе
       </p>
-      <h2 className="font-display text-xl text-ink-900 mb-1">{producer.farmerName}</h2>
-      <p className="text-sm text-ink-500">
+      <h2 className="font-display text-xl text-bordeaux mb-1">{producer.farmerName}</h2>
+      <p className="text-sm text-bordeaux-dim">
         {producer.farmName} · {lot.region}, {lot.country}
       </p>
     </div>

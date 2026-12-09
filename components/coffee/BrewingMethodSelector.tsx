@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { FILTER_BREWING_METHODS, type BrewingMethodId } from '@/lib/types/coffee';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux focus:border-bordeaux';
 
 // Two-tier picker: the guest/author first chooses one of the two real-world
 // brewing directions — Espresso or Filter — then, for Filter, a dropdown
@@ -80,7 +80,7 @@ export function BrewingMethodSelector({
 
       {filterActive && (
         <div className="mt-3">
-          <label htmlFor={`${name}-filter-method`} className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor={`${name}-filter-method`} className="block text-xs text-bordeaux-dim mb-1.5">
             Способ фильтра
           </label>
           <select
@@ -120,8 +120,8 @@ function MacroCard({
       className={`flex items-center justify-center text-center rounded-md border
                   px-3 py-4 text-sm cursor-pointer transition-colors
                   ${checked
-                    ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                    : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                    : 'border-powder-line bg-surface text-bordeaux'}`}
     >
       <input type="radio" name={name} checked={checked} onChange={onClick} className="sr-only" />
       {label}

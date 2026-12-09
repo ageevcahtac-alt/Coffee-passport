@@ -21,8 +21,8 @@ export function FlavorSlider({
   return (
     <div>
       <div className="flex items-baseline justify-between mb-2">
-        <label className="text-sm text-ink-700">{label}</label>
-        <span className="data-value text-sm text-ink-900">{value}/5</span>
+        <label className="text-sm text-bordeaux">{label}</label>
+        <span className="data-value text-sm text-bordeaux">{value}/5</span>
       </div>
       <input
         type="range"
@@ -33,7 +33,7 @@ export function FlavorSlider({
         onChange={(e) => onChange(Number(e.target.value))}
         disabled={disabled}
         className="w-full disabled:opacity-50"
-        style={{ accentColor: 'var(--color-gold-500)' }}
+        style={{ accentColor: 'var(--color-coral-deep)' }}
       />
     </div>
   );

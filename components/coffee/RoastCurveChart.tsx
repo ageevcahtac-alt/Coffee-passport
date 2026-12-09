@@ -79,7 +79,7 @@ export function RoastCurveChart({
             y={PAD_TOP}
             width={Math.max(0, dtrEndX - dtrStartX)}
             height={innerHeight}
-            fill="#DCB97D"
+            fill="#F4A89B"
             opacity={0.3}
           />
         )}
@@ -89,23 +89,23 @@ export function RoastCurveChart({
           y1={PAD_TOP + innerHeight}
           x2={WIDTH - PAD_RIGHT}
           y2={PAD_TOP + innerHeight}
-          stroke="#C7B9A6"
+          stroke="#DCC3B8"
           strokeWidth={1}
         />
 
-        {etPath && <path d={etPath} fill="none" stroke="#6E5C48" strokeWidth={1.5} />}
-        {rorPath && <path d={rorPath} fill="none" stroke="#5C6B4F" strokeWidth={1} strokeDasharray="4 3" opacity={0.8} />}
-        {btPath && <path d={btPath} fill="none" stroke="#B8863B" strokeWidth={2} />}
+        {etPath && <path d={etPath} fill="none" stroke="#8A5A5E" strokeWidth={1.5} />}
+        {rorPath && <path d={rorPath} fill="none" stroke="#4E7048" strokeWidth={1} strokeDasharray="4 3" opacity={0.8} />}
+        {btPath && <path d={btPath} fill="none" stroke="#C94837" strokeWidth={2} />}
 
         {chargeTemp !== undefined && (
-          <circle cx={x(points[0]?.timeSec ?? 0)} cy={yTemp(chargeTemp)} r={3} fill="#1C1410" />
+          <circle cx={x(points[0]?.timeSec ?? 0)} cy={yTemp(chargeTemp)} r={3} fill="#722F37" />
         )}
-        {dropTemp !== undefined && <circle cx={x(maxTime)} cy={yTemp(dropTemp)} r={3} fill="#1C1410" />}
+        {dropTemp !== undefined && <circle cx={x(maxTime)} cy={yTemp(dropTemp)} r={3} fill="#722F37" />}
       </svg>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-ink-400">
-        <LegendDot color="#B8863B" label="BT" />
-        <LegendDot color="#6E5C48" label="ET" />
-        <LegendDot color="#5C6B4F" label="RoR" dashed />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-bordeaux-dim">
+        <LegendDot color="#C94837" label="BT" />
+        <LegendDot color="#8A5A5E" label="ET" />
+        <LegendDot color="#4E7048" label="RoR" dashed />
       </div>
     </div>
   );

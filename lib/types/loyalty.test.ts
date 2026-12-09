@@ -31,7 +31,7 @@ function rank(id: string, rankOrder: number, requiredSpend30d: number): ShopRank
     circuit: 'hall',
     rankName: id,
     rankOrder,
-    colorHex: '#6F4E37',
+    colorHex: '#722F37',
     beansPercent: 2,
     requiredSpend30d,
   };

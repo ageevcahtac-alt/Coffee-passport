@@ -72,18 +72,18 @@ export function LotGuestAnalytics({
 
   if (loading) {
     return (
-      <div className="mt-4 pt-4 border-t border-ink-100">
+      <div className="mt-4 pt-4 border-t border-powder-line">
         <p className="section-label mb-0">Шкала предпочтений гостей</p>
-        <p className="text-xs text-ink-400 mt-3">Загрузка отзывов гостей…</p>
+        <p className="text-xs text-bordeaux-dim mt-3">Загрузка отзывов гостей…</p>
       </div>
     );
   }
 
   if (lotCheckins.length === 0) {
     return (
-      <div className="mt-4 pt-4 border-t border-ink-100">
+      <div className="mt-4 pt-4 border-t border-powder-line">
         <p className="section-label mb-0">Шкала предпочтений гостей</p>
-        <p className="text-xs text-ink-400 mt-3">Пока нет дегустаций гостей для этого лота.</p>
+        <p className="text-xs text-bordeaux-dim mt-3">Пока нет дегустаций гостей для этого лота.</p>
       </div>
     );
   }
@@ -95,14 +95,14 @@ export function LotGuestAnalytics({
   const defects = topDefects(lotCheckins);
 
   return (
-    <div className="mt-4 pt-4 border-t border-ink-100">
+    <div className="mt-4 pt-4 border-t border-powder-line">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className="flex items-center justify-between w-full text-left"
       >
         <span className="section-label mb-0 flex-1">Шкала предпочтений гостей</span>
-        <span className="data-value text-xs text-ink-400 shrink-0 ml-3">
+        <span className="data-value text-xs text-bordeaux-dim shrink-0 ml-3">
           {lotCheckins.length} · {open ? 'скрыть ▲' : 'показать ▼'}
         </span>
       </button>
@@ -112,44 +112,44 @@ export function LotGuestAnalytics({
           <div className="flex items-center gap-6 mb-4">
             <FlavorRadar
               series={[
-                { label: 'Гости', color: 'var(--color-rating)', values: guestValues },
-                { label: 'Эталон', color: 'var(--color-gold-500)', values: roasterValues },
+                { label: 'Гости', color: 'var(--color-turquoise-deep)', values: guestValues },
+                { label: 'Эталон', color: 'var(--color-coral-deep)', values: roasterValues },
               ]}
               size={180}
             />
             <div className="flex-1">
-              <p className="text-xs text-ink-400 mb-1">Средняя оценка гостей</p>
-              <p className="data-value text-2xl text-ink-900 mb-3">
+              <p className="text-xs text-bordeaux-dim mb-1">Средняя оценка гостей</p>
+              <p className="data-value text-2xl text-bordeaux mb-3">
                 {avgRating.toFixed(1)}
-                <span className="text-xs text-ink-400">/5</span>
+                <span className="text-xs text-bordeaux-dim">/5</span>
               </p>
-              <p className="text-xs text-ink-400">{lotCheckins.length} дегустаций</p>
+              <p className="text-xs text-bordeaux-dim">{lotCheckins.length} дегустаций</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 mb-4 text-xs text-ink-500">
+          <div className="flex items-center gap-4 mb-4 text-xs text-bordeaux-dim">
             <span className="flex items-center gap-1.5">
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--color-rating)' }}
+                style={{ backgroundColor: 'var(--color-turquoise-deep)' }}
               />
               Гости
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-gold-500 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-coral-deep shrink-0" />
               Эталон обжарщика
             </span>
           </div>
 
           {topTags.length > 0 && (
             <div className="mb-4">
-              <p className="text-xs text-ink-400 mb-2">Гости часто отмечают</p>
+              <p className="text-xs text-bordeaux-dim mb-2">Гости часто отмечают</p>
               <ul className="flex flex-wrap gap-1.5">
                 {topTags.map((tag) => (
                   <li
                     key={tag.label}
-                    className="rounded-full border border-ink-200 bg-parchment-200 px-2.5 py-1
-                               text-[11px] text-ink-700"
+                    className="rounded-full border border-powder-line bg-powder px-2.5 py-1
+                               text-[11px] text-bordeaux"
                   >
                     {tag.label} · {tag.count}
                   </li>
@@ -160,15 +160,15 @@ export function LotGuestAnalytics({
 
           {defects.length > 0 && (
             <div className="mb-4">
-              <p className="text-xs text-ink-400 mb-2">
+              <p className="text-xs text-bordeaux-dim mb-2">
                 ⚠ Отмеченные дефекты — возможна проблема экстракции или сырья
               </p>
               <ul className="flex flex-wrap gap-1.5">
                 {defects.map((defect) => (
                   <li
                     key={defect.label}
-                    className="rounded-full border border-ink-700 bg-ink-100 px-2.5 py-1
-                               text-[11px] text-ink-900"
+                    className="rounded-full border border-bordeaux bg-powder-line px-2.5 py-1
+                               text-[11px] text-bordeaux"
                   >
                     {defect.label} · {defect.count}
                   </li>
@@ -177,8 +177,8 @@ export function LotGuestAnalytics({
             </div>
           )}
 
-          <div className="pt-4 border-t border-ink-100">
-            <p className="text-xs text-ink-400 mb-3">Отзывы гостей ({lotCheckins.length})</p>
+          <div className="pt-4 border-t border-powder-line">
+            <p className="text-xs text-bordeaux-dim mb-3">Отзывы гостей ({lotCheckins.length})</p>
             <div className="flex flex-col gap-4">
               {lotCheckins.map((checkin) => (
                 <GuestReviewItem key={checkin.id} lot={lot} checkin={checkin} />
@@ -195,15 +195,15 @@ function GuestReviewItem({ lot, checkin }: { lot: Lot; checkin: AnonymizedChecki
   const roaster = getRoasterById(lot.roasterId);
 
   return (
-    <div className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+    <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-[11px] uppercase tracking-widest2 text-ink-300">Анонимный гость</p>
+        <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-mute">Анонимный гость</p>
         <StarRating value={checkin.rating} label={`Оценка кофе ${checkin.rating} из 5`} />
       </div>
-      {checkin.liked && <p className="text-xs text-ink-500 mb-1">👍 {checkin.liked}</p>}
-      {checkin.disliked && <p className="text-xs text-ink-500 mb-1">👎 {checkin.disliked}</p>}
-      {checkin.note && <p className="text-xs text-ink-500 mb-1">{checkin.note}</p>}
-      <p className="text-[11px] text-ink-300 mt-1">{formatTastingDate(checkin.createdAt)}</p>
+      {checkin.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {checkin.liked}</p>}
+      {checkin.disliked && <p className="text-xs text-bordeaux-dim mb-1">👎 {checkin.disliked}</p>}
+      {checkin.note && <p className="text-xs text-bordeaux-dim mb-1">{checkin.note}</p>}
+      <p className="text-[11px] text-bordeaux-mute mt-1">{formatTastingDate(checkin.createdAt)}</p>
 
       <ReviewReplyThread
         tastingRecordId={checkin.id}

@@ -76,11 +76,11 @@ export function RecipeQuotaPanel({
   const atDraftCap = draftCount >= RECIPE_LIMITS.maxDraftsPerMethod;
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-4 flex flex-col gap-3">
+    <div className="rounded-md border border-powder-line bg-surface p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-900">
+        <p className="text-sm text-bordeaux">
           Черновики для «{methodLabel}»:{' '}
-          <strong className={atDraftCap ? 'text-rating font-medium' : 'font-medium'}>
+          <strong className={atDraftCap ? 'text-turquoise-deep font-medium' : 'font-medium'}>
             {draftCount}/{RECIPE_LIMITS.maxDraftsPerMethod}
           </strong>
         </p>
@@ -88,7 +88,7 @@ export function RecipeQuotaPanel({
           <button
             type="button"
             onClick={() => setShowDrafts((prev) => !prev)}
-            className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900 shrink-0"
+            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux shrink-0"
           >
             {showDrafts ? 'Скрыть' : 'Показать'}
           </button>
@@ -96,7 +96,7 @@ export function RecipeQuotaPanel({
       </div>
 
       {atDraftCap && (
-        <p className="text-xs text-rating">
+        <p className="text-xs text-turquoise-deep">
           Лимит черновиков исчерпан — удалите один из старых, чтобы создать новый.
         </p>
       )}
@@ -108,16 +108,16 @@ export function RecipeQuotaPanel({
             return (
               <li
                 key={draft.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-ink-100 bg-parchment-200 px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded-md border border-powder-line bg-powder px-3 py-2"
               >
-                <span className="text-xs text-ink-700 truncate">
+                <span className="text-xs text-bordeaux truncate">
                   {lot?.name ?? draft.lotId} · {draft.doseG}г → {draft.yieldG}г
                 </span>
                 <button
                   type="button"
                   onClick={() => handleDelete(draft.id)}
                   disabled={deletingId === draft.id}
-                  className="text-xs text-rating underline underline-offset-2 hover:text-ink-900 shrink-0 disabled:opacity-40"
+                  className="text-xs text-turquoise-deep underline underline-offset-2 hover:text-bordeaux shrink-0 disabled:opacity-40"
                 >
                   {deletingId === draft.id ? 'Удаление…' : 'Удалить'}
                 </button>
@@ -127,16 +127,16 @@ export function RecipeQuotaPanel({
         </ul>
       )}
 
-      <div className="border-t border-ink-200 pt-3">
+      <div className="border-t border-powder-line pt-3">
         {loadingCooldown ? (
-          <p className="text-xs text-ink-400">Проверка статуса публикации…</p>
+          <p className="text-xs text-bordeaux-dim">Проверка статуса публикации…</p>
         ) : nextEligibleAt ? (
-          <p className="text-xs text-ink-500">
+          <p className="text-xs text-bordeaux-dim">
             Публикация для этого способа: следующая доступна{' '}
-            <strong className="font-medium text-ink-900">{formatTastingDate(nextEligibleAt.toISOString())}</strong>
+            <strong className="font-medium text-bordeaux">{formatTastingDate(nextEligibleAt.toISOString())}</strong>
           </p>
         ) : (
-          <p className="text-xs text-moss-500">Публикация для этого способа доступна.</p>
+          <p className="text-xs text-pistachio-deep">Публикация для этого способа доступна.</p>
         )}
       </div>
     </div>

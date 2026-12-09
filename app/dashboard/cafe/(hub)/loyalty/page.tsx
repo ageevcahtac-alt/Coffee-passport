@@ -54,7 +54,7 @@ export default function CafeLoyaltyPage() {
   return (
     <div className="flex flex-col gap-12">
       {ranks === null ? (
-        <p className="text-sm text-ink-400">Загрузка…</p>
+        <p className="text-sm text-bordeaux-dim">Загрузка…</p>
       ) : (
         <ShopRankSettingsForm shopId={shopId} initialRanks={ranks} />
       )}

@@ -75,8 +75,8 @@ export default function AdminEventsPage() {
               setEditing(null);
               setFormOpen(true);
             }}
-            className="shrink-0 rounded-md bg-ink-900 text-parchment-100 text-sm px-4 py-2.5
-                       hover:bg-ink-800 transition-colors"
+            className="shrink-0 rounded-md bg-bordeaux text-surface text-sm px-4 py-2.5
+                       hover:bg-bordeaux-deep transition-colors"
           >
             + Добавить
           </button>
@@ -105,7 +105,7 @@ export default function AdminEventsPage() {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              tab === t.id ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium' : 'border-ink-200 text-ink-500'
+              tab === t.id ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'
             }`}
           >
             {t.label}
@@ -115,9 +115,9 @@ export default function AdminEventsPage() {
       </div>
 
       {events === null ? (
-        <p className="text-sm text-ink-400">Загрузка…</p>
+        <p className="text-sm text-bordeaux-dim">Загрузка…</p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-ink-400">
+        <p className="text-sm text-bordeaux-dim">
           {tab === 'pending_review'
             ? 'Агрегатор пока ничего не нашёл — см. app/api/cron/events-aggregate.'
             : 'Здесь пока пусто.'}
@@ -125,35 +125,35 @@ export default function AdminEventsPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {shown.map((event) => (
-            <div key={event.id} className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+            <div key={event.id} className="rounded-md border border-powder-line bg-surface p-5">
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div>
-                  <h3 className="font-display text-lg text-ink-900 leading-tight">{event.title}</h3>
-                  <p className="text-xs text-ink-400 mt-1">
+                  <h3 className="font-display text-lg text-bordeaux leading-tight">{event.title}</h3>
+                  <p className="text-xs text-bordeaux-dim mt-1">
                     {formatDate(event.startDate)} — {formatDate(event.endDate)}
                     {event.location && ` · ${event.location}`}
                   </p>
                 </div>
                 {event.source !== 'manual' && (
-                  <span className="text-[10px] uppercase tracking-widest2 text-ink-300 shrink-0">
+                  <span className="text-[10px] uppercase tracking-widest2 text-bordeaux-mute shrink-0">
                     {event.source}
                   </span>
                 )}
               </div>
 
-              {event.description && <p className="text-sm text-ink-700 mb-3">{event.description}</p>}
+              {event.description && <p className="text-sm text-bordeaux mb-3">{event.description}</p>}
               {event.link && (
                 <a
                   href={event.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 block mb-3"
+                  className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux block mb-3"
                 >
                   {event.link}
                 </a>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-ink-200 text-xs">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-powder-line text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -161,7 +161,7 @@ export default function AdminEventsPage() {
                     setFormOpen(true);
                   }}
                   disabled={busyId === event.id}
-                  className="text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                  className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
                 >
                   Редактировать
                 </button>
@@ -171,7 +171,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'active')}
                     disabled={busyId === event.id}
-                    className="text-moss-700 underline underline-offset-2 hover:text-ink-900"
+                    className="text-pistachio-deep underline underline-offset-2 hover:text-bordeaux"
                   >
                     Одобрить
                   </button>
@@ -181,7 +181,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'archived')}
                     disabled={busyId === event.id}
-                    className="text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                    className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
                   >
                     В архив
                   </button>
@@ -191,7 +191,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'active')}
                     disabled={busyId === event.id}
-                    className="text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                    className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
                   >
                     Вернуть в активные
                   </button>
@@ -201,7 +201,7 @@ export default function AdminEventsPage() {
                   type="button"
                   onClick={() => handleDelete(event.id)}
                   disabled={busyId === event.id}
-                  className="text-ink-500 underline underline-offset-2 hover:text-ink-900 ml-auto"
+                  className="text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux ml-auto"
                 >
                   Удалить
                 </button>

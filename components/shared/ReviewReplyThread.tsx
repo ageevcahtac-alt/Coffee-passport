@@ -38,18 +38,18 @@ export function ReviewReplyThread({
   }
 
   return (
-    <div className="mt-3 pt-3 border-t border-ink-100">
+    <div className="mt-3 pt-3 border-t border-powder-line">
       {loading ? (
-        <p className="text-xs text-ink-300 mb-2">Загрузка ответов…</p>
+        <p className="text-xs text-bordeaux-mute mb-2">Загрузка ответов…</p>
       ) : replies.length > 0 ? (
         <div className="flex flex-col gap-2 mb-2">
           {replies.map((reply) => (
-            <div key={reply.id} className="rounded-md bg-parchment-200 px-3 py-2">
+            <div key={reply.id} className="rounded-md bg-powder px-3 py-2">
               <div className="flex items-baseline justify-between gap-3 mb-0.5">
-                <p className="text-xs font-medium text-ink-900">↳ {reply.responderName}</p>
-                <p className="text-[11px] text-ink-300 shrink-0">{formatTastingDate(reply.createdAt)}</p>
+                <p className="text-xs font-medium text-bordeaux">↳ {reply.responderName}</p>
+                <p className="text-[11px] text-bordeaux-mute shrink-0">{formatTastingDate(reply.createdAt)}</p>
               </div>
-              <p className="text-xs text-ink-700">{reply.message}</p>
+              <p className="text-xs text-bordeaux">{reply.message}</p>
             </div>
           ))}
         </div>
@@ -63,17 +63,17 @@ export function ReviewReplyThread({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={`Ответить от лица «${responderName}»…`}
-            className="w-full rounded-md border border-ink-200 bg-parchment-100 px-3 py-2
-                       text-xs text-ink-900 placeholder:text-ink-300 focus:border-gold-400"
+            className="w-full rounded-md border border-powder-line bg-surface px-3 py-2
+                       text-xs text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux"
           />
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleSend}
               disabled={!draft.trim()}
-              className="inline-flex items-center justify-center rounded-md bg-ink-900
-                         text-parchment-100 font-body font-medium text-xs px-4 py-2
-                         hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                         text-surface font-body font-medium text-xs px-4 py-2
+                         hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
             >
               Отправить
             </button>
@@ -83,7 +83,7 @@ export function ReviewReplyThread({
                 setOpen(false);
                 setDraft('');
               }}
-              className="text-xs text-ink-400 hover:text-ink-700"
+              className="text-xs text-bordeaux-dim hover:text-bordeaux"
             >
               Отмена
             </button>
@@ -93,7 +93,7 @@ export function ReviewReplyThread({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+          className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
         >
           {replies.length > 0 ? 'Ответить ещё раз' : 'Ответить на отзыв'}
         </button>

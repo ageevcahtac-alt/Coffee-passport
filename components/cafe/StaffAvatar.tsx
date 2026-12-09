@@ -2,11 +2,11 @@
 // staff member gets a deterministic, on-brand seal instead. Same name always
 // yields the same color, so a person's avatar stays stable across renders.
 const AVATAR_PALETTE = [
-  'var(--color-gold-500)',
-  'var(--color-ink-500)',
-  'var(--color-rating)',
-  'var(--color-gold-400)',
-  'var(--color-ink-400)',
+  'var(--color-coral-deep)',
+  'var(--color-bordeaux-dim)',
+  'var(--color-turquoise-deep)',
+  'var(--color-coral)',
+  'var(--color-bordeaux-dim)',
 ];
 
 const SIZE_CLASSES = {
@@ -46,7 +46,7 @@ export function StaffAvatar({
   return (
     <div
       className={`${SIZE_CLASSES[size]} rounded-full flex items-center justify-center
-                  font-display text-parchment-100 shrink-0`}
+                  font-display text-surface shrink-0`}
       style={{ backgroundColor: color }}
       aria-hidden="true"
     >

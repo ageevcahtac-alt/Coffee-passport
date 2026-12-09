@@ -4,8 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { syncBaristaProfilesFromSupabase } from '@/lib/data/baristaProfileStore';
 
 export const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
@@ -45,7 +45,7 @@ export function TemporaryPasswordInput({
       <button
         type="button"
         onClick={() => onChange(generatePassword())}
-        className="shrink-0 rounded-md border border-ink-200 px-3 text-sm text-ink-700 hover:text-ink-900"
+        className="shrink-0 rounded-md border border-powder-line px-3 text-sm text-bordeaux hover:text-bordeaux"
       >
         Сгенерировать
       </button>
@@ -100,9 +100,9 @@ export function BaristaAccountForm({
   }
 
   return (
-    <section className="rounded-md border border-ink-200 bg-parchment-100 p-5 mb-8">
+    <section className="rounded-md border border-powder-line bg-surface p-5 mb-8">
       <p className="section-label mb-2">Новый сотрудник</p>
-      <p className="text-sm text-ink-500 mb-4">
+      <p className="text-sm text-bordeaux-dim mb-4">
         Сотрудник войдёт по этому email и временному паролю, задаст свой пароль и откроет кабинет бариста.
       </p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3" data-testid="barista-account-form">
@@ -130,22 +130,22 @@ export function BaristaAccountForm({
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 rounded-md bg-ink-900 text-parchment-100 font-body font-medium text-sm px-5 py-3
-                       hover:bg-ink-800 transition-colors disabled:opacity-50"
+            className="flex-1 rounded-md bg-bordeaux text-surface font-body font-medium text-sm px-5 py-3
+                       hover:bg-bordeaux-deep transition-colors disabled:opacity-50"
           >
             {busy ? 'Создаём…' : 'Создать учётку'}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-ink-200 px-4 text-sm text-ink-700 hover:text-ink-900"
+            className="rounded-md border border-powder-line px-4 text-sm text-bordeaux hover:text-bordeaux"
           >
             Отмена
           </button>
         </div>
       </form>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-rating">
+        <p role="alert" className="mt-3 text-sm text-turquoise-deep">
           {error}
         </p>
       )}

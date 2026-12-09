@@ -10,8 +10,8 @@ import {
 } from '@/lib/types/coffee';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const PLANT_PRESET_IDS: string[] = PLANT_MILK_TYPES.map((option) => option.id);
 
@@ -51,7 +51,7 @@ export function MilkBaseSelector({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="text-xs text-ink-400 mb-2">Тип молока</p>
+        <p className="text-xs text-bordeaux-dim mb-2">Тип молока</p>
         <div role="radiogroup" aria-label="Тип молока" className="grid grid-cols-2 gap-3">
           <MilkBaseCard label="🐄 Коровье" checked={value.milkBaseType === 'cow'} onClick={() => selectMilkBase('cow')} />
           <MilkBaseCard
@@ -65,7 +65,7 @@ export function MilkBaseSelector({
       {value.milkBaseType === 'cow' && (
         <div className="flex flex-col gap-4 reveal-fade">
           <div>
-            <p className="text-xs text-ink-400 mb-2">Вид молока — можно пропустить</p>
+            <p className="text-xs text-bordeaux-dim mb-2">Вид молока — можно пропустить</p>
             <div role="radiogroup" aria-label="Вид коровьего молока" className="grid grid-cols-2 gap-3">
               {(Object.keys(COW_MILK_TYPE_LABELS) as CowMilkType[]).map((id) => (
                 <MilkBaseCard
@@ -83,18 +83,18 @@ export function MilkBaseSelector({
             </div>
           </div>
 
-          <label className="flex items-center gap-3 rounded-md border border-ink-200 bg-parchment-100 px-4 py-3.5 cursor-pointer">
+          <label className="flex items-center gap-3 rounded-md border border-powder-line bg-surface px-4 py-3.5 cursor-pointer">
             <input
               type="checkbox"
               checked={value.isLactoseFree}
               onChange={(event) => onChange({ isLactoseFree: event.target.checked })}
-              className="h-4 w-4 accent-current text-gold-500"
+              className="h-4 w-4 accent-current text-bordeaux"
             />
-            <span className="text-sm text-ink-700">Безлактозное</span>
+            <span className="text-sm text-bordeaux">Безлактозное</span>
           </label>
 
           <div>
-            <p className="text-xs text-ink-400 mb-2">Жирность, % — можно пропустить</p>
+            <p className="text-xs text-bordeaux-dim mb-2">Жирность, % — можно пропустить</p>
             <div className="flex flex-wrap gap-2 mb-2">
               <button
                 type="button"
@@ -102,8 +102,8 @@ export function MilkBaseSelector({
                 aria-pressed={value.fatContentPercent === null}
                 className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                             ${value.fatContentPercent === null
-                              ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                              : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                              ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                              : 'border-powder-line bg-powder text-bordeaux-dim'}`}
               >
                 Не знаю
               </button>
@@ -115,8 +115,8 @@ export function MilkBaseSelector({
                   aria-pressed={value.fatContentPercent === percent}
                   className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                               ${value.fatContentPercent === percent
-                                ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                                : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                                ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                                : 'border-powder-line bg-powder text-bordeaux-dim'}`}
                 >
                   {percent}%
                 </button>
@@ -140,7 +140,7 @@ export function MilkBaseSelector({
 
       {value.milkBaseType === 'plant' && (
         <div className="reveal-fade">
-          <p className="text-xs text-ink-400 mb-2">Вид молока</p>
+          <p className="text-xs text-bordeaux-dim mb-2">Вид молока</p>
           <div className="flex flex-wrap gap-2">
             {PLANT_MILK_TYPES.map((option) => {
               const active = option.id === 'custom' ? isPlantCustomActive : value.plantMilkType === option.id;
@@ -152,8 +152,8 @@ export function MilkBaseSelector({
                   aria-pressed={active}
                   className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                               ${active
-                                ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                                : 'border-ink-200 bg-parchment-200 text-ink-500'}`}
+                                ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                                : 'border-powder-line bg-powder text-bordeaux-dim'}`}
                 >
                   {option.label}
                 </button>
@@ -184,8 +184,8 @@ function MilkBaseCard({ label, checked, onClick }: { label: string; checked: boo
       className={`flex items-center justify-center text-center rounded-md border
                   px-3 py-4 text-sm transition-colors
                   ${checked
-                    ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                    : 'border-ink-200 bg-parchment-100 text-ink-700'}`}
+                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                    : 'border-powder-line bg-surface text-bordeaux'}`}
     >
       {label}
     </button>

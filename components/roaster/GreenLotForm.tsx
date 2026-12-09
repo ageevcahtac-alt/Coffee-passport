@@ -4,16 +4,16 @@ import { useState, type FormEvent } from 'react';
 import type { CanonicalGreenLot } from '@/lib/data/canonicalLotStore';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const primaryButtonClasses =
-  'flex-1 inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100 ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux text-surface ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const secondaryButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-ink-200 text-ink-700 ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-parchment-300 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md border border-powder-line text-bordeaux ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-powder-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 export interface GreenLotFormValues {
   purchasedKg: number | null;
@@ -62,11 +62,11 @@ export function GreenLotForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <p className="section-label">{isEditing ? 'Редактировать партию' : 'Новая партия зелёного кофе'}</p>
-      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+      {saveError && <p className="text-sm text-error">{saveError}</p>}
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="gl-kg" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="gl-kg" className="block text-xs text-bordeaux-dim mb-1.5">
             Закупленный вес, кг
           </label>
           <input
@@ -80,7 +80,7 @@ export function GreenLotForm({
           />
         </div>
         <div>
-          <label htmlFor="gl-date" className="block text-xs text-ink-400 mb-1.5">
+          <label htmlFor="gl-date" className="block text-xs text-bordeaux-dim mb-1.5">
             Дата закупки
           </label>
           <input
@@ -93,7 +93,7 @@ export function GreenLotForm({
         </div>
       </div>
       <div>
-        <label htmlFor="gl-contract" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="gl-contract" className="block text-xs text-bordeaux-dim mb-1.5">
           Номер контракта
         </label>
         <input
@@ -104,7 +104,7 @@ export function GreenLotForm({
         />
       </div>
       <div>
-        <label htmlFor="gl-notes" className="block text-xs text-ink-400 mb-1.5">
+        <label htmlFor="gl-notes" className="block text-xs text-bordeaux-dim mb-1.5">
           Заметки
         </label>
         <textarea id="gl-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={fieldClasses} />

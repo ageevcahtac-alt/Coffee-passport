@@ -29,27 +29,27 @@ export function CommunityTastingsCard({ tastings }: { tastings: CommunityTasting
   const byBrewMethod = descriptorsByBrewMethod(tastings);
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <p className="section-label mb-1">Как это восприняло сообщество</p>
-      <p className="text-xs text-ink-400 mb-5">
+      <p className="text-xs text-bordeaux-dim mb-5">
         {tastings.length} {tastings.length === 1 ? 'человек попробовал' : 'человек попробовали'} этот лот и
         поделились впечатлением анонимно
       </p>
 
       {commonDescriptors.length > 0 && (
-        <div className="mb-4 pb-4 border-b border-ink-200">
-          <p className="text-xs text-ink-400 mb-1.5">Что чувствуют чаще всего</p>
-          <p className="text-sm text-ink-900">{commonDescriptors.map((d) => d.label).join(' · ')}</p>
+        <div className="mb-4 pb-4 border-b border-powder-line">
+          <p className="text-xs text-bordeaux-dim mb-1.5">Что чувствуют чаще всего</p>
+          <p className="text-sm text-bordeaux">{commonDescriptors.map((d) => d.label).join(' · ')}</p>
         </div>
       )}
 
       {byBrewMethod.length > 0 && (
-        <div className="mb-4 pb-4 border-b border-ink-200">
-          <p className="text-xs text-ink-400 mb-2">Восприятие меняется по способу приготовления</p>
+        <div className="mb-4 pb-4 border-b border-powder-line">
+          <p className="text-xs text-bordeaux-dim mb-2">Восприятие меняется по способу приготовления</p>
           <div className="flex flex-col gap-1.5">
             {byBrewMethod.map((group) => (
-              <p key={group.brewingMethodLabel} className="text-xs text-ink-700">
-                <span className="text-ink-900 font-medium">{group.brewingMethodLabel}</span> →{' '}
+              <p key={group.brewingMethodLabel} className="text-xs text-bordeaux">
+                <span className="text-bordeaux font-medium">{group.brewingMethodLabel}</span> →{' '}
                 {group.descriptors.map((d) => d.label).join(', ')}
               </p>
             ))}
@@ -61,26 +61,26 @@ export function CommunityTastingsCard({ tastings }: { tastings: CommunityTasting
         {tastings.map((tasting, index) => {
           const methodLabel = BREWING_METHODS.find((method) => method.id === tasting.brewingMethod)?.label;
           return (
-            <div key={index} className="border-t border-ink-100 pt-4 first:border-t-0 first:pt-0">
+            <div key={index} className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
               <div className="flex items-center justify-between gap-3 mb-1.5">
                 <StarRating value={tasting.rating} label={`Оценка гостя ${tasting.rating} из 5`} />
-                <span className="text-[11px] text-ink-300">{formatTastingDate(tasting.createdAt)}</span>
+                <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(tasting.createdAt)}</span>
               </div>
-              {methodLabel && <p className="text-[11px] text-ink-400 mb-1">{methodLabel}</p>}
-              <p className="text-[11px] text-ink-500 mb-1.5">
+              {methodLabel && <p className="text-[11px] text-bordeaux-dim mb-1">{methodLabel}</p>}
+              <p className="text-[11px] text-bordeaux-dim mb-1.5">
                 {FLAVOR_AXES.map(({ key, label }) => `${label} ${tasting.guestFlavorProfile[key]}`).join(' · ')}
               </p>
               {tasting.liked && (
-                <p className="text-xs text-ink-700">
-                  <span className="text-ink-400">Понравилось:</span> {tasting.liked}
+                <p className="text-xs text-bordeaux">
+                  <span className="text-bordeaux-dim">Понравилось:</span> {tasting.liked}
                 </p>
               )}
               {tasting.disliked && (
-                <p className="text-xs text-ink-500">
-                  <span className="text-ink-400">Не понравилось:</span> {tasting.disliked}
+                <p className="text-xs text-bordeaux-dim">
+                  <span className="text-bordeaux-dim">Не понравилось:</span> {tasting.disliked}
                 </p>
               )}
-              {tasting.note && <p className="text-xs text-ink-500 mt-1">{tasting.note}</p>}
+              {tasting.note && <p className="text-xs text-bordeaux-dim mt-1">{tasting.note}</p>}
             </div>
           );
         })}

@@ -6,7 +6,7 @@ import type { LotBenchmark, LotBenchmarkEntry } from '@/lib/data/cafeLotBenchmar
 // static/roaster-set number like lot.qGrade above it.
 export function LotRatingBenchmarks({ benchmark, loading }: { benchmark: LotBenchmark | undefined; loading: boolean }) {
   if (loading) {
-    return <p className="text-xs text-ink-400 mb-4">Загрузка оценок гостей…</p>;
+    return <p className="text-xs text-bordeaux-dim mb-4">Загрузка оценок гостей…</p>;
   }
 
   return (
@@ -30,20 +30,20 @@ function RatingCell({
   return (
     <div
       className={`rounded-md border px-3 py-2 ${
-        highlight ? 'border-gold-400 bg-gold-400/10' : 'border-ink-200 bg-parchment-200'
+        highlight ? 'border-coral bg-coral-light/10' : 'border-powder-line bg-powder'
       }`}
     >
-      <p className="text-[10px] uppercase tracking-widest2 text-ink-400 mb-1">{label}</p>
+      <p className="text-[10px] uppercase tracking-widest2 text-bordeaux-dim mb-1">{label}</p>
       {entry ? (
-        <p className="data-value text-base text-ink-900">
+        <p className="data-value text-base text-bordeaux">
           {entry.avgRating.toFixed(1)}
-          <span className="text-xs text-ink-400"> / 5</span>
-          <span className="text-[11px] text-ink-400 ml-1.5">
+          <span className="text-xs text-bordeaux-dim"> / 5</span>
+          <span className="text-[11px] text-bordeaux-dim ml-1.5">
             ({entry.reviewCount} {pluralizeReviews(entry.reviewCount)})
           </span>
         </p>
       ) : (
-        <p className="text-xs text-ink-400">Нет данных</p>
+        <p className="text-xs text-bordeaux-dim">Нет данных</p>
       )}
     </div>
   );

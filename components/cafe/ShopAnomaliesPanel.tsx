@@ -88,13 +88,13 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
 
   if (loadError) {
     return (
-      <p className="text-sm text-rating">
+      <p className="text-sm text-turquoise-deep">
         Не удалось загрузить чеки. Проверьте соединение и обновите страницу — экран ничего не
         показывает, пока данные не прочитаны целиком.
       </p>
     );
   }
-  if (consumptions === null) return <p className="text-sm text-ink-400">Загрузка…</p>;
+  if (consumptions === null) return <p className="text-sm text-bordeaux-dim">Загрузка…</p>;
 
   const shortId = (id: string) => id.slice(0, 8);
   const guestLabel = (id: string) => {
@@ -110,26 +110,26 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex rounded-md border border-ink-200 p-1 sm:w-64">
+        <div className="flex rounded-md border border-powder-line p-1 sm:w-64">
           {(Object.keys(ANOMALY_PERIOD_DAYS) as AnomalyPeriod[]).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setPeriod(key)}
               className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
-                          ${period === key ? 'bg-ink-900 text-parchment-100' : 'text-ink-500 hover:text-ink-700'}`}
+                          ${period === key ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:text-bordeaux'}`}
             >
               {key === 'week' ? 'Неделя' : 'Месяц'}
             </button>
           ))}
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-ink-500">
+        <label className="flex items-center gap-2 text-sm text-bordeaux-dim">
           Бариста
           <select
             value={baristaFilter}
             onChange={(event) => setBaristaFilter(event.target.value)}
-            className="rounded-md border border-ink-200 bg-parchment-100 px-3 py-2 text-sm text-ink-900"
+            className="rounded-md border border-powder-line bg-surface px-3 py-2 text-sm text-bordeaux"
           >
             <option value="all">Все</option>
             {baristas.map((id) => (
@@ -142,7 +142,7 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
       </div>
 
       {truncated && (
-        <p className="text-xs text-rating">
+        <p className="text-xs text-turquoise-deep">
           За месяц больше {ANOMALY_FETCH_LIMIT.toLocaleString('ru-RU')} чеков — показаны последние{' '}
           {ANOMALY_FETCH_LIMIT.toLocaleString('ru-RU')}. Данные за окно неполные: крупный чек мог
           уйти за пределы выборки.
@@ -152,12 +152,12 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
       <section>
         <p className="section-label mb-4">Топ гостей по начисленному кэшбэку</p>
         {topGuests.length === 0 ? (
-          <p className="text-sm text-ink-400">За выбранный период чеков не было.</p>
+          <p className="text-sm text-bordeaux-dim">За выбранный период чеков не было.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="text-ink-400 text-xs text-left">
+                <tr className="text-bordeaux-dim text-xs text-left">
                   <th className="font-normal pb-2 pr-4">Гость</th>
                   <th className="font-normal pb-2 pr-4">Чеков</th>
                   <th className="font-normal pb-2">Кэшбэк начислено</th>
@@ -165,10 +165,10 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
               </thead>
               <tbody>
                 {topGuests.map((guest) => (
-                  <tr key={guest.guestId} className="border-t border-ink-200">
-                    <td className="py-2.5 pr-4 text-ink-900">{guestLabel(guest.guestId)}</td>
-                    <td className="py-2.5 pr-4 data-value text-ink-900">{guest.checksCount}</td>
-                    <td className="py-2.5 data-value text-moss-700">
+                  <tr key={guest.guestId} className="border-t border-powder-line">
+                    <td className="py-2.5 pr-4 text-bordeaux">{guestLabel(guest.guestId)}</td>
+                    <td className="py-2.5 pr-4 data-value text-bordeaux">{guest.checksCount}</td>
+                    <td className="py-2.5 data-value text-pistachio-deep">
                       +{guest.earnedBeans.toLocaleString('ru-RU')} 🫘
                     </td>
                   </tr>
@@ -181,12 +181,12 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
 
       <section>
         <p className="section-label mb-1">Чеки выше нормы</p>
-        <p className="text-xs text-ink-400 mb-4">
+        <p className="text-xs text-bordeaux-dim mb-4">
           Порог — {rub(ANOMALY_CHECK_THRESHOLD_RUBLES)} за чек (средний чек кофейни ~536 ₽). Запретов не
           вводим: список для вашей сверки глазами, действия с чеками здесь недоступны.
         </p>
         {aboveNorm.length === 0 ? (
-          <p className="text-sm text-ink-400">
+          <p className="text-sm text-bordeaux-dim">
             Чеков выше {rub(ANOMALY_CHECK_THRESHOLD_RUBLES)} за выбранный период не найдено — всё в пределах нормы.
           </p>
         ) : (
@@ -194,7 +194,7 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="text-ink-400 text-xs text-left">
+                  <tr className="text-bordeaux-dim text-xs text-left">
                     <th className="font-normal pb-2 pr-4">Дата</th>
                     <th className="font-normal pb-2 pr-4">Бариста</th>
                     <th className="font-normal pb-2 pr-4">Гость</th>
@@ -204,12 +204,12 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
                 </thead>
                 <tbody>
                   {aboveNorm.map((check) => (
-                    <tr key={check.id} className="border-t border-ink-200">
-                      <td className="py-2.5 pr-4 text-xs text-ink-400">{at(check.createdAt)}</td>
-                      <td className="py-2.5 pr-4 text-ink-900">{baristaLabel(check.baristaId)}</td>
-                      <td className="py-2.5 pr-4 text-ink-900">{guestLabel(check.guestId)}</td>
-                      <td className="py-2.5 pr-4 data-value text-ink-900">{rub(check.grossAmount)}</td>
-                      <td className="py-2.5 data-value text-moss-700">
+                    <tr key={check.id} className="border-t border-powder-line">
+                      <td className="py-2.5 pr-4 text-xs text-bordeaux-dim">{at(check.createdAt)}</td>
+                      <td className="py-2.5 pr-4 text-bordeaux">{baristaLabel(check.baristaId)}</td>
+                      <td className="py-2.5 pr-4 text-bordeaux">{guestLabel(check.guestId)}</td>
+                      <td className="py-2.5 pr-4 data-value text-bordeaux">{rub(check.grossAmount)}</td>
+                      <td className="py-2.5 data-value text-pistachio-deep">
                         {check.beansEarned > 0 ? `+${check.beansEarned}` : '—'}
                       </td>
                     </tr>
@@ -218,7 +218,7 @@ export function ShopAnomaliesPanel({ shopId }: { shopId: string }) {
               </table>
             </div>
             {aboveNorm.length === ANOMALY_TALL_CHECKS_LIMIT && (
-              <p className="text-[11px] text-ink-400 mt-3">
+              <p className="text-[11px] text-bordeaux-dim mt-3">
                 Показаны {ANOMALY_TALL_CHECKS_LIMIT} самых крупных чеков окна — полный журнал в разделе «Лояльность».
               </p>
             )}

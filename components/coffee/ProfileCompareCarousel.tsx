@@ -47,7 +47,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
       <div
         role="tablist"
         aria-label="Профили для сравнения"
-        className="flex items-center gap-1 mb-4 rounded-md border border-ink-200 bg-parchment-200 p-1"
+        className="flex items-center gap-1 mb-4 rounded-md border border-powder-line bg-powder p-1"
       >
         {panels.map((panel, i) => (
           <button
@@ -57,7 +57,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
             aria-selected={i === index}
             onClick={() => goTo(i)}
             className={`flex-1 rounded px-2 py-2 text-xs font-medium transition-colors ${
-              i === index ? 'bg-ink-900 text-parchment-100' : 'text-ink-500 hover:text-ink-900'
+              i === index ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:text-bordeaux'
             }`}
           >
             {panel.label}
@@ -87,7 +87,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
           aria-label="Предыдущий профиль"
-          className="text-ink-400 text-lg leading-none px-1 hover:text-ink-900
+          className="text-bordeaux-dim text-lg leading-none px-1 hover:text-bordeaux
                      disabled:opacity-30 disabled:pointer-events-none"
         >
           ‹
@@ -101,7 +101,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
               aria-label={`Показать: ${panel.label}`}
               aria-current={i === index}
               className={`w-2 h-2 rounded-full transition-colors ${
-                i === index ? 'bg-gold-500' : 'bg-ink-200'
+                i === index ? 'bg-coral-deep' : 'bg-powder-line'
               }`}
             />
           ))}
@@ -111,7 +111,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
           onClick={() => goTo(index + 1)}
           disabled={index === panels.length - 1}
           aria-label="Следующий профиль"
-          className="text-ink-400 text-lg leading-none px-1 hover:text-ink-900
+          className="text-bordeaux-dim text-lg leading-none px-1 hover:text-bordeaux
                      disabled:opacity-30 disabled:pointer-events-none"
         >
           ›

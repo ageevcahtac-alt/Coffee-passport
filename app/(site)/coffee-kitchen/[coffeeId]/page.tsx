@@ -36,8 +36,8 @@ export default function CustomCoffeeDetailPage({ params }: { params: { coffeeId:
   if (!coffee) {
     return (
       <main className="min-h-dvh px-6 py-16 text-center">
-        <p className="text-sm text-ink-500 mb-4">Это зерно не найдено на вашей полке.</p>
-        <Link href="/coffee-kitchen" className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900">
+        <p className="text-sm text-bordeaux-dim mb-4">Это зерно не найдено на вашей полке.</p>
+        <Link href="/coffee-kitchen" className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
           ← Кофейная кухня
         </Link>
       </main>
@@ -81,59 +81,59 @@ export default function CustomCoffeeDetailPage({ params }: { params: { coffeeId:
               <img
                 src={coffee.photoUrl}
                 alt={coffee.lotName}
-                className="w-full aspect-[4/3] object-cover rounded-md border border-ink-200 mb-6"
+                className="w-full aspect-[4/3] object-cover rounded-md border border-powder-line mb-6"
               />
             )}
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
               {coffee.roasterName || 'Обжарщик не указан'}
             </p>
-            <h1 className="font-display text-3xl text-ink-900 mb-2">{coffee.lotName}</h1>
-            {origin && <p className="text-sm text-ink-700 mb-1">{origin}</p>}
-            {coffee.purchaseLocation && <p className="text-sm text-ink-400 mb-6">📍 {coffee.purchaseLocation}</p>}
+            <h1 className="font-display text-3xl text-bordeaux mb-2">{coffee.lotName}</h1>
+            {origin && <p className="text-sm text-bordeaux mb-1">{origin}</p>}
+            {coffee.purchaseLocation && <p className="text-sm text-bordeaux-dim mb-6">📍 {coffee.purchaseLocation}</p>}
 
             {(coffee.roastDate || coffee.variety || coffee.process || coffee.altitude) && (
               <dl className="grid grid-cols-2 gap-3 text-sm mb-6">
                 {coffee.roastDate && (
                   <div>
-                    <dt className="text-xs text-ink-400">Дата обжарки</dt>
-                    <dd className="data-value text-ink-900">{formatDate(coffee.roastDate)}</dd>
+                    <dt className="text-xs text-bordeaux-dim">Дата обжарки</dt>
+                    <dd className="data-value text-bordeaux">{formatDate(coffee.roastDate)}</dd>
                   </div>
                 )}
                 {coffee.variety && (
                   <div>
-                    <dt className="text-xs text-ink-400">Сорт</dt>
-                    <dd className="text-ink-900">{coffee.variety}</dd>
+                    <dt className="text-xs text-bordeaux-dim">Сорт</dt>
+                    <dd className="text-bordeaux">{coffee.variety}</dd>
                   </div>
                 )}
                 {coffee.process && (
                   <div>
-                    <dt className="text-xs text-ink-400">Обработка</dt>
-                    <dd className="text-ink-900">{coffee.process}</dd>
+                    <dt className="text-xs text-bordeaux-dim">Обработка</dt>
+                    <dd className="text-bordeaux">{coffee.process}</dd>
                   </div>
                 )}
                 {coffee.altitude && (
                   <div>
-                    <dt className="text-xs text-ink-400">Высота</dt>
-                    <dd className="data-value text-ink-900">{coffee.altitude}</dd>
+                    <dt className="text-xs text-bordeaux-dim">Высота</dt>
+                    <dd className="data-value text-bordeaux">{coffee.altitude}</dd>
                   </div>
                 )}
               </dl>
             )}
 
-            {coffee.notes && <p className="text-sm text-ink-700 leading-relaxed mb-6">{coffee.notes}</p>}
+            {coffee.notes && <p className="text-sm text-bordeaux leading-relaxed mb-6">{coffee.notes}</p>}
 
             <div className="flex items-center gap-4 mb-10">
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
               >
                 Редактировать
               </button>
               <button
                 type="button"
                 onClick={handleDeleteCoffee}
-                className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
               >
                 Удалить с полки
               </button>
@@ -143,9 +143,9 @@ export default function CustomCoffeeDetailPage({ params }: { params: { coffeeId:
               <button
                 type="button"
                 onClick={() => setCuppingFormOpen(true)}
-                className="inline-flex items-center justify-center w-full rounded-md bg-ink-900
-                           text-parchment-100 font-body font-medium text-sm px-6 py-4 mb-10
-                           hover:bg-ink-800 transition-colors"
+                className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                           text-surface font-body font-medium text-sm px-6 py-4 mb-10
+                           hover:bg-bordeaux-deep transition-colors"
               >
                 + Оценить (каппинг)
               </button>
@@ -159,7 +159,7 @@ export default function CustomCoffeeDetailPage({ params }: { params: { coffeeId:
 
             <p className="section-label mb-4">История оценок</p>
             {cuppings.length === 0 ? (
-              <p className="text-sm text-ink-400 mb-8">Пока не оценено — начните с первой каппинг-сессии выше.</p>
+              <p className="text-sm text-bordeaux-dim mb-8">Пока не оценено — начните с первой каппинг-сессии выше.</p>
             ) : (
               <div className="flex flex-col gap-3 mb-8">
                 {cuppings.map((cupping) => (
@@ -174,7 +174,7 @@ export default function CustomCoffeeDetailPage({ params }: { params: { coffeeId:
           </>
         )}
 
-        <Link href="/coffee-kitchen" className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900">
+        <Link href="/coffee-kitchen" className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
           ← Мой кофе
         </Link>
       </div>

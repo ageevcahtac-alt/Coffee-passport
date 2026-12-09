@@ -21,18 +21,18 @@ import {
 import type { PartnerInvoiceStatusViewRow, PartnerProfileKindDb, PartnerProfileRow } from '@/lib/types/database';
 
 const buttonClasses =
-  'inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100 font-body ' +
-  'font-medium text-xs px-3 py-2 hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +
+  'font-medium text-xs px-3 py-2 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const ghostButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-ink-200 text-ink-700 font-body ' +
-  'text-xs px-3 py-2 hover:border-gold-400 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md border border-powder-line text-bordeaux font-body ' +
+  'text-xs px-3 py-2 hover:border-coral transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const STATUS_BADGE_CLASSES: Record<PartnerInvoiceStatusViewRow['effective_status'], string> = {
-  issued: 'border-ink-300 bg-parchment-100 text-ink-700',
-  paid: 'border-gold-400 bg-gold-400/10 text-ink-900',
-  overdue: 'border-red-400 bg-red-400/10 text-red-800',
-  cancelled: 'border-ink-200 bg-parchment-100 text-ink-400 line-through',
+  issued: 'border-bordeaux-mute bg-surface text-bordeaux',
+  paid: 'border-coral bg-coral-light/10 text-bordeaux',
+  overdue: 'border-error bg-error/10 text-error',
+  cancelled: 'border-powder-line bg-surface text-bordeaux-dim line-through',
 };
 
 type KindFilter = 'all' | PartnerProfileKindDb;
@@ -130,7 +130,7 @@ export function BillingAdminScreen() {
   }
 
   if (!loaded) {
-    return <p className="text-sm text-ink-400">Загрузка счетов…</p>;
+    return <p className="text-sm text-bordeaux-dim">Загрузка счетов…</p>;
   }
 
   return (
@@ -147,8 +147,8 @@ export function BillingAdminScreen() {
               onClick={() => setKindFilter(value)}
               className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                 kindFilter === value
-                  ? 'border-gold-400 bg-gold-400/10 text-ink-900 font-medium'
-                  : 'border-ink-200 text-ink-500'
+                  ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
+                  : 'border-powder-line text-bordeaux-dim'
               }`}
             >
               {value === 'all' ? 'Все' : value === 'cafe' ? 'Кофейни' : 'Обжарщики'}
@@ -157,51 +157,51 @@ export function BillingAdminScreen() {
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-ink-700">
+      <label className="flex items-center gap-2 text-xs text-bordeaux">
         <input
           type="checkbox"
           checked={onlyDebtors}
           onChange={(e) => setOnlyDebtors(e.target.checked)}
-          className="rounded border-ink-200"
+          className="rounded border-powder-line"
         />
         Только должники (выставлен / просрочен)
       </label>
 
-      {topMessage && <p className="text-xs text-ink-700">{topMessage}</p>}
-      {topError && <p className="text-xs text-red-700">{topError}</p>}
+      {topMessage && <p className="text-xs text-bordeaux">{topMessage}</p>}
+      {topError && <p className="text-xs text-error">{topError}</p>}
       {loadError && (
-        <p className="rounded-md border border-red-400 bg-red-400/10 px-4 py-3 text-xs text-red-800">
+        <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-xs text-error">
           Не удалось загрузить счета: {loadError}
         </p>
       )}
 
       <div className="flex flex-col gap-3">
-        {visiblePartners.length === 0 && <p className="text-sm text-ink-500">Партнёров по выбранному фильтру нет.</p>}
+        {visiblePartners.length === 0 && <p className="text-sm text-bordeaux-dim">Партнёров по выбранному фильтру нет.</p>}
         {visiblePartners.map((partner) => {
           const rows = invoicesByPartner.get(partner.key) ?? [];
           const current = rows.find((row) => row.period === period) ?? null;
           const own = profiles.get(partner.key)?.is_own ?? false;
           const debtor = rows.some(invoiceNeedsPayment);
           return (
-            <div key={partner.key} className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+            <div key={partner.key} className="rounded-md border border-powder-line bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <h3 className="font-display text-base text-ink-900 leading-tight flex-1">{partner.name}</h3>
-                <span className="data-value text-[11px] text-ink-400">
+                <h3 className="font-display text-base text-bordeaux leading-tight flex-1">{partner.name}</h3>
+                <span className="data-value text-[11px] text-bordeaux-dim">
                   {partner.kind === 'cafe' ? 'кофейня' : 'обжарщик'}
                 </span>
                 {own && (
-                  <span className="rounded-full border border-gold-400 bg-gold-400/10 px-2.5 py-0.5 text-[11px] text-ink-900">
+                  <span className="rounded-full border border-coral bg-coral-light/10 px-2.5 py-0.5 text-[11px] text-bordeaux">
                     собственная точка
                   </span>
                 )}
                 {debtor && (
-                  <span className="rounded-full border border-red-400 bg-red-400/10 px-2.5 py-0.5 text-[11px] text-red-800">
+                  <span className="rounded-full border border-error bg-error/10 px-2.5 py-0.5 text-[11px] text-error">
                     требуется оплата
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-700 mb-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-bordeaux mb-3">
                 {current ? (
                   <>
                     <span>
@@ -210,13 +210,13 @@ export function BillingAdminScreen() {
                     <span className={`rounded-full border px-2 py-0.5 ${STATUS_BADGE_CLASSES[current.effective_status]}`}>
                       {INVOICE_STATUS_LABELS[current.effective_status]}
                     </span>
-                    <span className="text-ink-400">выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}</span>
+                    <span className="text-bordeaux-dim">выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}</span>
                     {current.paid_at && (
-                      <span className="text-ink-400">оплачен {new Date(current.paid_at).toLocaleDateString('ru-RU')}</span>
+                      <span className="text-bordeaux-dim">оплачен {new Date(current.paid_at).toLocaleDateString('ru-RU')}</span>
                     )}
                   </>
                 ) : (
-                  <span className="text-ink-400">за {formatBillingPeriod(period)} счёт не выставлен</span>
+                  <span className="text-bordeaux-dim">за {formatBillingPeriod(period)} счёт не выставлен</span>
                 )}
               </div>
 
@@ -227,7 +227,7 @@ export function BillingAdminScreen() {
                 <button
                   type="button"
                   onClick={() => setExpanded((value) => (value === partner.key ? null : partner.key))}
-                  className="text-xs text-ink-700 underline underline-offset-2 hover:text-ink-900"
+                  className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
                 >
                   {expanded === partner.key ? 'Свернуть историю' : `История счетов (${rows.length})`}
                 </button>
@@ -276,29 +276,29 @@ function IssueButton({
       <button type="button" disabled={busy} onClick={handleIssue} className={ghostButtonClasses}>
         {busy ? 'Выставляем…' : `Выставить счёт за ${formatBillingPeriod(period)}`}
       </button>
-      {error && <span className="text-[11px] text-red-700">{error}</span>}
+      {error && <span className="text-[11px] text-error">{error}</span>}
     </span>
   );
 }
 
 function InvoiceHistory({ rows, onChanged }: { rows: PartnerInvoiceStatusViewRow[]; onChanged: () => Promise<void> }) {
   if (rows.length === 0) {
-    return <p className="text-xs text-ink-400">Счетов не было.</p>;
+    return <p className="text-xs text-bordeaux-dim">Счетов не было.</p>;
   }
   return (
-    <ul className="flex flex-col gap-2 border-t border-ink-200 pt-3">
+    <ul className="flex flex-col gap-2 border-t border-powder-line pt-3">
       {rows.map((row) => (
-        <li key={row.id} className="rounded-md border border-ink-200 bg-parchment-200 px-3 py-2.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-700">
+        <li key={row.id} className="rounded-md border border-powder-line bg-powder px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-bordeaux">
             <span className="font-medium">
               {formatBillingPeriod(row.period)} · {formatRubles(row.amount_rubles)}
             </span>
             <span className={`rounded-full border px-2 py-0.5 ${STATUS_BADGE_CLASSES[row.effective_status]}`}>
               {INVOICE_STATUS_LABELS[row.effective_status]}
             </span>
-            <span className="text-ink-400">выставлен {new Date(row.issued_at).toLocaleDateString('ru-RU')}</span>
-            {row.paid_at && <span className="text-ink-400">оплачен {new Date(row.paid_at).toLocaleDateString('ru-RU')}</span>}
-            {row.comment && <span className="text-ink-400">комментарий: {row.comment}</span>}
+            <span className="text-bordeaux-dim">выставлен {new Date(row.issued_at).toLocaleDateString('ru-RU')}</span>
+            {row.paid_at && <span className="text-bordeaux-dim">оплачен {new Date(row.paid_at).toLocaleDateString('ru-RU')}</span>}
+            {row.comment && <span className="text-bordeaux-dim">комментарий: {row.comment}</span>}
           </div>
           {invoiceNeedsPayment(row) && <InvoiceActions invoiceId={row.id} onChanged={onChanged} />}
         </li>
@@ -354,7 +354,7 @@ function InvoiceActions({ invoiceId, onChanged }: { invoiceId: string; onChanged
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Комментарий (необязательно)"
-            className="flex-1 min-w-40 rounded-md border border-ink-200 bg-parchment-100 px-3 py-1.5 text-xs text-ink-900 placeholder:text-ink-300"
+            className="flex-1 min-w-40 rounded-md border border-powder-line bg-surface px-3 py-1.5 text-xs text-bordeaux placeholder:text-bordeaux-mute"
           />
           <button
             type="button"
@@ -366,7 +366,7 @@ function InvoiceActions({ invoiceId, onChanged }: { invoiceId: string; onChanged
           </button>
         </div>
       )}
-      {error && <p className="text-[11px] text-red-700">{error}</p>}
+      {error && <p className="text-[11px] text-error">{error}</p>}
     </div>
   );
 }

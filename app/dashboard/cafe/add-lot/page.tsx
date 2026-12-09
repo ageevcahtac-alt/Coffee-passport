@@ -120,21 +120,21 @@ export default function AddLotPage() {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
           Каталог обжарщиков
         </p>
-        <h1 className="font-display text-2xl text-ink-900 mb-8">Добавить лот в меню</h1>
+        <h1 className="font-display text-2xl text-bordeaux mb-8">Добавить лот в меню</h1>
 
         <p className="section-label mb-4">📷 Сканировать QR-код нового лота</p>
         <div
-          className="aspect-[3/2] w-full rounded-md border border-dashed border-ink-200
-                     bg-parchment-100 flex flex-col items-center justify-center gap-2 mb-3"
+          className="aspect-[3/2] w-full rounded-md border border-dashed border-powder-line
+                     bg-surface flex flex-col items-center justify-center gap-2 mb-3"
           aria-hidden="true"
         >
           <span className="text-4xl">▢</span>
-          <span className="text-xs text-ink-400">Наведите камеру на QR-код пачки</span>
+          <span className="text-xs text-bordeaux-dim">Наведите камеру на QR-код пачки</span>
         </div>
-        <p className="text-xs text-ink-400 mb-4">
+        <p className="text-xs text-bordeaux-dim mb-4">
           Демо-режим: камера появится позже. Пока введите код лота с этикетки вручную — он тот же,
           что закодирован в QR (например, LOT-XO-COL-004).
         </p>
@@ -145,24 +145,24 @@ export default function AddLotPage() {
               value={code}
               onChange={(event) => setCode(event.target.value)}
               placeholder="LOT-XO-COL-004"
-              className="flex-1 rounded-md border border-ink-200 bg-parchment-100 px-4 py-3
-                         text-sm data-value text-ink-900 placeholder:text-ink-300
-                         focus:border-gold-400"
+              className="flex-1 rounded-md border border-powder-line bg-surface px-4 py-3
+                         text-sm data-value text-bordeaux placeholder:text-bordeaux-mute
+                         focus:border-bordeaux"
             />
             <button
               type="submit"
               disabled={!code.trim()}
-              className="inline-flex items-center justify-center rounded-md bg-ink-900
-                         text-parchment-100 font-body font-medium text-sm px-5
-                         hover:bg-ink-800 transition-colors
+              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                         text-surface font-body font-medium text-sm px-5
+                         hover:bg-bordeaux-deep transition-colors
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               Добавить
             </button>
           </div>
-          {error && <p className="text-xs text-ink-500 mt-2">⚠ {error}</p>}
+          {error && <p className="text-xs text-bordeaux-dim mt-2">⚠ {error}</p>}
           {justAdded && (
-            <p className="text-xs text-ink-700 font-medium mt-2">
+            <p className="text-xs text-bordeaux font-medium mt-2">
               ✓ {justAdded.name} добавлен в меню — регион «{justAdded.country}».
             </p>
           )}
@@ -171,7 +171,7 @@ export default function AddLotPage() {
         <p className="section-label mb-4">Или выберите из каталога</p>
 
         {available.length === 0 ? (
-          <p className="text-ink-500 text-sm mb-8">
+          <p className="text-bordeaux-dim text-sm mb-8">
             Все доступные лоты уже добавлены в меню этой кофейни.
           </p>
         ) : (
@@ -182,7 +182,7 @@ export default function AddLotPage() {
           </div>
         )}
 
-        <Link href="/dashboard/cafe" className="text-sm text-ink-700 underline underline-offset-2">
+        <Link href="/dashboard/cafe" className="text-sm text-bordeaux underline underline-offset-2">
           ← Назад в меню
         </Link>
       </div>
@@ -194,28 +194,28 @@ function CatalogLotRow({ lot, onAdd }: { lot: Lot; onAdd: () => void }) {
   const roaster = getRoasterById(lot.roasterId);
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-5">
+    <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex items-start justify-between gap-4 mb-2">
         <div>
-          <h3 className="font-display text-lg text-ink-900 leading-tight">{lot.name}</h3>
-          <p className="text-xs uppercase tracking-widest2 text-ink-400 mt-1">
+          <h3 className="font-display text-lg text-bordeaux leading-tight">{lot.name}</h3>
+          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
             {roaster?.name ?? 'Обжарщик не указан'} · {lot.country}
           </p>
         </div>
-        <span className="data-value text-sm text-gold-500 shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        {lot.variety && <span className="data-value text-[11px] text-ink-400">{lot.variety}</span>}
-        {lot.process && <span className="data-value text-[11px] text-ink-400">{lot.process}</span>}
+        {lot.variety && <span className="data-value text-[11px] text-bordeaux-dim">{lot.variety}</span>}
+        {lot.process && <span className="data-value text-[11px] text-bordeaux-dim">{lot.process}</span>}
       </div>
 
       <button
         type="button"
         onClick={onAdd}
-        className="inline-flex items-center justify-center rounded-md bg-ink-900
-                   text-parchment-100 font-body font-medium text-sm px-5 py-3
-                   hover:bg-ink-800 transition-colors"
+        className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                   text-surface font-body font-medium text-sm px-5 py-3
+                   hover:bg-bordeaux-deep transition-colors"
       >
         Добавить в меню
       </button>

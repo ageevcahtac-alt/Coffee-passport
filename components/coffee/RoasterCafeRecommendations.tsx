@@ -66,7 +66,7 @@ export function RoasterCafeRecommendations({
 
   if (!roasterRecipe && !shopRecipe && !baristaRecipe) {
     return (
-      <p className="text-sm text-ink-400">
+      <p className="text-sm text-bordeaux-dim">
         Для этого способа пока нет рекомендаций от обжарщика, кофейни или бариста — станьте первым.
       </p>
     );
@@ -76,7 +76,7 @@ export function RoasterCafeRecommendations({
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest2 text-ink-400 mb-2">Рекомендация обжарщика</p>
+          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mb-2">Рекомендация обжарщика</p>
           {roasterRecipe ? (
             <RecipeCard
               recipe={roasterRecipe}
@@ -85,11 +85,11 @@ export function RoasterCafeRecommendations({
               titleOverride={`Рекомендация обжарщика · ${roaster.name}`}
             />
           ) : (
-            <p className="text-sm text-ink-400">Обжарщик ещё не опубликовал рецепт для этого способа.</p>
+            <p className="text-sm text-bordeaux-dim">Обжарщик ещё не опубликовал рецепт для этого способа.</p>
           )}
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest2 text-ink-400 mb-2">Рекомендация кофейни</p>
+          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mb-2">Рекомендация кофейни</p>
           {shopRecipe ? (
             <RecipeCard
               recipe={shopRecipe}
@@ -98,14 +98,14 @@ export function RoasterCafeRecommendations({
               titleOverride={`Рекомендация кофейни · ${shop?.name ?? shopRecipe.authorName}`}
             />
           ) : (
-            <p className="text-sm text-ink-400">
+            <p className="text-sm text-bordeaux-dim">
               {shop?.name ?? 'Эта кофейня'} ещё не опубликовала свою адаптацию для этого способа.
             </p>
           )}
         </div>
         {baristaId && (
           <div className="sm:col-span-2">
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 mb-2">Рекомендация бариста</p>
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mb-2">Рекомендация бариста</p>
             {baristaRecipe ? (
               <RecipeCard
                 recipe={baristaRecipe}
@@ -114,7 +114,7 @@ export function RoasterCafeRecommendations({
                 titleOverride={`Рекомендация бариста · ${barista?.name ?? baristaRecipe.authorName}`}
               />
             ) : (
-              <p className="text-sm text-ink-400">
+              <p className="text-sm text-bordeaux-dim">
                 {barista?.name ?? 'Этот бариста'} ещё не опубликовал(а) свою рекомендацию для этого способа.
               </p>
             )}
@@ -125,14 +125,14 @@ export function RoasterCafeRecommendations({
       <button
         type="button"
         onClick={() => setFormSource(null)}
-        className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900 mt-5"
+        className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-5"
       >
         + Записать свой рецепт
       </button>
 
       {formSource !== undefined && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
           onClick={() => setFormSource(undefined)}
         >
           <div
@@ -140,15 +140,15 @@ export function RoasterCafeRecommendations({
             aria-modal="true"
             aria-label="Мой рецепт"
             onClick={(event) => event.stopPropagation()}
-            className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-parchment-100 p-6"
+            className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md bg-surface p-6"
           >
             <div className="flex items-start justify-between gap-4 mb-6">
-              <h2 className="font-display text-xl text-ink-900">Мой рецепт</h2>
+              <h2 className="font-display text-xl text-bordeaux">Мой рецепт</h2>
               <button
                 type="button"
                 onClick={() => setFormSource(undefined)}
                 aria-label="Закрыть"
-                className="text-ink-400 text-2xl leading-none px-1 shrink-0"
+                className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
               >
                 ×
               </button>

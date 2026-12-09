@@ -92,8 +92,8 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
     if (!mounted) return null;
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-ink-900 mb-2">Лот не найден</h1>
-        <p className="text-ink-500 text-sm">Возможно, он был удалён или ссылка неверна.</p>
+        <h1 className="font-display text-2xl text-bordeaux mb-2">Лот не найден</h1>
+        <p className="text-bordeaux-dim text-sm">Возможно, он был удалён или ссылка неверна.</p>
       </main>
     );
   }
@@ -101,10 +101,10 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
           {roaster.name}
         </p>
-        <h1 className="font-display text-2xl text-ink-900 mb-8">Карточка лота</h1>
+        <h1 className="font-display text-2xl text-bordeaux mb-8">Карточка лота</h1>
         <LotBuilderForm
           roaster={roaster}
           initialLot={lot}
@@ -115,7 +115,7 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
 
         <div className="mt-14">
           <p className="section-label mb-4">Фирменный рецепт кофейни</p>
-          {recipeActionError && <p className="text-sm text-red-600 mb-4">{recipeActionError}</p>}
+          {recipeActionError && <p className="text-sm text-error mb-4">{recipeActionError}</p>}
 
           {editingRecipe ? (
             <SignatureRecipeForm
@@ -135,7 +135,7 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
           ) : (
             <>
               {signatureRecipes.length === 0 ? (
-                <p className="text-sm text-ink-400 mb-4">Кофейня ещё не опубликовала свою адаптацию рецепта.</p>
+                <p className="text-sm text-bordeaux-dim mb-4">Кофейня ещё не опубликовала свою адаптацию рецепта.</p>
               ) : (
                 <div className="flex flex-col gap-3 mb-4">
                   {signatureRecipes.map((recipe) => (
@@ -149,7 +149,7 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
                         deleting={deletingId === recipe.id}
                       />
                       {confirmingDeleteId === recipe.id && deletingId !== recipe.id && (
-                        <p className="text-xs text-rating mt-2">
+                        <p className="text-xs text-turquoise-deep mt-2">
                           Нажмите «Удалить» ещё раз, чтобы подтвердить удаление рецепта.{' '}
                           <button
                             type="button"
@@ -165,7 +165,7 @@ export default function CafeEditLotPage({ params }: { params: { lotId: string } 
                 </div>
               )}
               <button type="button" onClick={() => setAddingRecipe(true)}
-                className="text-sm text-ink-700 underline underline-offset-2 hover:text-ink-900">
+                className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
                 + Добавить рецепт под другой метод
               </button>
             </>

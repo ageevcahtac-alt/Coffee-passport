@@ -26,8 +26,8 @@ export default async function CoffeeCardPage({ params }: Props) {
   return (
     <main style={{ 
       minHeight: '100vh', 
-      backgroundColor: '#faf8f5', 
-      color: '#1a1a1a', 
+      backgroundColor: '#F7EDE8', 
+      color: '#722F37', 
       padding: '24px 16px',
       fontFamily: 'sans-serif'
     }}>
@@ -38,14 +38,14 @@ export default async function CoffeeCardPage({ params }: Props) {
         borderRadius: '16px',
         padding: '24px',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-        border: '1px solid #e5de1'
+        border: '1px solid #EAD9D1'
       }}>
         {/* Заголовок лота */}
         <span style={{ 
           fontSize: '12px', 
           fontWeight: 'bold', 
           letterSpacing: '1px', 
-          color: '#aa840a', 
+          color: '#722F37', 
           textTransform: 'uppercase' 
         }}>
           Паспорт Кофе
@@ -58,8 +58,8 @@ export default async function CoffeeCardPage({ params }: Props) {
         {coffee.q_score && (
           <div style={{
             display: 'inline-block',
-            backgroundColor: '#fef3c7',
-            color: '#92400e',
+            backgroundColor: '#FBE3DF',
+            color: '#BE4136',
             padding: '6px 12px',
             borderRadius: '20px',
             fontWeight: 'bold',
@@ -71,37 +71,37 @@ export default async function CoffeeCardPage({ params }: Props) {
         )}
 
         {/* Основные характеристики */}
-        <div style={{ display: 'grid', gap: '12px', fontSize: '15px', borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
+        <div style={{ display: 'grid', gap: '12px', fontSize: '15px', borderTop: '1px solid #EAD9D1', paddingTop: '16px' }}>
           {coffee.region && (
             <div>
-              <strong style={{ color: '#666' }}>Регион / Ферма:</strong> {coffee.region}
+              <strong style={{ color: '#8A5A5E' }}>Регион / Ферма:</strong> {coffee.region}
             </div>
           )}
           {coffee.process && (
             <div>
-              <strong style={{ color: '#666' }}>Обработка:</strong> {coffee.process}
+              <strong style={{ color: '#8A5A5E' }}>Обработка:</strong> {coffee.process}
             </div>
           )}
           {coffee.altitude && (
             <div>
-              <strong style={{ color: '#666' }}>Высота:</strong> {coffee.altitude}
+              <strong style={{ color: '#8A5A5E' }}>Высота:</strong> {coffee.altitude}
             </div>
           )}
           {coffee.variety && (
             <div>
-              <strong style={{ color: '#666' }}>Разновидность:</strong> {coffee.variety}
+              <strong style={{ color: '#8A5A5E' }}>Разновидность:</strong> {coffee.variety}
             </div>
           )}
         </div>
 
         {/* Дескрипторы вкуса */}
         {coffee.descriptors && coffee.descriptors.length > 0 && (
-          <div style={{ marginTop: '24px', borderTop: '1px solid #f0f0f0', paddingTop: '16px' }}>
-            <h3 style={{ fontSize: '14px', color: '#666', marginBottom: '8px' }}>Вкусовой профиль:</h3>
+          <div style={{ marginTop: '24px', borderTop: '1px solid #EAD9D1', paddingTop: '16px' }}>
+            <h3 style={{ fontSize: '14px', color: '#8A5A5E', marginBottom: '8px' }}>Вкусовой профиль:</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {coffee.descriptors.map((desc: string, index: number) => (
                 <span key={index} style={{
-                  backgroundColor: '#f3f4f6',
+                  backgroundColor: '#EFDCD4',
                   padding: '4px 10px',
                   borderRadius: '6px',
                   fontSize: '13px'

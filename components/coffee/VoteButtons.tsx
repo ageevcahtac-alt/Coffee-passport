@@ -19,18 +19,18 @@ export function VoteButtons({ recipeId, currentUserId }: { recipeId: string; cur
         onClick={() => castVote(recipeId, currentUserId, 1)}
         aria-pressed={myVote === 1}
         className={`text-sm px-2 py-1 rounded-md transition-colors ${
-          myVote === 1 ? 'bg-moss-100 text-moss-700' : 'text-ink-400 hover:text-ink-900'
+          myVote === 1 ? 'bg-pistachio-light text-pistachio-deep' : 'text-bordeaux-dim hover:text-bordeaux'
         }`}
       >
         👍
       </button>
-      <span className="data-value text-xs text-ink-500">{net}</span>
+      <span className="data-value text-xs text-bordeaux-dim">{net}</span>
       <button
         type="button"
         onClick={() => castVote(recipeId, currentUserId, -1)}
         aria-pressed={myVote === -1}
         className={`text-sm px-2 py-1 rounded-md transition-colors ${
-          myVote === -1 ? 'bg-ink-100 text-ink-900' : 'text-ink-400 hover:text-ink-900'
+          myVote === -1 ? 'bg-powder-line text-bordeaux' : 'text-bordeaux-dim hover:text-bordeaux'
         }`}
       >
         👎

@@ -100,12 +100,12 @@ describe('POST /api/admin/partners — activation writes the database', () => {
 
   it('fills a thin roaster anchor row from the lot backfill instead of inserting a duplicate', async () => {
     rows.roasters.push({ slug: 'roaster-xo', partner_request_id: null });
-    const response = await POST(json({ kind: 'roaster', bindId: 'roaster-xo', name: 'XO COFFEE Roasting', city: 'Всеволожск', color: '#D4AF37' }));
+    const response = await POST(json({ kind: 'roaster', bindId: 'roaster-xo', name: 'XO COFFEE Roasting', city: 'Всеволожск', color: '#FF6F61' }));
     expect(response.status).toBe(201);
     expect(writes('insert', 'roasters')).toHaveLength(0);
     const [update] = writes('update', 'roasters');
     expect(update.filters).toEqual({ slug: 'roaster-xo' });
-    expect(update.payload).toMatchObject({ color: '#d4af37', status: 'active', city: 'Всеволожск' });
+    expect(update.payload).toMatchObject({ color: '#ff6f61', status: 'active', city: 'Всеволожск' });
     expect(update.payload).not.toHaveProperty('philosophy');
   });
 

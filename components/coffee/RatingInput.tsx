@@ -16,7 +16,7 @@ export function RatingInput({
           aria-label={`${star} из 5`}
           onClick={() => onChange(star)}
           className="text-3xl leading-none px-0.5"
-          style={{ color: star <= value ? 'var(--color-rating)' : 'var(--color-ink-200)' }}
+          style={{ color: star <= value ? 'var(--color-turquoise-deep)' : 'var(--color-powder-line)' }}
         >
           ★
         </button>

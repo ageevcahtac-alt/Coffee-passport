@@ -5,8 +5,8 @@ import { assignOrden, fetchGuestProfile, fetchGuestShopContext } from '@/lib/dat
 import type { GuestShopStatus, ShopRank } from '@/lib/types/loyalty';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-3 py-2 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 // Орден — привилегия, которая существует ТОЛЬКО на высшем ранге лестницы
 // «Зал» (топ по rank_order, «Хранитель вкуса»). Пока орден закреплён, ранг
@@ -71,7 +71,7 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
   const ordenPinned = Boolean(guestStatus?.ordenRankId && guestStatus.ordenPinned);
 
   return (
-    <div className="rounded-md border border-ink-200 bg-parchment-100 p-4">
+    <div className="rounded-md border border-powder-line bg-surface p-4">
       <p className="section-label mb-4">Орден — привилегия высшего ранга</p>
       <form onSubmit={handleLookup} className="flex gap-2 mb-3">
         <input
@@ -83,25 +83,25 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
         <button
           type="submit"
           disabled={!guestId.trim()}
-          className="shrink-0 rounded-md border border-ink-200 px-4 text-sm text-ink-700
-                     hover:bg-parchment-300 transition-colors disabled:opacity-40"
+          className="shrink-0 rounded-md border border-powder-line px-4 text-sm text-bordeaux
+                     hover:bg-powder-deep transition-colors disabled:opacity-40"
         >
           Найти
         </button>
       </form>
-      {guestName && <p className="text-sm text-ink-900 mb-3">Гость: {guestName}</p>}
-      <div className="rounded-md border border-gold-300 bg-parchment-100 px-3 py-2 mb-3 text-xs text-ink-500">
+      {guestName && <p className="text-sm text-bordeaux mb-3">Гость: {guestName}</p>}
+      <div className="rounded-md border border-coral bg-surface px-3 py-2 mb-3 text-xs text-bordeaux-dim">
         Орден крепится только к высшему рангу «Зала» — «{topRank?.rankName ?? 'рангов нет'}»
         {topRank ? ` · кэшбэк ${topRank.beansPercent}%` : ''}. Пока закреплён, ранг гостя не скользит
         по тратам за 30 дней; зёрна сгорают по общим правилам (90 дней).
       </div>
       {guestName && (
-        <p className={`text-xs mb-3 ${ordenPinned ? 'text-gold-500' : 'text-ink-400'}`}>
+        <p className={`text-xs mb-3 ${ordenPinned ? 'text-bordeaux' : 'text-bordeaux-dim'}`}>
           {ordenPinned ? '🎖 Орден закреплён за этим гостем.' : 'Орден не закреплён.'}
         </p>
       )}
       {message && (
-        <p className={`text-sm mb-3 ${message.kind === 'ok' ? 'text-moss-700' : 'text-ink-500'}`}>
+        <p className={`text-sm mb-3 ${message.kind === 'ok' ? 'text-pistachio-deep' : 'text-bordeaux-dim'}`}>
           {message.kind === 'ok' ? '✓ ' : '⚠ '}
           {message.text}
         </p>
@@ -111,8 +111,8 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
           type="button"
           onClick={handleAssign}
           disabled={busy || !guestId.trim() || !topRank}
-          className="rounded-md bg-ink-900 text-parchment-100 text-xs px-4 py-2
-                     hover:bg-ink-800 transition-colors disabled:opacity-40"
+          className="rounded-md bg-bordeaux text-surface text-xs px-4 py-2
+                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
         >
           {busy ? '…' : '🎖 Закрепить орден'}
         </button>
@@ -120,8 +120,8 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
           type="button"
           onClick={handleUnassign}
           disabled={busy || !guestId.trim()}
-          className="rounded-md border border-ink-200 text-xs px-4 py-2 text-ink-700
-                     hover:bg-parchment-300 transition-colors disabled:opacity-40"
+          className="rounded-md border border-powder-line text-xs px-4 py-2 text-bordeaux
+                     hover:bg-powder-deep transition-colors disabled:opacity-40"
         >
           Открепить орден
         </button>

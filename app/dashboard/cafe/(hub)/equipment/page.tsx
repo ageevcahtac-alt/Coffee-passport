@@ -12,7 +12,7 @@ export default function CafeEquipmentPage() {
   return (
     <div>
       <p className="section-label mb-2">Гараж кофейни</p>
-      <p className="text-sm text-ink-500 mb-8">
+      <p className="text-sm text-bordeaux-dim mb-8">
         Витринный сетап заведения — показывается гостям и коллегам как эталонная настройка кофейни.
       </p>
       <EquipmentGarage

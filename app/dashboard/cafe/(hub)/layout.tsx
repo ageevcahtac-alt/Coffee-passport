@@ -29,20 +29,20 @@ export default function CafeHubLayout({ children }: { children: React.ReactNode 
       <div className="max-w-2xl mx-auto w-full">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
               {shop ? `${shop.name} · ${shop.city}` : 'Кофейня'}
             </p>
-            <h1 className="font-display text-3xl text-ink-900">Кабинет кофейни</h1>
+            <h1 className="font-display text-3xl text-bordeaux">Кабинет кофейни</h1>
           </div>
           <Link
             href="/map"
-            className="text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900 shrink-0 mt-1"
+            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0 mt-1"
           >
             🗺️ Карта кофеен
           </Link>
         </div>
 
-        <nav className="flex gap-1 border-b border-ink-200 mb-10 overflow-x-auto">
+        <nav className="flex gap-1 border-b border-powder-line mb-10 overflow-x-auto">
           {TABS.map((tab) => {
             // Exact match for the root tab; nested pages (e.g. /orders/new)
             // keep their parent tab highlighted.
@@ -54,8 +54,8 @@ export default function CafeHubLayout({ children }: { children: React.ReactNode 
                 href={tab.href}
                 className={`shrink-0 px-4 py-3 text-sm font-body border-b-2 -mb-px transition-colors
                             ${active
-                              ? 'border-gold-400 text-ink-900 font-medium'
-                              : 'border-transparent text-ink-400 hover:text-ink-700'}`}
+                              ? 'border-coral text-bordeaux font-medium'
+                              : 'border-transparent text-bordeaux-dim hover:text-bordeaux'}`}
               >
                 {tab.label}
               </Link>

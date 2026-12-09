@@ -16,12 +16,12 @@ import {
 import { fetchPartnerProfile, savePartnerProfile } from '@/lib/data/partnerProfiles';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-200 px-3 py-2 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-powder px-3 py-2 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 const buttonClasses =
-  'inline-flex items-center justify-center rounded-md bg-ink-900 text-parchment-100 font-body ' +
-  'font-medium text-sm px-4 py-2.5 hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +
+  'font-medium text-sm px-4 py-2.5 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 interface Props {
   kind: PartnerProfileKindDb;
@@ -100,7 +100,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
   }
 
   if (!loaded) {
-    return <p className="text-sm text-ink-400">Загрузка карточки…</p>;
+    return <p className="text-sm text-bordeaux-dim">Загрузка карточки…</p>;
   }
 
   // Ошибка чтения БЕЗ закэшированной строки: не показываем форму вообще —
@@ -108,7 +108,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
   if (loadError && !row) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="rounded-md border border-red-400 bg-red-400/10 px-4 py-3 text-sm text-red-800">
+        <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
           Не удалось загрузить карточку: {loadError}
         </p>
         <button
@@ -117,7 +117,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
             setLoaded(false);
             void reload();
           }}
-          className="inline-flex w-fit items-center justify-center rounded-md border border-ink-200 text-ink-700 text-xs px-3 py-2 hover:border-gold-400 transition-colors"
+          className="inline-flex w-fit items-center justify-center rounded-md border border-powder-line text-bordeaux text-xs px-3 py-2 hover:border-coral transition-colors"
         >
           Попробовать снова
         </button>
@@ -128,18 +128,18 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
   return (
     <div className="flex flex-col gap-6">
       {loadError && (
-        <p className="rounded-md border border-red-400 bg-red-400/10 px-4 py-3 text-sm text-red-800">
+        <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-sm text-error">
           Не удалось обновить данные карточки: {loadError}
         </p>
       )}
       {/* Плашка заполненности: считается на клиенте из того же набора
           обязательных полей, что и статусы реестра админа. */}
       {completion.status === 'filled' ? (
-        <p className="rounded-md border border-gold-400 bg-gold-400/10 px-4 py-3 text-sm text-ink-900">
+        <p className="rounded-md border border-coral bg-coral-light/10 px-4 py-3 text-sm text-bordeaux">
           Карточка заполнена.
         </p>
       ) : (
-        <p className="rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm text-ink-700">
+        <p className="rounded-md border border-powder-line bg-surface px-4 py-3 text-sm text-bordeaux">
           Заполните карточку — осталось {completion.missingCount}{' '}
           {plural(completion.missingCount, 'обязательное поле', 'обязательных поля', 'обязательных полей')}.
         </p>
@@ -147,7 +147,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="block">
-          <span className="block text-xs text-ink-400 mb-1">Организационно-правовая форма</span>
+          <span className="block text-xs text-bordeaux-dim mb-1">Организационно-правовая форма</span>
           <select
             value={values.legal_form}
             onChange={(e) => setField('legal_form', e.target.value as '' | PartnerLegalForm)}
@@ -174,7 +174,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
       </div>
 
       {allowOwnFlag && (
-        <label className="flex items-center gap-2 text-sm text-ink-700">
+        <label className="flex items-center gap-2 text-sm text-bordeaux">
           <input
             type="checkbox"
             checked={isOwn}
@@ -182,7 +182,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
               setIsOwn(e.target.checked);
               setDirty(true);
             }}
-            className="rounded border-ink-200"
+            className="rounded border-powder-line"
           />
           Собственная точка — участие без оплаты (счета не выставляются)
         </label>
@@ -195,7 +195,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
         {errors.length > 0 && (
           <ul className="mt-3 flex flex-col gap-1">
             {errors.map((message) => (
-              <li key={message} className="text-xs text-red-700">
+              <li key={message} className="text-xs text-error">
                 {message}
               </li>
             ))}
@@ -204,7 +204,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
       </div>
 
       {row && (
-        <p className="text-[11px] text-ink-400">
+        <p className="text-[11px] text-bordeaux-dim">
           Обновлено: {new Date(row.updated_at).toLocaleString('ru-RU')}
         </p>
       )}
@@ -229,7 +229,7 @@ function Field({
 }) {
   return (
     <label className={`block ${wide ? 'sm:col-span-2' : ''}`}>
-      <span className="block text-xs text-ink-400 mb-1">{label}</span>
+      <span className="block text-xs text-bordeaux-dim mb-1">{label}</span>
       <input
         value={value}
         inputMode={digits ? 'numeric' : undefined}

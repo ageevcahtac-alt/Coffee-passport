@@ -75,8 +75,8 @@ always defined by commits, never by calendar days).
 ## Стек и архитектура
 
 Next.js 14.2.35 (App Router, Server Actions, API routes) +
-React 18 + TypeScript 5 + Tailwind CSS 4 (токены — `tailwind.config.ts`,
-`app/globals.css`, обоснование — `DESIGN.md`). Данные и вход — Supabase
+React 18 + TypeScript 5 + Tailwind CSS 4 (токены — `@theme`
+в `app/globals.css`, обоснование — `DESIGN.md`). Данные и вход — Supabase
 (`@supabase/supabase-js`, `@supabase/ssr`), доступ к таблицам регулирует RLS;
 ORM и прямого драйвера PostgreSQL нет. Схема — только SQL-миграции
 `supabase/migrations/NNNN_*.sql` (сейчас 0001…0036; на прод — workflow `db-migrate` (вручную, по одному файлу; журнал `/opt/coffee-passport/logs/db-migrate.log`), таблицы учёта нет), сид —

@@ -48,8 +48,8 @@ import { FarmerPinningModal } from '@/components/coffee/FarmerPinningModal';
 type Step = 'location' | 'drink' | 'taste' | 'barista';
 
 const fieldClasses =
-  'w-full rounded-md border border-ink-200 bg-parchment-100 px-4 py-3 text-sm ' +
-  'text-ink-900 placeholder:text-ink-300 focus:border-gold-400';
+  'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'text-bordeaux placeholder:text-bordeaux-mute focus:border-bordeaux';
 
 export default function TasteLotPage({ params }: { params: { lotId: string } }) {
   const lots = useLots();
@@ -62,8 +62,8 @@ export default function TasteLotPage({ params }: { params: { lotId: string } }) 
     if (!mounted) return null;
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-ink-900 mb-2">Лот не найден</h1>
-        <p className="text-ink-500 text-sm">Проверьте ссылку или отсканируйте другой QR-код.</p>
+        <h1 className="font-display text-2xl text-bordeaux mb-2">Лот не найден</h1>
+        <p className="text-bordeaux-dim text-sm">Проверьте ссылку или отсканируйте другой QR-код.</p>
       </main>
     );
   }
@@ -232,13 +232,13 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
   return (
     <main className="min-h-dvh flex flex-col px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-ink-400 font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
           {lot.name}
         </p>
 
         {step === 'location' && (
           <>
-            <h1 className="font-display text-2xl text-ink-900 mb-8">
+            <h1 className="font-display text-2xl text-bordeaux mb-8">
               Где вы пробуете этот кофе?
             </h1>
             <LocationStep
@@ -255,8 +255,8 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
               disabled={!coffeeShopId}
               onClick={() => setStep('drink')}
               className="mt-8 inline-flex items-center justify-center w-full rounded-md
-                         bg-ink-900 text-parchment-100 font-body font-medium text-sm px-6 py-4
-                         hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                         bg-bordeaux text-surface font-body font-medium text-sm px-6 py-4
+                         hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
             >
               Далее
             </button>
@@ -265,15 +265,15 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
 
         {step === 'drink' && (
           <>
-            <h1 className="font-display text-2xl text-ink-900 mb-8">Что вы пьёте?</h1>
+            <h1 className="font-display text-2xl text-bordeaux mb-8">Что вы пьёте?</h1>
             <DrinkTypeSelector value={drinkSelection} onChange={(patch) => setDrinkSelection((prev) => ({ ...prev, ...patch }))} />
             <div className="flex gap-3 mt-8">
               <button
                 type="button"
                 onClick={() => setStep('location')}
                 className="inline-flex items-center justify-center rounded-md border
-                           border-ink-200 text-ink-700 font-body font-medium text-sm px-6 py-4
-                           hover:bg-parchment-300 transition-colors"
+                           border-powder-line text-bordeaux font-body font-medium text-sm px-6 py-4
+                           hover:bg-powder-deep transition-colors"
               >
                 Назад
               </button>
@@ -282,8 +282,8 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
                 disabled={!isDrinkSelectionComplete(drinkSelection)}
                 onClick={handleConfirmDrink}
                 className="flex-1 inline-flex items-center justify-center rounded-md
-                           bg-ink-900 text-parchment-100 font-body font-medium text-sm px-6 py-4
-                           hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                           bg-bordeaux text-surface font-body font-medium text-sm px-6 py-4
+                           hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 Далее
               </button>
@@ -293,7 +293,7 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
 
         {step === 'taste' && drinkSelection.drinkCategory && (
           <>
-            <h1 className="font-display text-2xl text-ink-900 mb-8">Расскажите о чашке</h1>
+            <h1 className="font-display text-2xl text-bordeaux mb-8">Расскажите о чашке</h1>
             <TastingForm
               onSave={handleSaveTaste}
               submitLabel="Далее — работа бариста"
@@ -306,8 +306,8 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
 
         {step === 'barista' && coffeeShopId && (
           <>
-            <h1 className="font-display text-2xl text-ink-900 mb-2">Работа бариста</h1>
-            <p className="text-xs text-ink-400 mb-8">Заключительный шаг — как был приготовлен кофе.</p>
+            <h1 className="font-display text-2xl text-bordeaux mb-2">Работа бариста</h1>
+            <p className="text-xs text-bordeaux-dim mb-8">Заключительный шаг — как был приготовлен кофе.</p>
 
             <p className="section-label mb-4">Способ приготовления</p>
             <BrewingMethodSelector value={brewingMethod} onChange={setBrewingMethod} />
@@ -342,14 +342,14 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
             )}
 
             {isAuthenticated && (
-              <label className="flex items-start gap-3 rounded-md border border-ink-200 bg-parchment-100 p-4 mt-8 cursor-pointer">
+              <label className="flex items-start gap-3 rounded-md border border-powder-line bg-surface p-4 mt-8 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={shareWithCommunity}
                   onChange={(event) => setShareWithCommunity(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-current text-gold-500 shrink-0"
+                  className="mt-0.5 h-4 w-4 accent-current text-bordeaux shrink-0"
                 />
-                <span className="text-xs text-ink-700 leading-relaxed">
+                <span className="text-xs text-bordeaux leading-relaxed">
                   Поделиться этой дегустацией с другими гостями — на странице паспорта этого лота, анонимно.
                   Увидят только оценку, впечатления и способ приготовления; имя, кофейня и бариста останутся
                   скрыты. Можно отключить только до сохранения — уже опубликованную запись это не изменит.
@@ -362,8 +362,8 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
                 type="button"
                 onClick={() => setStep('taste')}
                 className="inline-flex items-center justify-center rounded-md border
-                           border-ink-200 text-ink-700 font-body font-medium text-sm px-6 py-4
-                           hover:bg-parchment-300 transition-colors"
+                           border-powder-line text-bordeaux font-body font-medium text-sm px-6 py-4
+                           hover:bg-powder-deep transition-colors"
               >
                 Назад
               </button>
@@ -372,8 +372,8 @@ function TasteLotFlow({ lot }: { lot: Lot }) {
                 disabled={!baristaId || !brewingMethod || !ready || !userId}
                 onClick={handleFinish}
                 className="flex-1 inline-flex items-center justify-center rounded-md
-                           bg-ink-900 text-parchment-100 font-body font-medium text-sm px-6 py-4
-                           hover:bg-ink-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                           bg-bordeaux text-surface font-body font-medium text-sm px-6 py-4
+                           hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 Сохранить дегустацию в дневник
               </button>

@@ -33,9 +33,9 @@ import { BellIcon } from './BellIcon';
 
 const LOTS_PAGE_SIZE = 20;
 
-const STATUS_ACCENT_CLASSES: Record<'moss' | 'scorch', string> = {
-  moss: 'text-moss-700 bg-moss-100 border-moss-500',
-  scorch: 'text-scorch bg-scorch/10 border-scorch',
+const STATUS_ACCENT_CLASSES: Record<'fresh' | 'urgent', string> = {
+  fresh: 'text-pistachio-deep bg-pistachio-light border-pistachio',
+  urgent: 'text-terracotta bg-terracotta/10 border-terracotta',
 };
 
 function useCenterState() {
@@ -71,15 +71,15 @@ export function NotificationBell({ className = '' }: { className?: string }) {
       aria-controls="notification-center-panel"
       aria-expanded={isOpen}
       aria-label={badge ? `Уведомления, непрочитанных: ${badge}` : 'Уведомления'}
-      className={`relative inline-flex items-center justify-center w-9 h-9 rounded-md text-ink-500
-                  hover:text-ink-900 hover:bg-parchment-300 transition-colors shrink-0 ${className}`}
+      className={`relative inline-flex items-center justify-center w-9 h-9 rounded-md text-bordeaux-dim
+                  hover:text-bordeaux hover:bg-powder-deep transition-colors shrink-0 ${className}`}
     >
       <BellIcon className="w-5 h-5" />
       {badge && (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-ink-900
-                     text-parchment-100 text-[10px] leading-4 text-center font-medium"
+          className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-bordeaux
+                     text-surface text-[10px] leading-4 text-center font-medium"
         >
           {badge}
         </span>
@@ -90,7 +90,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
 
 function relativeAccent(status: LotAnnouncementItem['status']) {
   const accent = LOT_MENU_STATUS_ACCENT[status];
-  return accent ? STATUS_ACCENT_CLASSES[accent] : 'text-ink-500 bg-parchment-200 border-ink-200';
+  return accent ? STATUS_ACCENT_CLASSES[accent] : 'text-bordeaux-dim bg-powder border-powder-line';
 }
 
 function LotNotificationRow({
@@ -104,20 +104,20 @@ function LotNotificationRow({
     <Link
       href={lotNotificationHref(item)}
       onClick={() => onOpen(item)}
-      className="flex items-start gap-3 py-3 border-t border-ink-100 first:border-t-0 first:pt-0 group"
+      className="flex items-start gap-3 py-3 border-t border-powder-line first:border-t-0 first:pt-0 group"
     >
       <span
         aria-hidden="true"
-        className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-ink-900'}`}
+        className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-bordeaux'}`}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${relativeAccent(item.status)}`}>
             {LOT_MENU_STATUS_LABELS[item.status]}
           </span>
-          <span className="text-[11px] text-ink-300">{formatTastingDate(item.statusChangedAt)}</span>
+          <span className="text-[11px] text-bordeaux-mute">{formatTastingDate(item.statusChangedAt)}</span>
         </div>
-        <p className={`text-sm leading-snug ${item.read ? 'text-ink-500' : 'text-ink-900 font-medium'}`}>
+        <p className={`text-sm leading-snug ${item.read ? 'text-bordeaux-dim' : 'text-bordeaux font-medium'}`}>
           {describeLotNotification(item)}
         </p>
       </div>
@@ -147,14 +147,14 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
         <button
           type="button"
           onClick={() => actions.markAllRead(items)}
-          className="self-end mb-3 text-xs text-ink-500 underline underline-offset-2 hover:text-ink-900"
+          className="self-end mb-3 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
         >
           Отметить всё как прочитанное
         </button>
       )}
 
       {items.length === 0 ? (
-        <p className="text-sm text-ink-400 py-6 text-center">
+        <p className="text-sm text-bordeaux-dim py-6 text-center">
           {notifyEnabled
             ? 'Пока нет новых лотов в кофейнях, которые вы посещали.'
             : 'Уведомления о новых лотах выключены в настройках ниже.'}
@@ -170,9 +170,9 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + LOTS_PAGE_SIZE)}
-              className="mt-4 inline-flex items-center justify-center rounded-md border border-ink-200
-                         text-ink-700 font-body font-medium text-sm px-5 py-2.5 self-center
-                         hover:bg-parchment-300 transition-colors"
+              className="mt-4 inline-flex items-center justify-center rounded-md border border-powder-line
+                         text-bordeaux font-body font-medium text-sm px-5 py-2.5 self-center
+                         hover:bg-powder-deep transition-colors"
             >
               Показать ещё
             </button>
@@ -180,14 +180,14 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
         </>
       )}
 
-      <label className="flex items-start gap-3 rounded-md border border-ink-200 bg-parchment-100 p-4 mt-6 cursor-pointer">
+      <label className="flex items-start gap-3 rounded-md border border-powder-line bg-surface p-4 mt-6 cursor-pointer">
         <input
           type="checkbox"
           checked={notifyEnabled}
           onChange={(event) => userId && setNewLotNotificationsEnabled(userId, event.target.checked, true)}
-          className="mt-0.5 h-4 w-4 accent-current text-gold-500 shrink-0"
+          className="mt-0.5 h-4 w-4 accent-current text-bordeaux shrink-0"
         />
-        <span className="text-xs text-ink-700 leading-relaxed">
+        <span className="text-xs text-bordeaux leading-relaxed">
           Уведомлять о новых лотах в кофейнях
         </span>
       </label>
@@ -231,7 +231,7 @@ export function NotificationCenterPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink-900/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
       onClick={() => closeNotificationCenter()}
     >
       <div
@@ -242,15 +242,15 @@ export function NotificationCenterPanel() {
         aria-label="Уведомления"
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="w-full sm:max-w-md max-h-[90dvh] flex flex-col rounded-t-md sm:rounded-md bg-parchment-100 reveal-fade"
+        className="w-full sm:max-w-md max-h-[90dvh] flex flex-col rounded-t-md sm:rounded-md bg-surface reveal-fade"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 shrink-0">
-          <h2 className="font-display text-xl text-ink-900">Уведомления</h2>
+          <h2 className="font-display text-xl text-bordeaux">Уведомления</h2>
           <button
             type="button"
             onClick={() => closeNotificationCenter()}
             aria-label="Закрыть"
-            className="text-ink-400 text-2xl leading-none shrink-0 w-11 h-11 -mr-2 -mt-2 flex items-center justify-center"
+            className="text-bordeaux-dim text-2xl leading-none shrink-0 w-11 h-11 -mr-2 -mt-2 flex items-center justify-center"
           >
             ×
           </button>
@@ -263,7 +263,7 @@ export function NotificationCenterPanel() {
             aria-selected={activeTab === 'lots'}
             onClick={() => selectTab('lots')}
             className={`px-3 py-2 text-sm rounded-md transition-colors ${
-              activeTab === 'lots' ? 'bg-ink-900 text-parchment-100' : 'text-ink-500 hover:bg-parchment-300'
+              activeTab === 'lots' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:bg-powder-deep'
             }`}
           >
             Новые лоты
@@ -274,7 +274,7 @@ export function NotificationCenterPanel() {
             aria-selected={activeTab === 'events'}
             onClick={() => selectTab('events')}
             className={`px-3 py-2 text-sm rounded-md transition-colors ${
-              activeTab === 'events' ? 'bg-ink-900 text-parchment-100' : 'text-ink-500 hover:bg-parchment-300'
+              activeTab === 'events' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:bg-powder-deep'
             }`}
           >
             События
