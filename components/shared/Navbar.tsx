@@ -9,12 +9,16 @@ import type { ProfileRole } from '@/lib/types/database';
 import { EnthusiastFeedbackWidget } from './EnthusiastFeedbackWidget';
 import { NotificationBell, NotificationCenterPanel } from './NotificationCenter';
 import { InstallButton } from '@/components/pwa/InstallButton';
+import { useInstallState } from '@/lib/pwa/install';
 
 // Пункты меню — из navItemsFor (lib/auth/cabinet.ts): гость видит только общее,
 // вошедший — пункты своей роли и «Выйти». Состояние входа — только серверная
 // сессия (app/(site)/layout.tsx), не данные гостя в браузере.
 export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // standalone — чтобы второй мобильный ряд не оставлял пустой отступ,
+  // когда кнопка установки не рендерится (приложение уже установлено).
+  const { standalone } = useInstallState();
   // GAP 1 (docs/reports/IDENTITY_SESSION_CONTINUITY_IMPLEMENTATION.md) — "Log in" is
   // reachable from every (site) page, including the Public Passport, but
   // used to always drop the guest's return context (no `next`). A guest
@@ -52,11 +56,19 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
     // панели карты (z до 1000) держим внутри .leaflet-container через
     // z-index: 0 в globals.css — иначе тайлы/маркеры рисовались бы поверх
     // шапки. На мобиле — компактная высота (py-2.5), чипса «Купить зерно
-    // домой» остаётся на месте.
+    // Мобильная шапка (<md) — ДВА ряда: ряд 1 — логотип | «Купить зерно» |
+    // колокольчик | ☰ (как до PWA-кнопки), ряд 2 — чип «Установить» под
+    // логотипом, по левому краю (решение владельца: не наезжать на ☰ на
+    // узких вьюпортах вместо пиксельной подгонки впритык). Десктоп (≥md) —
+    // один ряд, кнопка установки в ряду после чипса, без изменений.
+    // Высота выросла — осознанно; scroll-padding-top в globals.css
+    // синхронизирован под двухрядную высоту.
     <header className="sticky top-0 z-40 bg-surface px-3 sm:px-6 py-2.5 md:py-4
                        border-b border-powder-line shadow-[0_1px_4px_rgba(114,47,55,0.08)]">
-      <div className="flex items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* Ряд 1: min-gap между кластерами задан структурно (gap-4), а не
+          подгонкой — justify-between добавляет свободное место сверх него. */}
+      <div className="flex items-center justify-between gap-4 md:gap-3">
+        <div className="flex items-center gap-4 md:gap-3 min-w-0">
           <Link
             href="/"
             className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body shrink-0 leading-[1.35]"
@@ -73,20 +85,27 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             href="https://xocoffee.ru"
             target="_blank"
             rel="noopener noreferrer"
-            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5
+            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5
                        text-[11px] sm:text-xs font-body font-medium text-bordeaux whitespace-nowrap"
           >
             🛍 Купить зерно домой
           </a>
-          {/* Постоянная точка входа установки PWA — видна всегда (кроме
-              standalone), в любом браузере; сценарии тапа — в компоненте. */}
-          <InstallButton />
+          {/* Постоянная точка входа установки PWA — в ряду только на десктопе
+              (на мобильном живёт во втором ряду ниже). */}
+          <div className="hidden md:block">
+            <InstallButton />
+          </div>
         </div>
 
-        {/* Правая часть — на всех ширинах: колокольчик уведомлений
-            (вошедший энтузиаст) и ☰, открывающее единое меню. */}
-        <div className="flex items-center gap-1 shrink-0">
-          <NotificationBell />
+        {/* Правая часть ряда 1. На мобильном (<md) колокольчик живёт во
+            втором ряду: ряд 1 = логотип | чип | бургер физически не вмещает
+            четыре контрола на 320px без наложений (даже до PWA не вмещал),
+            а перенос — структурное решение без подгонки впритык. Десктоп
+            (≥md) — как всегда: колокольчик и ☰ в ряду. */}
+        <div className="flex items-center gap-2 md:gap-1 shrink-0">
+          <div className="hidden md:block">
+            <NotificationBell />
+          </div>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -103,6 +122,19 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
           </button>
         </div>
       </div>
+
+      {/* Мобильный второй ряд: чип «Установить» под логотипом, по левому
+          краю (решение владельца); у вошедшего сюда же переносится
+          колокольчик — справа. Не рендерим пустую строку, когда ряд нечего
+          показать (standalone без сессии). */}
+      {(!standalone || session) && (
+        <div className="mt-2 flex md:hidden items-center justify-between gap-4">
+          {!standalone && <InstallButton />}
+          {/* ml-auto: когда в ряду один только колокольник (standalone у
+              вошедшего), justify-between не прижимает его вправо. */}
+          {session && <NotificationBell className="ml-auto" />}
+        </div>
+      )}
 
       {/* Выпадающее меню — поверх контента страницы, но внутри контекста
           шапки (ниже модалок z-50). Бэкдроп ловит клик вне меню. */}
