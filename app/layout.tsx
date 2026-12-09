@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fraunces, Inter, IBM_Plex_Mono } from 'next/font/google';
 import { DevRoleSwitcher } from '@/components/dev/DevRoleSwitcher';
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
 import './globals.css';
 
 const display = Fraunces({
@@ -25,6 +26,19 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'Coffee Passport',
   description: 'Scan coffee. Remember what you drink. Build your personal coffee taste.',
+  // PWA: иконки берутся из file-conventions app/icon.svg + app/apple-icon.png,
+  // манифест — из app/manifest.ts. appleWebApp включает режим «как приложение»
+  // на iOS (standalone без адресной строки).
+  appleWebApp: {
+    capable: true,
+    title: 'Кофейный паспорт',
+    statusBarStyle: 'default',
+  },
+};
+
+// theme_color — бордо #722F37 (рамка окна standalone/сплэш; см. app/manifest.ts).
+export const viewport: Viewport = {
+  themeColor: '#722F37',
 };
 
 // Deliberately minimal: fonts + shell only. The auth-aware Navbar lives in
@@ -40,6 +54,7 @@ export default function RootLayout({
       <body>
         {children}
         {process.env.NEXT_PUBLIC_PILOT_DEMO_ENABLED === 'true' && <DevRoleSwitcher />}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
