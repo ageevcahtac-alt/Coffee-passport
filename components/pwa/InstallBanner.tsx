@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { promptInstall, useInstallState } from '@/lib/pwa/install';
 
 // Баннер «Установить на телефон». Две ветки:
@@ -19,6 +19,21 @@ const SESSION_KEY = 'cp-pwa-install-shown';
 export function InstallBanner() {
   const { deferred, standalone, ios } = useInstallState();
   const [visible, setVisible] = useState(false);
+  // Для отлова перехода deferred: non-null → null (установка запущена из
+  // другой точки входа — например, кнопки в Navbar): баннер без своей кнопки
+  // больше не имеет смысла и не должен переключаться на чужую инструкцию.
+  const hadDeferred = useRef(false);
+
+  useEffect(() => {
+    if (deferred) hadDeferred.current = true;
+    else if (hadDeferred.current) {
+      hadDeferred.current = false;
+      if (visible) {
+        setVisible(false);
+        window.sessionStorage.setItem(SESSION_KEY, '1');
+      }
+    }
+  }, [deferred, visible]);
 
   useEffect(() => {
     if (standalone) return;

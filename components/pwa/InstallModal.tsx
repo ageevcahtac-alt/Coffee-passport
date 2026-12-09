@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 // Модалка-инструкция по установке. Показываем, когда нативного диалога нет:
 //  • 'ios' — iOS/iPadOS: «Поделиться» → «На экран "Домой"»;
@@ -9,18 +10,48 @@ import { useEffect } from 'react';
 //    главный экран» / «Установить приложение», с советом открыть сайт в
 //    Chrome/Safari, если пункта нет.
 // Закрытие: крестик, клик по фону, Esc. Палитра — только токены @theme.
+// Портал в body: шапка имеет свой stacking context (z-40), без портала
+// модалка не поднялась бы выше InstallBanner (z-50). Фокус переводится в
+// диалог и удерживается (Tab/Shift+Tab ходят по кругу), при закрытии
+// возвращается на вызвавший элемент.
 export type InstallModalVariant = 'ios' | 'generic';
 
 export function InstallModal({ variant, onClose }: { variant: InstallModalVariant; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    const dialog = dialogRef.current;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialog?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusables = dialog.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus?.();
+    };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
       role="dialog"
@@ -28,7 +59,11 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
       aria-label="Как установить приложение"
     >
       <div className="absolute inset-0 bg-bordeaux/40" aria-hidden="true" onClick={onClose} />
-      <div className="relative w-full sm:max-w-sm rounded-xl border border-surface-line bg-surface shadow-[0_8px_24px_-8px_rgba(114,47,55,0.35)] p-5 reveal-fade">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full sm:max-w-sm rounded-xl border border-surface-line bg-surface shadow-[0_8px_24px_-8px_rgba(114,47,55,0.35)] p-5 reveal-fade outline-none"
+      >
         <div className="flex items-start gap-3">
           <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="rounded-lg shrink-0" />
           <div className="min-w-0 flex-1">
@@ -73,6 +108,7 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
