@@ -20,3 +20,11 @@ export function isPureChrome(userAgent: string): boolean {
 export function isAndroid(userAgent: string): boolean {
   return /android/i.test(userAgent);
 }
+
+// Android intent: открывает паспорт в Chrome, где установка — в один тап.
+// action=VIEW + package: целевой браузер именно Chrome; S.browser_fallback_url —
+// если Chrome не установлен, intent откроет сам сайт в текущем браузере.
+// Строка фиксирована решением владельца — формат проверен unit-тестом.
+export const CHROME_INSTALL_INTENT_URL =
+  'intent://coffeepassport.ru/#Intent;scheme=https;action=android.intent.action.VIEW;' +
+  'package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fcoffeepassport.ru;end';

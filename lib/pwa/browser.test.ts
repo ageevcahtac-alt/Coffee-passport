@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAndroid, isPureChrome } from './browser';
+import { CHROME_INSTALL_INTENT_URL, isAndroid, isPureChrome } from './browser';
 
 // Реальные срезы UA боевых браузеров: развилка модалки установки решается
 // по ним, ошибка в детекте = не тот вариант инструкции у живого пользователя.
@@ -56,6 +56,23 @@ describe('isPureChrome', () => {
         'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.0.0'
       )
     ).toBe(false);
+  });
+});
+
+describe('CHROME_INSTALL_INTENT_URL', () => {
+  it('формат intent зафиксирован решением владельца', () => {
+    expect(CHROME_INSTALL_INTENT_URL).toBe(
+      'intent://coffeepassport.ru/#Intent;scheme=https;action=android.intent.action.VIEW;' +
+        'package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fcoffeepassport.ru;end'
+    );
+  });
+
+  it('содержит хост, пакет Chrome и URL фолбэка на наш домен', () => {
+    expect(CHROME_INSTALL_INTENT_URL).toContain('intent://coffeepassport.ru/');
+    expect(CHROME_INSTALL_INTENT_URL).toContain('package=com.android.chrome');
+    expect(CHROME_INSTALL_INTENT_URL).toContain(
+      'S.browser_fallback_url=https%3A%2F%2Fcoffeepassport.ru'
+    );
   });
 });
 
