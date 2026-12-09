@@ -10,7 +10,10 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Кофейный паспорт',
-    short_name: 'Паспорт',
+    // Решение владельца: подпись иконки на рабочем столе — полное «Кофейный
+    // паспорт», не сокращение (на Android/iOS короткое имя обрезалось бы
+    // неоднозначно «Паспорт» без контекста кофе).
+    short_name: 'Кофейный паспорт',
     description: 'Сканируй кофе. Запоминай, что пьёшь. Собери личный вкус.',
     lang: 'ru',
     dir: 'ltr',
