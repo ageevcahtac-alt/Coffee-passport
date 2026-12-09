@@ -87,7 +87,7 @@ export function CustomCoffeeForm({
               // eslint-disable-next-line @next/next/no-img-element -- data: URL, not a Next-optimizable local asset
               <img src={photoUrl} alt="Фото пачки" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-xs text-bordeaux-mute">Нет фото</span>
+              <span className="text-xs text-bordeaux-dim">Нет фото</span>
             )}
           </div>
           <div className="flex flex-col gap-2">

@@ -40,7 +40,7 @@ export function ReviewReplyThread({
   return (
     <div className="mt-3 pt-3 border-t border-powder-line">
       {loading ? (
-        <p className="text-xs text-bordeaux-mute mb-2">Загрузка ответов…</p>
+        <p className="text-xs text-bordeaux-dim mb-2">Загрузка ответов…</p>
       ) : replies.length > 0 ? (
         <div className="flex flex-col gap-2 mb-2">
           {replies.map((reply) => (

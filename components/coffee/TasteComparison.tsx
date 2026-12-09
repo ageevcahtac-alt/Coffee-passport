@@ -130,13 +130,13 @@ export function TasteComparison({
                   <div className="flex flex-col gap-3">
                     {comparison.guestOnly.length > 0 && (
                       <div>
-                        <p className="text-[11px] text-bordeaux-mute mb-1">У вас</p>
+                        <p className="text-[11px] text-bordeaux-dim mb-1">У вас</p>
                         <DescriptorTags descriptors={comparison.guestOnly} />
                       </div>
                     )}
                     {comparison.referenceOnly.length > 0 && (
                       <div>
-                        <p className="text-[11px] text-bordeaux-mute mb-1">В профиле лота</p>
+                        <p className="text-[11px] text-bordeaux-dim mb-1">В профиле лота</p>
                         <DescriptorTags descriptors={comparison.referenceOnly} />
                       </div>
                     )}

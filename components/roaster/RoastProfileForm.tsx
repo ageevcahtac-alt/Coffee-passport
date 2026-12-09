@@ -178,7 +178,7 @@ export function RoastProfileForm({
           </label>
           <input id="rp-agtron" type="number" step="1" min="25" max="95" value={form.agtronNumber}
             onChange={(e) => update('agtronNumber', e.target.value)} placeholder="58" className={fieldClasses} />
-          <p className="text-xs text-bordeaux-mute mt-1.5">
+          <p className="text-xs text-bordeaux-dim mt-1.5">
             Показывается гостям на визуальной шкале «светлая ↔ тёмная» в карточке лота.
           </p>
         </div>
@@ -259,7 +259,7 @@ export function RoastProfileForm({
                         className="w-16 rounded border border-powder-line bg-surface px-2 py-1" />
                     </td>
                     <td className="py-1">
-                      <button type="button" onClick={() => removePoint(index)} className="text-bordeaux-mute hover:text-bordeaux">×</button>
+                      <button type="button" onClick={() => removePoint(index)} className="text-bordeaux-dim hover:text-bordeaux">×</button>
                     </td>
                   </tr>
                 ))}

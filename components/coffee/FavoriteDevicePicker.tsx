@@ -92,7 +92,7 @@ export function FavoriteDevicePicker({
             <textarea id="device-description" rows={2} value={newDescription} onChange={(e) => setNewDescription(e.target.value)}
               placeholder="Плоское дно, спиральные рёбра для равномерной экстракции…" className={fieldClasses} />
             {!newDescription.trim() && (
-              <p className="text-xs text-bordeaux-mute mt-1.5">Без описания сохранить нельзя.</p>
+              <p className="text-xs text-bordeaux-dim mt-1.5">Без описания сохранить нельзя.</p>
             )}
           </div>
           <div className="flex gap-3">
@@ -105,7 +105,7 @@ export function FavoriteDevicePicker({
               Добавить
             </button>
           </div>
-          <p className="text-xs text-bordeaux-mute">
+          <p className="text-xs text-bordeaux-dim">
             Новый девайс появится в вашем списке сразу; в общий каталог платформы он попадёт после одобрения обжарщиком или администратором.
           </p>
         </div>

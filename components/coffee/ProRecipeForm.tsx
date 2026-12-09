@@ -262,7 +262,7 @@ export function ProRecipeForm({
         </label>
         <input id="pr-measured-tds" type="number" step="0.01" min="0" value={form.measuredTds}
           onChange={(e) => update('measuredTds', e.target.value)} placeholder="1.35" className={fieldClasses} />
-        <p className="text-xs text-bordeaux-mute mt-1.5">
+        <p className="text-xs text-bordeaux-dim mt-1.5">
           Крепость сваренной чашки — не путать с TDS воды ниже. Включает график экстракции на карточке рецепта.
         </p>
       </div>

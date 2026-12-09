@@ -69,7 +69,7 @@ export function CommunityHighlights({
                     )}
                   </div>
                   <p className="text-xs text-bordeaux-dim mb-1">{device.description}</p>
-                  <p className="text-[11px] text-bordeaux-mute">
+                  <p className="text-[11px] text-bordeaux-dim">
                     {device.submittedByName} · {formatTastingDate(device.createdAt)}
                   </p>
                 </div>

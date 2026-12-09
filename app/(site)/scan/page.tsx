@@ -83,7 +83,7 @@ export default function ScanPage() {
       </form>
 
       {demoLot && (
-        <p className="text-xs text-bordeaux-mute mt-6">
+        <p className="text-xs text-bordeaux-dim mt-6">
           Демо: попробуйте код{' '}
           <Link href={`/passport/${demoLot.id}`} className="underline underline-offset-2">
             {demoLot.id}

@@ -143,7 +143,7 @@ export function LotDetailModal({
             </span>
           )}
           {lot.process && <span className="data-value text-[11px] text-bordeaux-dim">{lot.process}</span>}
-          <span className="data-value text-[11px] text-bordeaux-mute">{lot.id}</span>
+          <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
         </div>
 
         {discontinuedByRoaster && (

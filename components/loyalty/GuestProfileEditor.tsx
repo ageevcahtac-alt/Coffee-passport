@@ -119,7 +119,7 @@ export function GuestProfileEditor({
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-1">Профиль</p>
             <p className="text-sm text-bordeaux truncate">
-              {nameLine || <span className="text-bordeaux-mute">Как к вам обращаться?</span>}
+              {nameLine || <span className="text-bordeaux-dim">Как к вам обращаться?</span>}
               {profile?.favoriteDrink?.trim() && (
                 <span className="text-bordeaux-dim"> · {profile.favoriteDrink.trim()}</span>
               )}

@@ -309,7 +309,7 @@ function LotRow({
           {ROAST_TYPE_LABELS[lot.roastType]}
         </span>
         <span className="data-value text-[11px] text-bordeaux-dim">{lot.cropYear}</span>
-        <span className="data-value text-[11px] text-bordeaux-mute">{lot.id}</span>
+        <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
         {!lot.inRoasterCatalog && (
           <span
             className="rounded-full border border-dashed border-bordeaux-mute bg-surface

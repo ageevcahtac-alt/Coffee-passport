@@ -135,7 +135,7 @@ export default function AdminEventsPage() {
                   </p>
                 </div>
                 {event.source !== 'manual' && (
-                  <span className="text-[10px] uppercase tracking-widest2 text-bordeaux-mute shrink-0">
+                  <span className="text-[10px] uppercase tracking-widest2 text-bordeaux-dim shrink-0">
                     {event.source}
                   </span>
                 )}

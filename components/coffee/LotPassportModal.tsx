@@ -151,7 +151,7 @@ export function LotPassportModal({
           </button>
         </div>
 
-        <p className="text-xs text-bordeaux-mute mb-6">
+        <p className="text-xs text-bordeaux-dim mb-6">
           Эталонный профиль обжарщика и ваш личный опыт — листайте свайпом или переключайте вкладками
         </p>
 

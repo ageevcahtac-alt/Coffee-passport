@@ -61,7 +61,7 @@ export function TastingRecordCard({
         <p className="text-xs text-bordeaux-dim mb-3">{lot.descriptors.join(' · ')}</p>
       )}
 
-      <p className="text-xs text-bordeaux-mute">
+      <p className="text-xs text-bordeaux-dim">
         Попробовано {formatTastingDate(record.createdAt)} · урожай {lot.cropYear}
       </p>
     </button>

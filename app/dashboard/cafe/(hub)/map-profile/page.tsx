@@ -440,7 +440,7 @@ export default function CafeMapProfilePage() {
                     // eslint-disable-next-line @next/next/no-img-element -- data: URL / partner-supplied URL, not a Next-optimizable local asset
                     <img src={value} alt={`Фото ${slot}`} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-xs text-bordeaux-mute">Нет фото</span>
+                    <span className="text-xs text-bordeaux-dim">Нет фото</span>
                   )}
                 </div>
                 <label

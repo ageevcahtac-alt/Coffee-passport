@@ -197,7 +197,7 @@ function GuestReviewItem({ lot, checkin }: { lot: Lot; checkin: AnonymizedChecki
   return (
     <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-mute">Анонимный гость</p>
+        <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim">Анонимный гость</p>
         <StarRating value={checkin.rating} label={`Оценка кофе ${checkin.rating} из 5`} />
       </div>
       {checkin.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {checkin.liked}</p>}

@@ -81,7 +81,7 @@ function CoffeeFeedItem({ record }: { record: TastingRecord }) {
         <p className="text-sm text-bordeaux font-medium leading-tight">{lot.name}</p>
         <StarRating value={record.rating} label={`Оценка кофе ${record.rating} из 5`} />
       </div>
-      <p className="text-[11px] text-bordeaux-mute mb-1.5">👤 NoName · Анонимный гость</p>
+      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
       {record.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {record.liked}</p>}
       {record.disliked && <p className="text-xs text-bordeaux-dim mb-1">👎 {record.disliked}</p>}
       {record.note && <p className="text-xs text-bordeaux-dim mb-1">{record.note}</p>}
@@ -101,7 +101,7 @@ function ServiceFeedItem({ record }: { record: TastingRecord }) {
       <div className="flex items-start justify-between gap-3 mb-1.5">
         <StarRating value={record.baristaRating} label={`Оценка сервиса ${record.baristaRating} из 5`} />
       </div>
-      <p className="text-[11px] text-bordeaux-mute mb-1.5">👤 NoName · Анонимный гость</p>
+      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
       {record.baristaNote && <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote}</p>}
       <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>

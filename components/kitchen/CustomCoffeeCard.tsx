@@ -38,7 +38,7 @@ export function CustomCoffeeCard({
         )}
         {origin && <p className="text-sm text-bordeaux mt-2 truncate">{origin}</p>}
         {coffee.purchaseLocation && <p className="text-xs text-bordeaux-dim mt-1 truncate">📍 {coffee.purchaseLocation}</p>}
-        <p className="text-xs text-bordeaux-mute mt-3">
+        <p className="text-xs text-bordeaux-dim mt-3">
           {cuppingCount === 0 ? 'Ещё не оценено' : `Оценок: ${cuppingCount}`}
         </p>
       </div>

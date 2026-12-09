@@ -53,7 +53,7 @@ export function CuppingDetailModal({
           </button>
         </div>
 
-        <p className="text-xs text-bordeaux-mute mb-6">
+        <p className="text-xs text-bordeaux-dim mb-6">
           {formatDate(record.cuppingDate)}
           {record.location && ` · ${record.location}`}
         </p>
