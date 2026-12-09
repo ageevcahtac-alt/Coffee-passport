@@ -35,8 +35,8 @@ export function InstallButton() {
         type="button"
         onClick={onClick}
         title="Установить приложение на телефон"
-        className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5 rounded-full border border-powder-line
-                   bg-powder px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-body font-medium
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-powder-line
+                   bg-powder px-3 py-1.5 text-[11px] sm:text-xs font-body font-medium
                    text-bordeaux whitespace-nowrap hover:bg-powder-deep transition-colors"
       >
         {/* Знак приложения: бордо-печать + коралловое зерно (токены @theme) */}
@@ -53,8 +53,8 @@ export function InstallButton() {
             />
           </g>
         </svg>
-        <span className="hidden min-[360px]:inline sm:hidden">Установить</span>
-        <span className="hidden sm:inline">Установить приложение</span>
+        <span className="md:hidden">Установить</span>
+        <span className="hidden md:inline">Установить приложение</span>
       </button>
       {modal && <InstallModal variant={modal} onClose={() => setModal(null)} />}
     </>
