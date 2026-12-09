@@ -37,6 +37,9 @@ export function InstallBanner() {
     setIsIos(ios);
 
     const onPrompt = (event: Event) => {
+      // Повторное событие после отказа баннер не воскрешает: отказ помним
+      // в localStorage, а установленное приложение отсекается standalone-гардом.
+      if (window.localStorage.getItem(DISMISS_KEY) === '1') return;
       event.preventDefault(); // скрываем нативный мини-инфобар, показываем свой
       setDeferred(event as BeforeInstallPromptEvent);
       setVisible(true);
