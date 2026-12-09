@@ -5,23 +5,28 @@ import { promptInstall, useInstallState } from '@/lib/pwa/install';
 import { InstallModal, type InstallModalVariant } from './InstallModal';
 
 // Постоянная кнопка «Установить приложение» в шапке (рядом с «Купить зерно»).
-// Железобетонная точка входа: видна всегда и в любом браузере, кроме
-// standalone-режима (приложение уже установлено). По тапу:
+// Железобетонная точка входа: видна всегда и в любом браузере, кроме случаев,
+// когда приложение уже установлено: standalone-режим (display-mode) или
+// детект через getInstalledRelatedApps (сайт открыт в браузере вкладкой).
+// По тапу:
 //  • пойман нативный диалог (Chrome/Edge/Android) — сразу prompt();
-//  • иначе — инструкция для своего браузера (iOS — «Поделиться → На экран
-//    "Домой"», остальные — меню ⋮ → «Добавить на главный экран»).
+//  • иначе — инструкция для своего браузера: iOS — «Поделиться → На экран
+//    "Домой"»; чистый Chrome (событие подавлено после прошлого отказа) —
+//    строка «Меню браузера ⋮ → Установить приложение»; Android в не-Chrome
+//    браузере — intent-кнопка «Открыть в Chrome и установить»; остальные —
+//    меню ⋮ → «Добавить на главный экран».
 // Второстепенная кнопка: спокойнее магнита-CTA «Купить зерно» (пудровая,
 // без перелива). Никаких localStorage-скрытий — кнопка постоянная.
 export function InstallButton() {
-  const { deferred, standalone, ios } = useInstallState();
+  const { standalone, ios, installed, pureChrome, android } = useInstallState();
   const [modal, setModal] = useState<InstallModalVariant | null>(null);
 
-  if (standalone) return null;
+  if (standalone || installed) return null;
 
   const onClick = async () => {
     const outcome = await promptInstall();
     if (outcome) return; // нативный диалог ответил — инструкция не нужна
-    setModal(ios ? 'ios' : 'generic');
+    setModal(ios ? 'ios' : pureChrome ? 'chrome' : android ? 'android' : 'generic');
   };
 
   return (

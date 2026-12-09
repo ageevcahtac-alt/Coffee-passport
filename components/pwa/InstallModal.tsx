@@ -6,15 +6,24 @@ import { createPortal } from 'react-dom';
 
 // Модалка-инструкция по установке. Показываем, когда нативного диалога нет:
 //  • 'ios' — iOS/iPadOS: «Поделиться» → «На экран "Домой"»;
-//  • 'generic' — прочие браузеры (Яндекс и т.п.): меню (⋮) → «Добавить на
-//    главный экран» / «Установить приложение», с советом открыть сайт в
-//    Chrome/Safari, если пункта нет.
+//  • 'chrome' — чистый Chrome/Chromium, где beforeinstallprompt не пришёл
+//    (подавлено после прошлого отказа — редкость; «уже установлено» отсекается
+//    раньше, InstallButton тогда не рендерится): мы уже в Chrome, intent-кнопка
+//    бессмысленна — одна короткая строка «Меню браузера ⋮ → Установить…»;
+//  • 'android' — Android в НЕ-Chrome браузере (Яндекс и прочие Chromium-клоны):
+//    intent-кнопка открывает сайт в Chrome, где установка в один тап.
 // Закрытие: крестик, клик по фону, Esc. Палитра — только токены @theme.
 // Портал в body: шапка имеет свой stacking context (z-40), без портала
 // модалка не поднялась бы выше InstallBanner (z-50). Фокус переводится в
 // диалог и удерживается (Tab/Shift+Tab ходят по кругу), при закрытии
 // возвращается на вызвавший элемент.
-export type InstallModalVariant = 'ios' | 'generic';
+export type InstallModalVariant = 'ios' | 'chrome' | 'android' | 'generic';
+
+// Открывает coffeepassport.ru в Chrome на Android; если Chrome нет —
+// возврат на сам сайт в текущем браузере.
+const CHROME_INTENT_URL =
+  'intent://coffeepassport.ru#Intent;scheme=https;package=com.android.chrome;' +
+  'S.browser_fallback_url=https%3A%2F%2Fcoffeepassport.ru;end';
 
 export function InstallModal({ variant, onClose }: { variant: InstallModalVariant; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -101,6 +110,23 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
               <span>Нажмите «Добавить» — иконка появится на рабочем столе.</span>
             </li>
           </ol>
+        ) : variant === 'chrome' ? (
+          <p className="mt-4 text-sm text-bordeaux">
+            Меню браузера (<span aria-hidden="true">⋮</span>) → «Установить приложение».
+          </p>
+        ) : variant === 'android' ? (
+          <div className="mt-4 space-y-2.5 text-sm text-bordeaux">
+            <a
+              href={CHROME_INTENT_URL}
+              className="flex items-center justify-center rounded-md bg-coral-deep text-surface text-sm font-semibold px-4 py-2.5 hover:bg-coral-text transition-colors"
+            >
+              Открыть в Chrome и установить
+            </a>
+            <p className="text-xs text-bordeaux-dim">
+              Или через меню браузера (<span aria-hidden="true">⋮</span>) →
+              «Добавить на главный экран» / «Установить приложение».
+            </p>
+          </div>
         ) : (
           <div className="mt-4 space-y-2.5 text-sm text-bordeaux">
             <p>

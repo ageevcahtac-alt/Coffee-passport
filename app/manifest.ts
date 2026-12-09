@@ -21,6 +21,13 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     start_url: '/',
     scope: '/',
+    // Детект «уже установлено» через navigator.getInstalledRelatedApps():
+    // Chrome сверяет эту запись с установленными webapp-приложениями — если
+    // совпало, beforeinstallprompt не придёт никогда (это норма, не отказ).
+    // url — публичный адрес манифеста на проде.
+    related_applications: [
+      { platform: 'webapp', url: 'https://coffeepassport.ru/manifest.webmanifest' },
+    ],
     background_color: '#F7EDE8',
     theme_color: '#722F37',
     icons: [
