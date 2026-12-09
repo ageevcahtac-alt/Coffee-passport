@@ -57,8 +57,10 @@
 html {
   scroll-behavior: smooth;
   /* Якорные переходы не должны прятать цель под липкой шапкой
-     (components/shared/Navbar.tsx): её высота ≈55–70px, 4.5rem — с запасом. */
-  scroll-padding-top: 4.5rem;
+     (components/shared/Navbar.tsx). Мобильная шапка двухрядная: логотип-ряд
+     (~36px) + ряд «Установить» (~32px) + отступ и паддинги ≈ 95–100px,
+     6.5rem — с запасом; десктопная однорядная (~60px) тоже покрыта. */
+  scroll-padding-top: 6.5rem;
 }
 
 body {
