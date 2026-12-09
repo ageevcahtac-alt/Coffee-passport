@@ -130,7 +130,9 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
       {(!standalone || session) && (
         <div className="mt-2 flex md:hidden items-center justify-between gap-4">
           {!standalone && <InstallButton />}
-          {session && <NotificationBell />}
+          {/* ml-auto: когда в ряду один только колокольник (standalone у
+              вошедшего), justify-between не прижимает его вправо. */}
+          {session && <NotificationBell className="ml-auto" />}
         </div>
       )}
 
