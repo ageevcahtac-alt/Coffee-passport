@@ -3,18 +3,25 @@
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { CHROME_INSTALL_INTENT_URL } from '@/lib/pwa/browser';
 
 // Модалка-инструкция по установке. Показываем, когда нативного диалога нет:
 //  • 'ios' — iOS/iPadOS: «Поделиться» → «На экран "Домой"»;
-//  • 'generic' — прочие браузеры (Яндекс и т.п.): меню (⋮) → «Добавить на
-//    главный экран» / «Установить приложение», с советом открыть сайт в
-//    Chrome/Safari, если пункта нет.
+//  • 'chrome' — чистый Chrome/Chromium, где beforeinstallprompt не пришёл
+//    (подавлено после прошлого отказа — редкость; «уже установлено» отсекается
+//    раньше, InstallButton тогда не рендерится): мы уже в Chrome, intent-кнопка
+//    бессмысленна — одна короткая строка «Меню браузера ⋮ → Установить…»;
+//  • 'android' — Android в НЕ-Chrome браузере (Яндекс и прочие Chromium-клоны):
+//    action-модалка — главная кнопка открывает паспорт в Chrome (там установка
+//    в один тап), ручная инструкция спрятана в <details>;
+//  • 'generic' — остальное без нативного диалога (десктоп Firefox и т.п.):
+//    intent на десктопе не работает — только текстовая инструкция.
 // Закрытие: крестик, клик по фону, Esc. Палитра — только токены @theme.
 // Портал в body: шапка имеет свой stacking context (z-40), без портала
 // модалка не поднялась бы выше InstallBanner (z-50). Фокус переводится в
 // диалог и удерживается (Tab/Shift+Tab ходят по кругу), при закрытии
 // возвращается на вызвавший элемент.
-export type InstallModalVariant = 'ios' | 'generic';
+export type InstallModalVariant = 'ios' | 'chrome' | 'android' | 'generic';
 
 export function InstallModal({ variant, onClose }: { variant: InstallModalVariant; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -31,7 +38,7 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
       }
       if (event.key !== 'Tab' || !dialog) return;
       const focusables = dialog.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'
       );
       if (focusables.length === 0) return;
       const first = focusables[0];
@@ -101,6 +108,29 @@ export function InstallModal({ variant, onClose }: { variant: InstallModalVarian
               <span>Нажмите «Добавить» — иконка появится на рабочем столе.</span>
             </li>
           </ol>
+        ) : variant === 'chrome' ? (
+          <p className="mt-4 text-sm text-bordeaux">
+            Меню браузера (<span aria-hidden="true">⋮</span>) → «Установить приложение».
+          </p>
+        ) : variant === 'android' ? (
+          <div className="mt-4 space-y-2.5 text-sm text-bordeaux">
+            <a
+              href={CHROME_INSTALL_INTENT_URL}
+              className="flex items-center justify-center rounded-md bg-coral-deep text-surface text-sm font-semibold px-4 py-2.5 hover:bg-coral-text transition-colors"
+            >
+              Открыть в Chrome и установить
+            </a>
+            <p className="text-xs text-bordeaux-dim">Chrome откроет паспорт — там установка в один тап.</p>
+            <details className="text-xs text-bordeaux-dim">
+              <summary className="cursor-pointer select-none hover:text-bordeaux transition-colors">
+                Нет Chrome? Другой способ
+              </summary>
+              <p className="mt-1.5">
+                Откройте меню браузера (<span aria-hidden="true">⋮</span>) и выберите
+                «Добавить на главный экран» или «Установить приложение».
+              </p>
+            </details>
+          </div>
         ) : (
           <div className="mt-4 space-y-2.5 text-sm text-bordeaux">
             <p>
