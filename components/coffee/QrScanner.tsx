@@ -150,19 +150,19 @@ export function QrScanner({
   if (state === 'error') {
     return (
       <div
-        className="aspect-[3/2] w-full rounded-md border border-dashed border-bordeaux-mute
+        className="aspect-[3/2] w-full rounded-md border border-dashed border-ink-mute
                    bg-powder flex flex-col items-center justify-center gap-2 px-6 text-center"
       >
         <span className="text-3xl" aria-hidden="true">
           ⚠
         </span>
-        <p className="text-xs text-bordeaux-dim">{errorMessage}</p>
+        <p className="text-xs text-ink-dim">{errorMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className="relative aspect-[3/2] w-full rounded-md overflow-hidden bg-bordeaux">
+    <div className="relative aspect-[3/2] w-full rounded-md overflow-hidden bg-ink">
       <video
         ref={videoRef}
         playsInline
@@ -172,7 +172,7 @@ export function QrScanner({
       />
       <canvas ref={canvasRef} className="hidden" />
       {state === 'starting' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-bordeaux/40">
+        <div className="absolute inset-0 flex items-center justify-center bg-ink/40">
           <p className="text-xs text-surface">Открываем камеру…</p>
         </div>
       )}

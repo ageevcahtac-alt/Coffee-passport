@@ -79,9 +79,9 @@ export default function CafeTeamPage() {
           <button
             type="button"
             onClick={() => startAdding()}
-            className="inline-flex items-center justify-center rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-5 py-3
-                       hover:bg-bordeaux-deep transition-colors shrink-0"
+                       hover:bg-coral-cta-hover transition-colors shrink-0"
           >
             + Добавить сотрудника
           </button>
@@ -98,7 +98,7 @@ export default function CafeTeamPage() {
       )}
 
       {message && (
-        <p role="status" className="mb-6 text-sm text-bordeaux">
+        <p role="status" className="mb-6 text-sm text-ink">
           {message}
         </p>
       )}
@@ -109,9 +109,9 @@ export default function CafeTeamPage() {
           {loadError}
         </p>
       ) : accounts === null ? (
-        <p className="text-sm text-bordeaux-dim mb-10">Загружаем…</p>
+        <p className="text-sm text-ink-dim mb-10">Загружаем…</p>
       ) : accounts.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim mb-10">Учёток пока нет. Нажмите «+ Добавить сотрудника».</p>
+        <p className="text-sm text-ink-dim mb-10">Учёток пока нет. Нажмите «+ Добавить сотрудника».</p>
       ) : (
         <BaristaAccountsList accounts={accounts} ratings={ratings} onChanged={handleChanged} />
       )}
@@ -127,12 +127,12 @@ export default function CafeTeamPage() {
                 <div key={member.id} className="flex flex-col gap-2">
                   <StaffCard member={member} averageRating={rating?.average ?? 0} ratingCount={rating?.count ?? 0} />
                   {browserOnly && (
-                    <div className="text-center text-xs text-bordeaux-dim">
+                    <div className="text-center text-xs text-ink-dim">
                       <p>Сохранено только в этом браузере.</p>
                       <button
                         type="button"
                         onClick={() => startAdding(member.name)}
-                        className="mt-1 text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                        className="mt-1 text-ink underline underline-offset-2 hover:text-ink"
                       >
                         Создать учётку
                       </button>

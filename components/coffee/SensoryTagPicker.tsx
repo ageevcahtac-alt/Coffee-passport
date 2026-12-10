@@ -70,17 +70,17 @@ export function SensoryTagPicker({
               aria-expanded={hasSubOptions ? isExpanded : undefined}
               className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                           ${active
-                            ? 'border-coral bg-coral-light/10 text-bordeaux'
-                            : 'border-powder-line bg-surface text-bordeaux'}`}
+                            ? 'border-coral bg-coral-light/10 text-ink'
+                            : 'border-powder-line bg-surface text-ink'}`}
             >
               {tag.label}
               {hasSubOptions && (
-                <span className="ml-1.5 text-[10px] text-bordeaux-dim align-middle">
+                <span className="ml-1.5 text-[10px] text-ink-dim align-middle">
                   {isExpanded ? '▲' : '▼'}
                 </span>
               )}
               {selectedSubs.length > 0 && (
-                <span className="data-value ml-1.5 text-[10px] text-bordeaux align-middle">
+                <span className="data-value ml-1.5 text-[10px] text-ink align-middle">
                   {selectedSubs.length}
                 </span>
               )}
@@ -97,8 +97,8 @@ export function SensoryTagPicker({
                       onClick={() => toggleSubDescriptor(tag.id, sub)}
                       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
                                   ${subSelected
-                                    ? 'text-bordeaux'
-                                    : 'border-powder-line bg-powder text-bordeaux-dim'}`}
+                                    ? 'text-ink'
+                                    : 'border-powder-line bg-powder text-ink-dim'}`}
                       style={
                         subSelected
                           ? { borderColor: '#FF6F61', backgroundColor: 'rgba(255,111,97,0.18)' }

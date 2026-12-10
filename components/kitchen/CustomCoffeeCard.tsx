@@ -32,13 +32,13 @@ export function CustomCoffeeCard({
         )}
       </div>
       <div className="p-4">
-        <h3 className="font-display text-lg text-bordeaux leading-tight truncate">{coffee.lotName}</h3>
+        <h3 className="font-display text-lg text-ink leading-tight truncate">{coffee.lotName}</h3>
         {coffee.roasterName && (
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1 truncate">{coffee.roasterName}</p>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1 truncate">{coffee.roasterName}</p>
         )}
-        {origin && <p className="text-sm text-bordeaux mt-2 truncate">{origin}</p>}
-        {coffee.purchaseLocation && <p className="text-xs text-bordeaux-dim mt-1 truncate">📍 {coffee.purchaseLocation}</p>}
-        <p className="text-xs text-bordeaux-dim mt-3">
+        {origin && <p className="text-sm text-ink mt-2 truncate">{origin}</p>}
+        {coffee.purchaseLocation && <p className="text-xs text-ink-dim mt-1 truncate">📍 {coffee.purchaseLocation}</p>}
+        <p className="text-xs text-ink-dim mt-3">
           {cuppingCount === 0 ? 'Ещё не оценено' : `Оценок: ${cuppingCount}`}
         </p>
       </div>

@@ -44,13 +44,13 @@ function MyRatingPanel({
                     type="button"
                     onClick={() => onOpenRecord(record)}
                     className="w-full flex items-center justify-between gap-3 text-left
-                               text-sm text-bordeaux hover:text-bordeaux"
+                               text-sm text-ink hover:text-ink"
                   >
                     <span>
                       {shop?.name ?? record.coffeeShopId}
                       {shop?.city ? ` · ${shop.city}` : ''}
                     </span>
-                    <span className="data-value text-xs text-bordeaux-dim shrink-0">
+                    <span className="data-value text-xs text-ink-dim shrink-0">
                       {formatTastingDate(record.createdAt)}
                     </span>
                   </button>
@@ -123,7 +123,7 @@ export function LotPassportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -136,8 +136,8 @@ export function LotPassportModal({
       >
         <div className="flex items-start justify-between gap-4 mb-1">
           <div>
-            <h2 className="font-display text-2xl text-bordeaux leading-tight">{lot.name}</h2>
-            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
+            <h2 className="font-display text-2xl text-ink leading-tight">{lot.name}</h2>
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">
               {roaster?.name ?? 'Обжарщик'}
             </p>
           </div>
@@ -145,13 +145,13 @@ export function LotPassportModal({
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
         </div>
 
-        <p className="text-xs text-bordeaux-dim mb-6">
+        <p className="text-xs text-ink-dim mb-6">
           Эталонный профиль обжарщика и ваш личный опыт — листайте свайпом или переключайте вкладками
         </p>
 

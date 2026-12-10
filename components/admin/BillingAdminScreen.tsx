@@ -21,18 +21,18 @@ import {
 import type { PartnerInvoiceStatusViewRow, PartnerProfileKindDb, PartnerProfileRow } from '@/lib/types/database';
 
 const buttonClasses =
-  'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +
-  'font-medium text-xs px-3 py-2 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md bg-coral-cta text-surface font-body ' +
+  'font-medium text-xs px-3 py-2 hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const ghostButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-powder-line text-bordeaux font-body ' +
+  'inline-flex items-center justify-center rounded-md border border-powder-line text-ink font-body ' +
   'text-xs px-3 py-2 hover:border-coral transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const STATUS_BADGE_CLASSES: Record<PartnerInvoiceStatusViewRow['effective_status'], string> = {
-  issued: 'border-bordeaux-mute bg-surface text-bordeaux',
-  paid: 'border-coral bg-coral-light/10 text-bordeaux',
+  issued: 'border-ink-mute bg-surface text-ink',
+  paid: 'border-coral bg-coral-light/10 text-ink',
   overdue: 'border-error bg-error/10 text-error',
-  cancelled: 'border-powder-line bg-surface text-bordeaux-dim line-through',
+  cancelled: 'border-powder-line bg-surface text-ink-dim line-through',
 };
 
 type KindFilter = 'all' | PartnerProfileKindDb;
@@ -130,7 +130,7 @@ export function BillingAdminScreen() {
   }
 
   if (!loaded) {
-    return <p className="text-sm text-bordeaux-dim">Загрузка счетов…</p>;
+    return <p className="text-sm text-ink-dim">Загрузка счетов…</p>;
   }
 
   return (
@@ -147,8 +147,8 @@ export function BillingAdminScreen() {
               onClick={() => setKindFilter(value)}
               className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                 kindFilter === value
-                  ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                  : 'border-powder-line text-bordeaux-dim'
+                  ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                  : 'border-powder-line text-ink-dim'
               }`}
             >
               {value === 'all' ? 'Все' : value === 'cafe' ? 'Кофейни' : 'Обжарщики'}
@@ -157,7 +157,7 @@ export function BillingAdminScreen() {
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-bordeaux">
+      <label className="flex items-center gap-2 text-xs text-ink">
         <input
           type="checkbox"
           checked={onlyDebtors}
@@ -167,7 +167,7 @@ export function BillingAdminScreen() {
         Только должники (выставлен / просрочен)
       </label>
 
-      {topMessage && <p className="text-xs text-bordeaux">{topMessage}</p>}
+      {topMessage && <p className="text-xs text-ink">{topMessage}</p>}
       {topError && <p className="text-xs text-error">{topError}</p>}
       {loadError && (
         <p className="rounded-md border border-error bg-error/10 px-4 py-3 text-xs text-error">
@@ -176,7 +176,7 @@ export function BillingAdminScreen() {
       )}
 
       <div className="flex flex-col gap-3">
-        {visiblePartners.length === 0 && <p className="text-sm text-bordeaux-dim">Партнёров по выбранному фильтру нет.</p>}
+        {visiblePartners.length === 0 && <p className="text-sm text-ink-dim">Партнёров по выбранному фильтру нет.</p>}
         {visiblePartners.map((partner) => {
           const rows = invoicesByPartner.get(partner.key) ?? [];
           const current = rows.find((row) => row.period === period) ?? null;
@@ -185,12 +185,12 @@ export function BillingAdminScreen() {
           return (
             <div key={partner.key} className="rounded-md border border-powder-line bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <h3 className="font-display text-base text-bordeaux leading-tight flex-1">{partner.name}</h3>
-                <span className="data-value text-[11px] text-bordeaux-dim">
+                <h3 className="font-display text-base text-ink leading-tight flex-1">{partner.name}</h3>
+                <span className="data-value text-[11px] text-ink-dim">
                   {partner.kind === 'cafe' ? 'кофейня' : 'обжарщик'}
                 </span>
                 {own && (
-                  <span className="rounded-full border border-coral bg-coral-light/10 px-2.5 py-0.5 text-[11px] text-bordeaux">
+                  <span className="rounded-full border border-coral bg-coral-light/10 px-2.5 py-0.5 text-[11px] text-ink">
                     собственная точка
                   </span>
                 )}
@@ -201,7 +201,7 @@ export function BillingAdminScreen() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-bordeaux mb-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink mb-3">
                 {current ? (
                   <>
                     <span>
@@ -210,13 +210,13 @@ export function BillingAdminScreen() {
                     <span className={`rounded-full border px-2 py-0.5 ${STATUS_BADGE_CLASSES[current.effective_status]}`}>
                       {INVOICE_STATUS_LABELS[current.effective_status]}
                     </span>
-                    <span className="text-bordeaux-dim">выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}</span>
+                    <span className="text-ink-dim">выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}</span>
                     {current.paid_at && (
-                      <span className="text-bordeaux-dim">оплачен {new Date(current.paid_at).toLocaleDateString('ru-RU')}</span>
+                      <span className="text-ink-dim">оплачен {new Date(current.paid_at).toLocaleDateString('ru-RU')}</span>
                     )}
                   </>
                 ) : (
-                  <span className="text-bordeaux-dim">за {formatBillingPeriod(period)} счёт не выставлен</span>
+                  <span className="text-ink-dim">за {formatBillingPeriod(period)} счёт не выставлен</span>
                 )}
               </div>
 
@@ -227,7 +227,7 @@ export function BillingAdminScreen() {
                 <button
                   type="button"
                   onClick={() => setExpanded((value) => (value === partner.key ? null : partner.key))}
-                  className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                  className="text-xs text-ink underline underline-offset-2 hover:text-ink"
                 >
                   {expanded === partner.key ? 'Свернуть историю' : `История счетов (${rows.length})`}
                 </button>
@@ -283,22 +283,22 @@ function IssueButton({
 
 function InvoiceHistory({ rows, onChanged }: { rows: PartnerInvoiceStatusViewRow[]; onChanged: () => Promise<void> }) {
   if (rows.length === 0) {
-    return <p className="text-xs text-bordeaux-dim">Счетов не было.</p>;
+    return <p className="text-xs text-ink-dim">Счетов не было.</p>;
   }
   return (
     <ul className="flex flex-col gap-2 border-t border-powder-line pt-3">
       {rows.map((row) => (
         <li key={row.id} className="rounded-md border border-powder-line bg-powder px-3 py-2.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-bordeaux">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink">
             <span className="font-medium">
               {formatBillingPeriod(row.period)} · {formatRubles(row.amount_rubles)}
             </span>
             <span className={`rounded-full border px-2 py-0.5 ${STATUS_BADGE_CLASSES[row.effective_status]}`}>
               {INVOICE_STATUS_LABELS[row.effective_status]}
             </span>
-            <span className="text-bordeaux-dim">выставлен {new Date(row.issued_at).toLocaleDateString('ru-RU')}</span>
-            {row.paid_at && <span className="text-bordeaux-dim">оплачен {new Date(row.paid_at).toLocaleDateString('ru-RU')}</span>}
-            {row.comment && <span className="text-bordeaux-dim">комментарий: {row.comment}</span>}
+            <span className="text-ink-dim">выставлен {new Date(row.issued_at).toLocaleDateString('ru-RU')}</span>
+            {row.paid_at && <span className="text-ink-dim">оплачен {new Date(row.paid_at).toLocaleDateString('ru-RU')}</span>}
+            {row.comment && <span className="text-ink-dim">комментарий: {row.comment}</span>}
           </div>
           {invoiceNeedsPayment(row) && <InvoiceActions invoiceId={row.id} onChanged={onChanged} />}
         </li>
@@ -354,7 +354,7 @@ function InvoiceActions({ invoiceId, onChanged }: { invoiceId: string; onChanged
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Комментарий (необязательно)"
-            className="flex-1 min-w-40 rounded-md border border-powder-line bg-surface px-3 py-1.5 text-xs text-bordeaux placeholder:text-bordeaux-dim"
+            className="flex-1 min-w-40 rounded-md border border-powder-line bg-surface px-3 py-1.5 text-xs text-ink placeholder:text-ink-dim"
           />
           <button
             type="button"

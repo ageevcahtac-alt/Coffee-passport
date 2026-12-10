@@ -18,7 +18,7 @@ const CafeMapClient = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full flex items-center justify-center text-bordeaux-dim text-sm">
+      <div className="w-full h-full flex items-center justify-center text-ink-dim text-sm">
         Загрузка карты…
       </div>
     ),
@@ -89,10 +89,10 @@ export default function MapPage() {
     <div className="fixed inset-0 flex flex-col bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-powder-line bg-surface z-[1000]">
         <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body shrink-0">
+          <Link href="/" className="text-xs uppercase tracking-widest2 text-ink-dim font-body shrink-0">
             ← Coffee Passport
           </Link>
-          <h1 className="font-display text-lg text-bordeaux truncate">
+          <h1 className="font-display text-lg text-ink truncate">
             {view === 'map' ? 'Карта кофеен-партнёров' : 'Ближайшие мероприятия'}
           </h1>
         </div>
@@ -103,7 +103,7 @@ export default function MapPage() {
               onClick={() => setView('map')}
               aria-pressed={view === 'map'}
               className={`px-3 py-2 transition-colors ${
-                view === 'map' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
+                view === 'map' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
               }`}
             >
               🗺️ Кофейни
@@ -113,19 +113,19 @@ export default function MapPage() {
               onClick={() => setView('events')}
               aria-pressed={view === 'events'}
               className={`px-3 py-2 transition-colors ${
-                view === 'events' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
+                view === 'events' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
               }`}
             >
               📅 Мероприятия
             </button>
           </div>
           {view === 'map' && (
-            <label className="flex items-center gap-2 text-xs text-bordeaux-dim shrink-0">
+            <label className="flex items-center gap-2 text-xs text-ink-dim shrink-0">
               Город
               <select
                 value={selectedCity}
                 onChange={(event) => setSelectedCity(event.target.value)}
-                className="rounded-md border border-powder-line bg-powder px-3 py-2 text-sm text-bordeaux"
+                className="rounded-md border border-powder-line bg-powder px-3 py-2 text-sm text-ink"
               >
                 <option value="all">Все города ({shops.length})</option>
                 {cityCounts.map(([city, count]) => (
@@ -146,8 +146,8 @@ export default function MapPage() {
           <ErrorBoundary
             fallback={
               <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-                <p className="text-sm text-bordeaux">Не удалось отобразить карту.</p>
-                <p className="text-xs text-bordeaux-dim">Обновите страницу — данные о кофейнях не пострадали.</p>
+                <p className="text-sm text-ink">Не удалось отобразить карту.</p>
+                <p className="text-xs text-ink-dim">Обновите страницу — данные о кофейнях не пострадали.</p>
               </div>
             }
           >
@@ -164,15 +164,15 @@ export default function MapPage() {
         <ErrorBoundary
           fallback={
             <div
-              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
               onClick={() => setSelectedShopId(null)}
             >
               <div className="w-full sm:max-w-md rounded-t-md sm:rounded-md bg-surface p-6 text-center">
-                <p className="text-sm text-bordeaux mb-3">Не удалось показать карточку этой кофейни.</p>
+                <p className="text-sm text-ink mb-3">Не удалось показать карточку этой кофейни.</p>
                 <button
                   type="button"
                   onClick={() => setSelectedShopId(null)}
-                  className="text-sm text-bordeaux-dim underline underline-offset-2"
+                  className="text-sm text-ink-dim underline underline-offset-2"
                 >
                   Закрыть
                 </button>

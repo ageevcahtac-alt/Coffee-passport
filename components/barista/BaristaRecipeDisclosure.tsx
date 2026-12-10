@@ -47,10 +47,10 @@ export function BaristaRecipeDisclosure({
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-powder transition-colors"
       >
         <BaristaAvatar barista={barista} />
-        <span className="min-w-0 flex-1 text-sm text-bordeaux">
+        <span className="min-w-0 flex-1 text-sm text-ink">
           Авторский рецепт от <strong className="font-medium">{barista.name}</strong>
         </span>
-        <span className="text-bordeaux-dim text-xs shrink-0">{open ? 'Скрыть ▲' : 'Параметры ▼'}</span>
+        <span className="text-ink-dim text-xs shrink-0">{open ? 'Скрыть ▲' : 'Параметры ▼'}</span>
       </button>
 
       {open && (
@@ -66,7 +66,7 @@ export function BaristaRecipeDisclosure({
             {recipe.totalTimeSec > 0 && <Row label="Общее время" value={`${recipe.totalTimeSec} сек`} />}
             {recipe.pressureBar !== null && <Row label="Давление" value={`${recipe.pressureBar} bar`} />}
           </dl>
-          {recipe.notes && <p className="text-sm text-bordeaux leading-relaxed mt-4">{recipe.notes}</p>}
+          {recipe.notes && <p className="text-sm text-ink leading-relaxed mt-4">{recipe.notes}</p>}
         </div>
       )}
     </div>
@@ -77,8 +77,8 @@ function Row({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <div className="flex items-baseline justify-between gap-2 min-w-0">
-      <dt className="text-bordeaux-dim shrink-0">{label}</dt>
-      <dd className="data-value text-bordeaux text-right truncate">{value}</dd>
+      <dt className="text-ink-dim shrink-0">{label}</dt>
+      <dd className="data-value text-ink text-right truncate">{value}</dd>
     </div>
   );
 }

@@ -2,11 +2,11 @@
 // staff member gets a deterministic, on-brand seal instead. Same name always
 // yields the same color, so a person's avatar stays stable across renders.
 const AVATAR_PALETTE = [
-  'var(--color-coral-deep)',
-  'var(--color-bordeaux-dim)',
+  'var(--color-coral-cta)',
+  'var(--color-ink-dim)',
   'var(--color-turquoise-deep)',
   'var(--color-coral)',
-  'var(--color-bordeaux-dim)',
+  'var(--color-ink-dim)',
 ];
 
 const SIZE_CLASSES = {

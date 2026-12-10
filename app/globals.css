@@ -6,11 +6,13 @@
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Фирменная палитра xocoffee.ru. Базовые: пудра #F7EDE8 (фон), коралл #FF6F61
-     (главный акцент, ДЕКОР — белый текст на нём не проходит AA), фисташка #A8C3A0,
-     бирюза #5FBDB6, бордо #722F37 (микроакценты, текст, focus). Производные
-     (светлее/темнее базовых) согласованы в docs/reports/palette-recon.md,
-     разделы 3–6; каждый токен — одна роль, значения не дублировать без причины. */
+  /* Фирменная палитра xocoffee.ru — «Палитра v2» (облегчение, решение владельца).
+     Базовые: пудра #F7EDE8 (фон), коралл CTA #E4695E (основные кнопки, белый текст),
+     тёплый серо-коричневый #6E5F54 (заголовки/основной текст), #8A7A6C (вторичный текст),
+     пудровый лимонный #F5E7C1 + #7A5B1C (чипы кэшбэка и счётчики зёрен),
+     фисташка #CCD8BC, эвкалипт #B3C4AC, мягкая бирюза #DCEBE9 (акцент #5FBDB6).
+     Бордо #722F37 — только крошечная печать Q-score (.q-seal) и микробейджи-счётчики;
+     в типографике, кнопках и крупных поверхностях не используется. */
   --color-powder: #f7ede8;        /* основной фон приложения */
   --color-powder-deep: #efdcd4;   /* subtle-заливки, трек прогресса (производный) */
   --color-powder-line: #e7d2c8;   /* hairline-разделители/рамки (производный) */
@@ -18,25 +20,31 @@
   --color-surface: #ffffff;       /* карточки, инпуты, попапы */
   --color-surface-line: #ead9d1;  /* рамки карточек (производный) */
 
-  --color-bordeaux: #722f37;      /* основной текст, тёмные фоны, focus-ring */
-  --color-bordeaux-deep: #4a1f24; /* глубокие тёмные поверхности (производный) */
-  --color-bordeaux-dim: #8a5a5e;  /* secondary/muted текст 4.92:1 (производный) */
-  --color-bordeaux-mute: #a67d73; /* слабый текст/плейсхолдеры, декор карт (производный) */
+  --color-ink: #6e5f54;           /* заголовки и основной текст 5.32:1 на пудре / 6.13:1 на белом */
+  --color-ink-dim: #8a7a6c;       /* вторичный текст (утверждённый hex владельца) */
+  --color-ink-mute: #9c8b7c;      /* слабый текст/декор карт 3.28:1 на белом (производный) */
 
-  --color-coral: #ff6f61;         /* главный акцент: декор, графика, пины */
-  --color-coral-deep: #c94837;    /* CTA-фон + белый текст 4.70:1 (производный) */
-  --color-coral-text: #bb3f34;    /* тёплый акцент-текст 4.71:1 (производный) */
+  --color-bordeaux: #722f37;      /* только печать Q-score (.q-seal) и микробейджи, 9.65:1 на белом */
+
+  --color-coral: #ff6f61;         /* фирменный коралл: декор, графика, пины */
+  --color-coral-cta: #e4695e;     /* основной CTA-фон + белый текст (решение владельца) */
+  --color-coral-cta-hover: #d65a4e; /* hover/active CTA + белый текст 3.87:1 (производный) */
   --color-coral-light: #fbe3df;   /* светлый акцент-фон (производный) */
   --color-coral-softer: #f7d2cc;  /* ещё светлее (производный) */
   --color-coral-tint: #f4a89b;    /* заливки графиков (производный) */
   --color-coral-fog: #e3cfc6;     /* туман на карте пояса (производный) */
 
-  --color-turquoise: #5fbdb6;     /* вторичный акцент */
-  --color-turquoise-deep: #27706a;/* личная оценка, info-текст 5.05:1 (производный) */
+  --color-turquoise: #5fbdb6;     /* акцентная бирюза */
+  --color-turquoise-soft: #dcebe9;/* мягкая бирюза — плитки, бейджи, оборот карты */
+  --color-turquoise-deep: #27706a;/* личная оценка, info-текст 4.74:1 на turquoise-soft (производный) */
 
-  --color-pistachio: #a8c3a0;     /* теги «свежее» */
+  --color-pistachio: #ccd8bc;     /* пудровая фисташка — рамки/плитки/бейджи */
   --color-pistachio-light: #e9f0e6;/* фон тегов (производный) */
   --color-pistachio-deep: #4e7048;/* success-текст, серии 4.88:1 (производный) */
+  --color-eucalyptus: #b3c4ac;    /* пудровый эвкалипт — плитки/прогресс/оборот карты */
+
+  --color-lemon: #f5e7c1;         /* пудровый лимонный — чипы кэшбэка и счётчики зёрен */
+  --color-lemon-ink: #7a5b1c;     /* текст на пудровом лимонном 5.11:1 */
 
   --color-umber: #7a551c;         /* warning-текст 5.80:1 (производный) */
   --color-terracotta: #b03a2e;    /* единственное «urgency» (снятие с меню) 5.22:1 */
@@ -65,7 +73,7 @@ html {
 
 body {
   background-color: var(--color-powder);
-  color: var(--color-bordeaux);
+  color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -89,7 +97,7 @@ h1, h2, h3, h4 {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest2);
-  color: var(--color-bordeaux-dim);
+  color: var(--color-ink-dim);
   font-family: var(--font-body);
 }
 
@@ -105,7 +113,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--color-bordeaux);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -154,7 +162,7 @@ select:autofill {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: var(--tracking-widest2);
-  color: var(--color-bordeaux-mute);
+  color: var(--color-ink-dim);
   margin-top: 0.25rem;
 }
 
@@ -263,14 +271,14 @@ select:autofill {
 .shop-chip {
   background-image: linear-gradient(
     110deg,
-    var(--color-coral) 20%,
-    #f8b4a9 38%,
-    var(--color-coral) 56%,
-    var(--color-coral-deep) 80%
+    var(--color-coral-cta) 20%,
+    #f2a299 38%,
+    var(--color-coral-cta) 56%,
+    var(--color-coral-cta-hover) 80%
   );
   background-size: 220% 100%;
   animation: chip-shimmer 14s ease-in-out infinite;
-  box-shadow: 0 1px 3px rgba(114, 47, 55, 0.25);
+  box-shadow: 0 1px 2px rgba(110, 95, 84, 0.10);
   transition: filter 0.15s ease-out;
 }
 
@@ -302,6 +310,96 @@ select:autofill {
   transform: rotateY(180deg);
 }
 
+/* Tap-хинт на лице карты лояльности (components/loyalty/LoyaltyCardView.tsx):
+   кофейный темпер прижимается к карте, от точки касания расходятся 3 кольца.
+   Чистый CSS/SVG; цикл 2.8 с, пауза между нажатиями — без бегущих бликов,
+   чтобы не конкурировать с шиммером «Купить зерно домой» в шапке. */
+.loyalty-tap-hint {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.loyalty-tap-ripple {
+  fill: none;
+  stroke: var(--color-coral-cta-hover);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 24px 35px;
+  animation: loyalty-tap-ripple 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite both;
+}
+.loyalty-tap-tamper {
+  transform-box: view-box;
+  transform-origin: 24px 36px;
+  animation: loyalty-tamper-press 2.8s cubic-bezier(0.45, 0, 0.25, 1) infinite both;
+}
+
+@keyframes loyalty-tamper-press {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px) rotate(-14deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(0) rotate(-9deg);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(0.8px) rotate(-9deg) scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px) rotate(-11deg) scale(1);
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(-2px) rotate(-12deg);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) rotate(-14deg);
+  }
+}
+
+@keyframes loyalty-tap-ripple {
+  0%,
+  27% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  31% {
+    opacity: 0.6;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* При prefers-reduced-motion глобальное правило ниже схлопывает анимации до
+   последнего кадра (opacity: 0) — здесь явно показываем статичный значок. */
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-tap-tamper {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: rotate(-10deg) !important;
+  }
+  .loyalty-tap-ripple {
+    animation: none !important;
+    transform: none !important;
+  }
+  .loyalty-tap-ripple:nth-child(1) { opacity: 0.4 !important; }
+  .loyalty-tap-ripple:nth-child(2) { opacity: 0.25 !important; }
+  .loyalty-tap-ripple:nth-child(3) { opacity: 0.12 !important; }
+}
+
 /* /map module (components/map/*): the only attribution is the OSM credit the
    tile usage policy requires — small, in the corner, without Leaflet's flag. */
 /* Липкая шапка (z-40) против Leaflet: панели карты живут с z-index до 1000
@@ -318,7 +416,7 @@ select:autofill {
   line-height: 1.4;
   padding: 0 4px;
   background: rgba(255, 255, 255, 0.7);
-  color: var(--color-bordeaux);
+  color: var(--color-ink);
 }
 .leaflet-container .leaflet-control-attribution a {
   color: inherit;

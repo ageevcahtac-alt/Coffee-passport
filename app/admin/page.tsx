@@ -31,11 +31,11 @@ export default function AdminPage() {
   return (
     <main className="min-h-dvh bg-powder px-6 py-12">
       <div className="max-w-2xl mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
           Coffee Passport
         </p>
-        <h1 className="font-display text-3xl text-bordeaux mb-2">Кабинет администратора</h1>
-        <Link href="/dashboard/admin" className="inline-block text-sm text-bordeaux-dim hover:text-bordeaux mb-8">
+        <h1 className="font-display text-3xl text-ink mb-2">Кабинет администратора</h1>
+        <Link href="/dashboard/admin" className="inline-block text-sm text-ink-dim hover:text-ink mb-8">
           ← Обратная связь и мероприятия
         </Link>
 
@@ -49,8 +49,8 @@ export default function AdminPage() {
                 onClick={() => setTab(item.id)}
                 className={`shrink-0 px-4 py-3 text-sm font-body border-b-2 -mb-px transition-colors
                             ${active
-                              ? 'border-coral text-bordeaux font-medium'
-                              : 'border-transparent text-bordeaux-dim hover:text-bordeaux'}`}
+                              ? 'border-coral text-ink font-medium'
+                              : 'border-transparent text-ink-dim hover:text-ink'}`}
               >
                 {item.label}
               </button>

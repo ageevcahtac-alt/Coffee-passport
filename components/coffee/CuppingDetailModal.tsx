@@ -25,7 +25,7 @@ export function CuppingDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -38,22 +38,22 @@ export function CuppingDetailModal({
       >
         <div className="flex items-start justify-between gap-4 mb-1">
           <div>
-            <h2 className="font-display text-2xl text-bordeaux leading-tight">{record.beanName}</h2>
+            <h2 className="font-display text-2xl text-ink leading-tight">{record.beanName}</h2>
             {record.roasterName && (
-              <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">{record.roasterName}</p>
+              <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">{record.roasterName}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
         </div>
 
-        <p className="text-xs text-bordeaux-dim mb-6">
+        <p className="text-xs text-ink-dim mb-6">
           {formatDate(record.cuppingDate)}
           {record.location && ` · ${record.location}`}
         </p>
@@ -61,7 +61,7 @@ export function CuppingDetailModal({
         {origin && (
           <div className="mb-6">
             <p className="section-label mb-2">Происхождение</p>
-            <p className="text-sm text-bordeaux">{origin}</p>
+            <p className="text-sm text-ink">{origin}</p>
           </div>
         )}
 
@@ -73,8 +73,8 @@ export function CuppingDetailModal({
             { label: 'Яркость', value: record.brightness },
           ].map(({ label, value }) => (
             <div key={label} className="flex items-center justify-between text-sm">
-              <span className="text-bordeaux">{label}</span>
-              <span className="data-value text-bordeaux">{value}/5</span>
+              <span className="text-ink">{label}</span>
+              <span className="data-value text-ink">{value}/5</span>
             </div>
           ))}
         </div>
@@ -87,9 +87,9 @@ export function CuppingDetailModal({
                 const tag = SENSORY_TAGS.find((candidate) => candidate.id === tagId);
                 const subs = record.subDescriptors[tagId];
                 return (
-                  <li key={tagId} className="text-sm text-bordeaux">
+                  <li key={tagId} className="text-sm text-ink">
                     {tag?.label ?? tagId}
-                    {subs && subs.length > 0 && <span className="text-bordeaux-dim"> ({subs.join(', ')})</span>}
+                    {subs && subs.length > 0 && <span className="text-ink-dim"> ({subs.join(', ')})</span>}
                   </li>
                 );
               })}
@@ -100,34 +100,34 @@ export function CuppingDetailModal({
         {record.liked && (
           <div className="mb-4">
             <p className="section-label mb-2">Понравилось</p>
-            <p className="text-sm text-bordeaux">{record.liked}</p>
+            <p className="text-sm text-ink">{record.liked}</p>
           </div>
         )}
 
         {record.disliked && (
           <div className="mb-4">
             <p className="section-label mb-2">Не понравилось</p>
-            <p className="text-sm text-bordeaux">{record.disliked}</p>
+            <p className="text-sm text-ink">{record.disliked}</p>
           </div>
         )}
 
         {record.notes && (
           <div className="mb-6">
             <p className="section-label mb-2">Заметки</p>
-            <p className="text-sm text-bordeaux">{record.notes}</p>
+            <p className="text-sm text-ink">{record.notes}</p>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-4 pt-2 border-t border-powder-line">
           <div>
-            <p className="text-xs text-bordeaux-dim">Финальная оценка</p>
-            <p className="data-value text-2xl text-bordeaux">{record.finalScore.toFixed(2)}</p>
+            <p className="text-xs text-ink-dim">Финальная оценка</p>
+            <p className="data-value text-2xl text-ink">{record.finalScore.toFixed(2)}</p>
           </div>
           {onDelete && (
             <button
               type="button"
               onClick={onDelete}
-              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+              className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
             >
               Удалить запись
             </button>

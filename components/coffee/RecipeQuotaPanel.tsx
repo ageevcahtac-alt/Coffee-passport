@@ -78,7 +78,7 @@ export function RecipeQuotaPanel({
   return (
     <div className="rounded-md border border-powder-line bg-surface p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-bordeaux">
+        <p className="text-sm text-ink">
           Черновики для «{methodLabel}»:{' '}
           <strong className={atDraftCap ? 'text-turquoise-deep font-medium' : 'font-medium'}>
             {draftCount}/{RECIPE_LIMITS.maxDraftsPerMethod}
@@ -88,7 +88,7 @@ export function RecipeQuotaPanel({
           <button
             type="button"
             onClick={() => setShowDrafts((prev) => !prev)}
-            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux shrink-0"
+            className="text-xs text-ink underline underline-offset-2 hover:text-ink shrink-0"
           >
             {showDrafts ? 'Скрыть' : 'Показать'}
           </button>
@@ -110,14 +110,14 @@ export function RecipeQuotaPanel({
                 key={draft.id}
                 className="flex items-center justify-between gap-3 rounded-md border border-powder-line bg-powder px-3 py-2"
               >
-                <span className="text-xs text-bordeaux truncate">
+                <span className="text-xs text-ink truncate">
                   {lot?.name ?? draft.lotId} · {draft.doseG}г → {draft.yieldG}г
                 </span>
                 <button
                   type="button"
                   onClick={() => handleDelete(draft.id)}
                   disabled={deletingId === draft.id}
-                  className="text-xs text-turquoise-deep underline underline-offset-2 hover:text-bordeaux shrink-0 disabled:opacity-40"
+                  className="text-xs text-turquoise-deep underline underline-offset-2 hover:text-ink shrink-0 disabled:opacity-40"
                 >
                   {deletingId === draft.id ? 'Удаление…' : 'Удалить'}
                 </button>
@@ -129,11 +129,11 @@ export function RecipeQuotaPanel({
 
       <div className="border-t border-powder-line pt-3">
         {loadingCooldown ? (
-          <p className="text-xs text-bordeaux-dim">Проверка статуса публикации…</p>
+          <p className="text-xs text-ink-dim">Проверка статуса публикации…</p>
         ) : nextEligibleAt ? (
-          <p className="text-xs text-bordeaux-dim">
+          <p className="text-xs text-ink-dim">
             Публикация для этого способа: следующая доступна{' '}
-            <strong className="font-medium text-bordeaux">{formatTastingDate(nextEligibleAt.toISOString())}</strong>
+            <strong className="font-medium text-ink">{formatTastingDate(nextEligibleAt.toISOString())}</strong>
           </p>
         ) : (
           <p className="text-xs text-pistachio-deep">Публикация для этого способа доступна.</p>

@@ -68,7 +68,7 @@ export function ExtractionChart({
               cy={y(clamped.strengthPercent)}
               r={5}
               fill={point.color}
-              stroke="#722F37"
+              stroke="#6E5F54"
               strokeWidth={1}
             />
           );
@@ -78,7 +78,7 @@ export function ExtractionChart({
           x={PAD_LEFT}
           y={HEIGHT - PAD_BOTTOM + 14}
           fontSize={9}
-          fill="#8A5A5E"
+          fill="#8A7A6C"
           style={{ fontFamily: 'var(--font-mono)' }}
         >
           {band.eyMin}%
@@ -88,26 +88,26 @@ export function ExtractionChart({
           y={HEIGHT - PAD_BOTTOM + 14}
           textAnchor="end"
           fontSize={9}
-          fill="#8A5A5E"
+          fill="#8A7A6C"
           style={{ fontFamily: 'var(--font-mono)' }}
         >
           {band.eyMax}%
         </text>
-        <text x={PAD_LEFT + innerWidth / 2} y={HEIGHT - 4} textAnchor="middle" fontSize={9} fill="#8A5A5E">
+        <text x={PAD_LEFT + innerWidth / 2} y={HEIGHT - 4} textAnchor="middle" fontSize={9} fill="#8A7A6C">
           Экстракция, EY%
         </text>
 
-        <text x={2} y={PAD_TOP + 8} fontSize={9} fill="#8A5A5E" style={{ fontFamily: 'var(--font-mono)' }}>
+        <text x={2} y={PAD_TOP + 8} fontSize={9} fill="#8A7A6C" style={{ fontFamily: 'var(--font-mono)' }}>
           {band.strengthMax}%
         </text>
-        <text x={2} y={PAD_TOP + innerHeight} fontSize={9} fill="#8A5A5E" style={{ fontFamily: 'var(--font-mono)' }}>
+        <text x={2} y={PAD_TOP + innerHeight} fontSize={9} fill="#8A7A6C" style={{ fontFamily: 'var(--font-mono)' }}>
           {band.strengthMin}%
         </text>
         <text
           x={2}
           y={PAD_TOP + innerHeight / 2}
           fontSize={9}
-          fill="#8A5A5E"
+          fill="#8A7A6C"
           textAnchor="middle"
           transform={`rotate(-90 8 ${PAD_TOP + innerHeight / 2})`}
         >
@@ -115,7 +115,7 @@ export function ExtractionChart({
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-[11px] text-bordeaux-dim">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2 text-[11px] text-ink-dim">
         {points.map((point) => (
           <span key={point.label} className="inline-flex items-center gap-1.5">
             <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: point.color }} />

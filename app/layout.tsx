@@ -37,9 +37,10 @@ export const metadata: Metadata = {
   },
 };
 
-// theme_color — бордо #722F37 (рамка окна standalone/сплэш; см. app/manifest.ts).
+// theme_color — тёплый серо-коричневый #6E5F54, в цвет основного текста
+// («Палитра v2»; рамка окна standalone/сплэш; см. app/manifest.ts).
 export const viewport: Viewport = {
-  themeColor: '#722F37',
+  themeColor: '#6E5F54',
 };
 
 // Deliberately minimal: fonts + shell only. The auth-aware Navbar lives in

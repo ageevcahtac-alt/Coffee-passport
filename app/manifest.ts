@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 // PWA-манифест «Кофейный паспорт». Next отдаёт его как /manifest.webmanifest
 // и сам проставляет <link rel="manifest"> в <head>.
-// theme_color = бордо #722F37: рамка окна standalone/сплэш под цвет брендового
-// текста (коралл #FF6F61 оставлен для CTA внутри UI, сплэш-рамка спокойнее).
+// theme_color = #6E5F54: рамка окна standalone/сплэш под цвет основного текста
+// «Палитры v2» (коралл #E4695E оставлен для CTA внутри UI, сплэш-рамка спокойнее).
 // start_url '/': middleware ничего не редиректит, лендинг публичный — и гость,
 // и вошедший попадают в рабочий экран; авторизованного его кабинет ждёт
 // при первом переходе (кабинеты защищены на уровне страниц).
@@ -29,7 +29,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { platform: 'webapp', url: 'https://coffeepassport.ru/manifest.webmanifest' },
     ],
     background_color: '#F7EDE8',
-    theme_color: '#722F37',
+    theme_color: '#6E5F54',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

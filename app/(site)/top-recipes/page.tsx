@@ -41,8 +41,8 @@ export default function TopRecipesPage() {
     <main className="min-h-dvh flex flex-col px-6 py-16">
       <div className="max-w-md mx-auto w-full">
         <p className="section-label mb-2">Топовые рецепты</p>
-        <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-3">Избранное платформы</h1>
-        <p className="text-bordeaux-dim text-sm mb-10">
+        <h1 className="font-display text-3xl leading-[1.1] text-ink mb-3">Избранное платформы</h1>
+        <p className="text-ink-dim text-sm mb-10">
           Самый залайканный рецепт в каждой категории — рейтинг живой, считается по 👍/👎 от гостей.
         </p>
 
@@ -54,22 +54,22 @@ export default function TopRecipesPage() {
             return (
               <div key={category.id}>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="data-value text-sm text-bordeaux shrink-0">#{category.rank}</span>
-                  <h2 className="font-display text-lg text-bordeaux leading-tight">{category.title}</h2>
+                  <span className="data-value text-sm text-ink shrink-0">#{category.rank}</span>
+                  <h2 className="font-display text-lg text-ink leading-tight">{category.title}</h2>
                 </div>
 
                 {recipe && lot ? (
                   <>
                     <Link
                       href={`/passport/${lot.id}`}
-                      className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux mb-3 inline-block"
+                      className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink mb-3 inline-block"
                     >
                       {lot.name}
                     </Link>
                     <RecipeCard recipe={recipe} currentUserId={currentUserId} />
                   </>
                 ) : (
-                  <p className="text-sm text-bordeaux-dim">
+                  <p className="text-sm text-ink-dim">
                     Пока нет ни одного лайкнутого рецепта в этой категории — станьте первым, кто проголосует.
                   </p>
                 )}

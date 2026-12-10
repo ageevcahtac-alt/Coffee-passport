@@ -8,13 +8,13 @@ const STATUSES: LotMenuStatus[] = ['new', 'active', 'discontinuing'];
 
 const ACCENT_CLASSES: Record<LotMenuStatus, string> = {
   new: 'border-pistachio bg-pistachio-light text-pistachio-deep',
-  active: 'border-bordeaux-dim bg-powder text-bordeaux',
+  active: 'border-ink-dim bg-powder text-ink',
   discontinuing: 'border-terracotta bg-terracotta/10 text-terracotta',
 };
 
 const fieldClasses =
   'rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux focus:border-bordeaux';
+  'text-ink focus:border-coral-cta';
 
 function addDays(days: number): string {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -63,7 +63,7 @@ export function LotStatusControl({
               key={status}
               className={`flex items-center justify-center text-center rounded-md border
                           px-2 py-2.5 text-xs cursor-pointer transition-colors
-                          ${checked ? ACCENT_CLASSES[status] + ' font-medium' : 'border-powder-line bg-surface text-bordeaux-dim'}`}
+                          ${checked ? ACCENT_CLASSES[status] + ' font-medium' : 'border-powder-line bg-surface text-ink-dim'}`}
             >
               <input
                 type="radio"
@@ -81,7 +81,7 @@ export function LotStatusControl({
 
       {value === 'discontinuing' && (
         <div className="mt-3 rounded-md border border-terracotta/40 bg-terracotta/5 p-3">
-          <p className="text-xs text-bordeaux-dim mb-2">Когда убрать лот из меню?</p>
+          <p className="text-xs text-ink-dim mb-2">Когда убрать лот из меню?</p>
           <div className="flex flex-wrap gap-2 mb-2">
             <PresetButton label="Через неделю" onClick={() => onChange('discontinuing', addDays(7))} />
             <PresetButton label="Через месяц" onClick={() => onChange('discontinuing', addDays(30))} />
@@ -99,7 +99,7 @@ export function LotStatusControl({
               type="button"
               disabled={!customDateTime}
               onClick={() => onChange('discontinuing', new Date(customDateTime).toISOString())}
-              className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux
+              className="text-xs text-ink underline underline-offset-2 hover:text-ink
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               Применить дату и время
@@ -122,7 +122,7 @@ function PresetButton({ label, onClick }: { label: string; onClick: () => void }
       type="button"
       onClick={onClick}
       className="rounded-full border border-powder-line bg-surface px-3 py-1.5 text-xs
-                 text-bordeaux hover:border-terracotta hover:text-terracotta transition-colors"
+                 text-ink hover:border-terracotta hover:text-terracotta transition-colors"
     >
       {label}
     </button>

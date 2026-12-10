@@ -10,13 +10,13 @@ export default function CafePartnerCardPage() {
   const { cafeId } = useStaffSession();
 
   if (!cafeId) {
-    return <p className="text-sm text-bordeaux-dim">Аккаунт не привязан к кофейне — карточка недоступна.</p>;
+    return <p className="text-sm text-ink-dim">Аккаунт не привязан к кофейне — карточка недоступна.</p>;
   }
 
   return (
     <>
       <p className="section-label mb-2">Карточка предприятия</p>
-      <p className="text-xs text-bordeaux-dim mb-8">
+      <p className="text-xs text-ink-dim mb-8">
         Реквизиты и контакты вашей кофейни — их видит администратор платформы в реестре партнёров.
       </p>
       <PartnerProfileManager kind="cafe" partnerRef={cafeId} />

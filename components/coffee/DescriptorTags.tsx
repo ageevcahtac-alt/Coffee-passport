@@ -5,7 +5,7 @@ export function DescriptorTags({ descriptors }: { descriptors: string[] }) {
         <li
           key={descriptor}
           className="rounded-full border border-powder-line bg-surface px-3 py-1.5
-                     text-xs text-bordeaux font-body"
+                     text-xs text-ink font-body"
         >
           {descriptor}
         </li>

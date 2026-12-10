@@ -57,11 +57,11 @@ export function MyRecipesShelf({ userId }: { userId: string }) {
               <div className="flex items-center justify-between gap-3 mb-2">
                 <Link
                   href={`/passport/${lot.id}`}
-                  className="text-sm text-bordeaux font-medium underline underline-offset-2 hover:text-bordeaux"
+                  className="text-sm text-ink font-medium underline underline-offset-2 hover:text-ink"
                 >
                   {lot.name}
                 </Link>
-                <span className="text-xs text-bordeaux-dim shrink-0">{methodLabel}</span>
+                <span className="text-xs text-ink-dim shrink-0">{methodLabel}</span>
               </div>
               <RecipeCard
                 recipe={recipe}

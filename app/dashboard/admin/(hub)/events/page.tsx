@@ -75,8 +75,8 @@ export default function AdminEventsPage() {
               setEditing(null);
               setFormOpen(true);
             }}
-            className="shrink-0 rounded-md bg-bordeaux text-surface text-sm px-4 py-2.5
-                       hover:bg-bordeaux-deep transition-colors"
+            className="shrink-0 rounded-md bg-coral-cta text-surface text-sm px-4 py-2.5
+                       hover:bg-coral-cta-hover transition-colors"
           >
             + Добавить
           </button>
@@ -105,7 +105,7 @@ export default function AdminEventsPage() {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              tab === t.id ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'
+              tab === t.id ? 'border-coral bg-coral-light/10 text-ink font-medium' : 'border-powder-line text-ink-dim'
             }`}
           >
             {t.label}
@@ -115,9 +115,9 @@ export default function AdminEventsPage() {
       </div>
 
       {events === null ? (
-        <p className="text-sm text-bordeaux-dim">Загрузка…</p>
+        <p className="text-sm text-ink-dim">Загрузка…</p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim">
+        <p className="text-sm text-ink-dim">
           {tab === 'pending_review'
             ? 'Агрегатор пока ничего не нашёл — см. app/api/cron/events-aggregate.'
             : 'Здесь пока пусто.'}
@@ -128,26 +128,26 @@ export default function AdminEventsPage() {
             <div key={event.id} className="rounded-md border border-powder-line bg-surface p-5">
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div>
-                  <h3 className="font-display text-lg text-bordeaux leading-tight">{event.title}</h3>
-                  <p className="text-xs text-bordeaux-dim mt-1">
+                  <h3 className="font-display text-lg text-ink leading-tight">{event.title}</h3>
+                  <p className="text-xs text-ink-dim mt-1">
                     {formatDate(event.startDate)} — {formatDate(event.endDate)}
                     {event.location && ` · ${event.location}`}
                   </p>
                 </div>
                 {event.source !== 'manual' && (
-                  <span className="text-[10px] uppercase tracking-widest2 text-bordeaux-dim shrink-0">
+                  <span className="text-[10px] uppercase tracking-widest2 text-ink-dim shrink-0">
                     {event.source}
                   </span>
                 )}
               </div>
 
-              {event.description && <p className="text-sm text-bordeaux mb-3">{event.description}</p>}
+              {event.description && <p className="text-sm text-ink mb-3">{event.description}</p>}
               {event.link && (
                 <a
                   href={event.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux block mb-3"
+                  className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink block mb-3"
                 >
                   {event.link}
                 </a>
@@ -161,7 +161,7 @@ export default function AdminEventsPage() {
                     setFormOpen(true);
                   }}
                   disabled={busyId === event.id}
-                  className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                  className="text-ink underline underline-offset-2 hover:text-ink"
                 >
                   Редактировать
                 </button>
@@ -171,7 +171,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'active')}
                     disabled={busyId === event.id}
-                    className="text-pistachio-deep underline underline-offset-2 hover:text-bordeaux"
+                    className="text-pistachio-deep underline underline-offset-2 hover:text-ink"
                   >
                     Одобрить
                   </button>
@@ -181,7 +181,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'archived')}
                     disabled={busyId === event.id}
-                    className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                    className="text-ink underline underline-offset-2 hover:text-ink"
                   >
                     В архив
                   </button>
@@ -191,7 +191,7 @@ export default function AdminEventsPage() {
                     type="button"
                     onClick={() => handleStatusChange(event.id, 'active')}
                     disabled={busyId === event.id}
-                    className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                    className="text-ink underline underline-offset-2 hover:text-ink"
                   >
                     Вернуть в активные
                   </button>
@@ -201,7 +201,7 @@ export default function AdminEventsPage() {
                   type="button"
                   onClick={() => handleDelete(event.id)}
                   disabled={busyId === event.id}
-                  className="text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux ml-auto"
+                  className="text-ink-dim underline underline-offset-2 hover:text-ink ml-auto"
                 >
                   Удалить
                 </button>

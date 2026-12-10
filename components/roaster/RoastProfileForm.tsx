@@ -8,7 +8,7 @@ import { ComboSelect } from '@/components/shared/ComboSelect';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 type ProfileInput = Omit<RoastProfile, 'id' | 'createdAt'> & { id?: string; createdAt?: string };
 
@@ -151,46 +151,46 @@ export function RoastProfileForm({
         <p className="section-label mb-4">Ключевые метрики</p>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="rp-charge" className="block text-xs text-bordeaux-dim mb-1.5">Charge, °C</label>
+            <label htmlFor="rp-charge" className="block text-xs text-ink-dim mb-1.5">Charge, °C</label>
             <input id="rp-charge" type="number" step="0.1" value={form.chargeTemp}
               onChange={(e) => update('chargeTemp', e.target.value)} required className={fieldClasses} />
           </div>
           <div>
-            <label htmlFor="rp-drop" className="block text-xs text-bordeaux-dim mb-1.5">Drop, °C</label>
+            <label htmlFor="rp-drop" className="block text-xs text-ink-dim mb-1.5">Drop, °C</label>
             <input id="rp-drop" type="number" step="0.1" value={form.dropTemp}
               onChange={(e) => update('dropTemp', e.target.value)} required className={fieldClasses} />
           </div>
           <div>
-            <label htmlFor="rp-total" className="block text-xs text-bordeaux-dim mb-1.5">Общее время, сек</label>
+            <label htmlFor="rp-total" className="block text-xs text-ink-dim mb-1.5">Общее время, сек</label>
             <input id="rp-total" type="number" value={form.totalTimeSec}
               onChange={(e) => update('totalTimeSec', e.target.value)} required className={fieldClasses} />
           </div>
           <div>
-            <label htmlFor="rp-fc" className="block text-xs text-bordeaux-dim mb-1.5">Первый крэк, сек</label>
+            <label htmlFor="rp-fc" className="block text-xs text-ink-dim mb-1.5">Первый крэк, сек</label>
             <input id="rp-fc" type="number" value={form.firstCrackTimeSec}
               onChange={(e) => update('firstCrackTimeSec', e.target.value)} className={fieldClasses} />
           </div>
         </div>
 
         <div className="mt-3">
-          <label htmlFor="rp-agtron" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="rp-agtron" className="block text-xs text-ink-dim mb-1.5">
             Степень обжарки, Agtron (необязательно)
           </label>
           <input id="rp-agtron" type="number" step="1" min="25" max="95" value={form.agtronNumber}
             onChange={(e) => update('agtronNumber', e.target.value)} placeholder="58" className={fieldClasses} />
-          <p className="text-xs text-bordeaux-dim mt-1.5">
+          <p className="text-xs text-ink-dim mt-1.5">
             Показывается гостям на визуальной шкале «светлая ↔ тёмная» в карточке лота.
           </p>
         </div>
 
         <div className="mt-3">
           {form.firstCrackTimeSec ? (
-            <p className="text-xs text-bordeaux-dim">
-              DTR (вычислено): <span className="data-value text-bordeaux">{computedDtr !== null ? `${computedDtr.toFixed(1)}%` : '—'}</span>
+            <p className="text-xs text-ink-dim">
+              DTR (вычислено): <span className="data-value text-ink">{computedDtr !== null ? `${computedDtr.toFixed(1)}%` : '—'}</span>
             </p>
           ) : (
             <div>
-              <label htmlFor="rp-dtr" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="rp-dtr" className="block text-xs text-ink-dim mb-1.5">
                 DTR вручную, % (заполните, если не указан момент первого крэка)
               </label>
               <input id="rp-dtr" type="number" step="0.1" value={form.dtrPercent}
@@ -202,7 +202,7 @@ export function RoastProfileForm({
 
       <div>
         <p className="section-label mb-4">Кривая обжарки</p>
-        <label htmlFor="rp-file" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="rp-file" className="block text-xs text-ink-dim mb-1.5">
           Импорт из CSV/JSON (экспорт из Cropster, Artisan и т.п.)
         </label>
         <input
@@ -210,13 +210,13 @@ export function RoastProfileForm({
           type="file"
           accept=".csv,.json,text/csv,application/json"
           onChange={handleFileChange}
-          className="block w-full text-sm text-bordeaux file:mr-3 file:rounded-md file:border-0
-                     file:bg-bordeaux file:text-surface file:px-4 file:py-2.5 file:text-sm
+          className="block w-full text-sm text-ink file:mr-3 file:rounded-md file:border-0
+                     file:bg-coral-cta file:text-surface file:px-4 file:py-2.5 file:text-sm
                      file:font-medium file:cursor-pointer"
         />
-        {sourceFileName && <p className="text-xs text-bordeaux-dim mt-2">Загружен файл: {sourceFileName}</p>}
+        {sourceFileName && <p className="text-xs text-ink-dim mt-2">Загружен файл: {sourceFileName}</p>}
         {warnings.length > 0 && (
-          <ul className="text-xs text-bordeaux-dim mt-2 flex flex-col gap-1">
+          <ul className="text-xs text-ink-dim mt-2 flex flex-col gap-1">
             {warnings.map((warning, i) => (
               <li key={i}>⚠ {warning}</li>
             ))}
@@ -227,7 +227,7 @@ export function RoastProfileForm({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-bordeaux-dim text-left">
+                <tr className="text-ink-dim text-left">
                   <th className="pb-2 pr-2">Сек</th>
                   <th className="pb-2 pr-2">BT</th>
                   <th className="pb-2 pr-2">ET</th>
@@ -259,7 +259,7 @@ export function RoastProfileForm({
                         className="w-16 rounded border border-powder-line bg-surface px-2 py-1" />
                     </td>
                     <td className="py-1">
-                      <button type="button" onClick={() => removePoint(index)} className="text-bordeaux-dim hover:text-bordeaux">×</button>
+                      <button type="button" onClick={() => removePoint(index)} className="text-ink-dim hover:text-ink">×</button>
                     </td>
                   </tr>
                 ))}
@@ -267,7 +267,7 @@ export function RoastProfileForm({
             </table>
           </div>
         )}
-        <button type="button" onClick={addPoint} className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-3">
+        <button type="button" onClick={addPoint} className="text-xs text-ink underline underline-offset-2 hover:text-ink mt-3">
           + Добавить точку вручную
         </button>
       </div>
@@ -282,15 +282,15 @@ export function RoastProfileForm({
         {onCancel && (
           <button type="button" onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       text-ink font-body font-medium text-sm px-6 py-4
                        hover:bg-powder-deep transition-colors">
             Отмена
           </button>
         )}
         <button type="submit" disabled={!canSave}
-          className="flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="flex-1 inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4
-                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                     hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none">
           {initialProfile ? 'Сохранить профиль' : 'Опубликовать профиль обжарки'}
         </button>
       </div>

@@ -61,7 +61,7 @@ export function FarmerPinningModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-bordeaux/75 backdrop-blur-md p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75 backdrop-blur-md p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Печать Фермера"
@@ -71,7 +71,7 @@ export function FarmerPinningModal({
           type="button"
           onClick={() => router.push(`/passport/${lot.id}`)}
           aria-label="Закрыть"
-          className="absolute top-3 right-3 text-bordeaux-dim text-2xl leading-none px-1 hover:text-bordeaux"
+          className="absolute top-3 right-3 text-ink-dim text-2xl leading-none px-1 hover:text-ink"
         >
           ×
         </button>
@@ -81,7 +81,7 @@ export function FarmerPinningModal({
           <span className="text-5xl inline-block animate-bounce" aria-hidden="true">
             🖐️📍
           </span>
-          <h2 className="font-display text-2xl text-bordeaux mt-3">Печать Фермера</h2>
+          <h2 className="font-display text-2xl text-ink mt-3">Печать Фермера</h2>
         </div>
 
         {/* Кадр 2 — булавка втыкается в карту региона, импульс цвета бренда */}
@@ -102,12 +102,12 @@ export function FarmerPinningModal({
               <circle cx={12} cy={9} r={2.6} fill="var(--color-surface)" />
             </g>
           </svg>
-          <p className="font-display text-lg text-bordeaux mt-1">{lot.country}</p>
+          <p className="font-display text-lg text-ink mt-1">{lot.country}</p>
         </div>
 
         {/* Кадр 3 — текст подтверждения */}
         <div className="reveal-fade mb-8" style={{ animationDelay: '1.4s' }}>
-          <p className="text-sm text-bordeaux leading-relaxed">
+          <p className="text-sm text-ink leading-relaxed">
             Фермер отметил <strong className="font-medium">{lot.country}</strong> булавкой{' '}
             <span
               className="inline-block w-2.5 h-2.5 rounded-full align-middle mx-0.5"
@@ -134,22 +134,22 @@ export function FarmerPinningModal({
             stays fully available either way — nothing here blocks it. */}
         {!isAuthenticated && !saveDismissed && (
           <div className="reveal-fade mb-6 rounded-md border border-coral bg-coral-light p-4" style={{ animationDelay: '1.85s' }}>
-            <p className="text-sm text-bordeaux leading-relaxed mb-3">
+            <p className="text-sm text-ink leading-relaxed mb-3">
               Сохрани эту дегустацию в своём Coffee Passport — и собирай свою историю кофе.
             </p>
             <button
               type="button"
               onClick={() => router.push(`/auth/login?next=${encodeURIComponent(`/passport/${lot.id}`)}`)}
-              className="inline-flex items-center justify-center w-full rounded-md bg-coral-deep
+              className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                          text-surface font-body font-semibold text-sm px-6 py-4
-                         hover:bg-coral-text transition-colors"
+                         hover:bg-coral-cta-hover transition-colors"
             >
               Сохранить в Coffee Passport
             </button>
             <button
               type="button"
               onClick={() => setSaveDismissed(true)}
-              className="mt-3 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+              className="mt-3 text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
             >
               Не сейчас
             </button>
@@ -161,9 +161,9 @@ export function FarmerPinningModal({
           <button
             type="button"
             onClick={() => router.push('/journey')}
-            className="inline-flex items-center justify-center w-full rounded-md bg-coral-deep
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                        text-surface font-body font-semibold text-sm px-6 py-4
-                       hover:bg-coral-text transition-colors"
+                       hover:bg-coral-cta-hover transition-colors"
           >
             Перейти к карте путешествия
           </button>

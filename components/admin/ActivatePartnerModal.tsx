@@ -14,7 +14,7 @@ const CoordinatePicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full flex items-center justify-center text-bordeaux-dim text-sm">
+      <div className="w-full h-full flex items-center justify-center text-ink-dim text-sm">
         Загрузка карты…
       </div>
     ),
@@ -26,7 +26,7 @@ const NEW_CARD = '';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 function builtInCards(kind: PartnerRoleRequested) {
   return kind === 'roaster' ? SEED_ROASTERS : SEED_COFFEE_SHOPS;
@@ -131,7 +131,7 @@ export function ActivatePartnerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -143,12 +143,12 @@ export function ActivatePartnerModal({
                    bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl text-bordeaux">Активировать партнёра</h2>
+          <h2 className="font-display text-xl text-ink">Активировать партнёра</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -159,28 +159,28 @@ export function ActivatePartnerModal({
             <p className="text-3xl mb-3" aria-hidden="true">
               ✓
             </p>
-            <p className="font-display text-lg text-bordeaux mb-2">Партнёр активирован</p>
-            <p className="text-sm text-bordeaux-dim mb-5">
+            <p className="font-display text-lg text-ink mb-2">Партнёр активирован</p>
+            <p className="text-sm text-ink-dim mb-5">
               {name} сохранён(-а) в базе и виден(-а) всем посетителям
               {kind === 'coffee_shop' && !point && !builtInPoint
                 ? ' (на карте — после того как кофейня поставит точку)'
                 : ''}
               . Отправьте этот инвайт-код клиенту после подписания договора.
             </p>
-            <p className="data-value text-xs text-bordeaux-dim mb-5">{activatedId}</p>
+            <p className="data-value text-xs text-ink-dim mb-5">{activatedId}</p>
             <div className="rounded-md border border-powder-line bg-powder px-4 py-3 mb-3">
-              <p className="data-value text-lg text-bordeaux tracking-wide">{invitePassword}</p>
+              <p className="data-value text-lg text-ink tracking-wide">{invitePassword}</p>
             </div>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+              className="inline-flex items-center justify-center rounded-md bg-coral-cta
                          text-surface font-body font-medium text-sm px-5 py-3
-                         hover:bg-bordeaux-deep transition-colors mb-2"
+                         hover:bg-coral-cta-hover transition-colors mb-2"
             >
               {copied ? 'Скопировано!' : 'Скопировать код'}
             </button>
-            <p className="text-[11px] text-bordeaux-dim max-w-xs mx-auto">
+            <p className="text-[11px] text-ink-dim max-w-xs mx-auto">
               Это demo-код для передачи клиенту вручную — реальный вход по паролю появится вместе
               с полноценной авторизацией партнёров.
             </p>
@@ -188,7 +188,7 @@ export function ActivatePartnerModal({
         ) : (
           <div className="flex flex-col gap-4">
             <div>
-              <span className="block text-xs text-bordeaux-dim mb-2">Тип партнёра</span>
+              <span className="block text-xs text-ink-dim mb-2">Тип партнёра</span>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -203,8 +203,8 @@ export function ActivatePartnerModal({
                       className={`flex items-center justify-center rounded-md border px-3 py-3
                                   text-sm cursor-pointer transition-colors
                                   ${checked
-                                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                                    : 'border-powder-line bg-surface text-bordeaux'}`}
+                                    ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                                    : 'border-powder-line bg-surface text-ink'}`}
                     >
                       <input
                         type="radio"
@@ -221,7 +221,7 @@ export function ActivatePartnerModal({
             </div>
 
             <div>
-              <label htmlFor="partner-card" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="partner-card" className="block text-xs text-ink-dim mb-1.5">
                 Карточка в базе
               </label>
               <select
@@ -238,14 +238,14 @@ export function ActivatePartnerModal({
                 ))}
               </select>
               {bindId && (
-                <p className="text-[11px] text-bordeaux-dim mt-1">
+                <p className="text-[11px] text-ink-dim mt-1">
                   Привязка к существующей карточке: кабинет с этим id продолжит работать.
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="partner-name" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="partner-name" className="block text-xs text-ink-dim mb-1.5">
                 Название
               </label>
               <input
@@ -259,7 +259,7 @@ export function ActivatePartnerModal({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="partner-city" className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor="partner-city" className="block text-xs text-ink-dim mb-1.5">
                   Город
                 </label>
                 <input
@@ -272,7 +272,7 @@ export function ActivatePartnerModal({
               </div>
               {kind === 'roaster' && (
                 <div>
-                  <label htmlFor="partner-country" className="block text-xs text-bordeaux-dim mb-1.5">
+                  <label htmlFor="partner-country" className="block text-xs text-ink-dim mb-1.5">
                     Страна
                   </label>
                   <input
@@ -287,7 +287,7 @@ export function ActivatePartnerModal({
 
             {kind === 'roaster' && (
               <div>
-                <label htmlFor="partner-philosophy" className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor="partner-philosophy" className="block text-xs text-ink-dim mb-1.5">
                   Философия бренда (необязательно)
                 </label>
                 <textarea
@@ -303,7 +303,7 @@ export function ActivatePartnerModal({
 
             {kind === 'coffee_shop' && (
               <div>
-                <span className="block text-xs text-bordeaux-dim mb-2">Точка на карте</span>
+                <span className="block text-xs text-ink-dim mb-2">Точка на карте</span>
                 <div className="h-48 rounded-md border border-powder-line overflow-hidden">
                   <CoordinatePicker
                     lat={point?.lat ?? boundShop?.lat ?? null}
@@ -312,7 +312,7 @@ export function ActivatePartnerModal({
                     onChange={(lat, lng) => setPoint({ lat, lng })}
                   />
                 </div>
-                <p className="text-[11px] text-bordeaux-dim mt-1">
+                <p className="text-[11px] text-ink-dim mt-1">
                   {point
                     ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`
                     : builtInPoint
@@ -323,7 +323,7 @@ export function ActivatePartnerModal({
             )}
 
             <div>
-              <span className="block text-xs text-bordeaux-dim mb-2">Брендовый цвет 🎨</span>
+              <span className="block text-xs text-ink-dim mb-2">Брендовый цвет 🎨</span>
               <div className="flex items-center gap-2 flex-wrap">
                 {SWATCHES.map((swatch) => (
                   <button
@@ -335,7 +335,7 @@ export function ActivatePartnerModal({
                     className="w-8 h-8 rounded-full border-2 shrink-0"
                     style={{
                       backgroundColor: swatch,
-                      borderColor: brandColor === swatch ? 'var(--color-bordeaux)' : 'transparent',
+                      borderColor: brandColor === swatch ? 'var(--color-ink)' : 'transparent',
                     }}
                   />
                 ))}
@@ -346,7 +346,7 @@ export function ActivatePartnerModal({
                   aria-label="Свой цвет"
                   className="w-8 h-8 rounded-full border border-powder-line cursor-pointer overflow-hidden p-0"
                 />
-                <span className="data-value text-xs text-bordeaux-dim">{brandColor}</span>
+                <span className="data-value text-xs text-ink-dim">{brandColor}</span>
               </div>
             </div>
 
@@ -354,15 +354,15 @@ export function ActivatePartnerModal({
               type="button"
               disabled={!canSubmit}
               onClick={handleActivate}
-              className="inline-flex items-center justify-center rounded-md bg-coral-deep
+              className="inline-flex items-center justify-center rounded-md bg-coral-cta
                          text-surface font-body font-semibold text-sm px-6 py-4
-                         hover:bg-coral-text transition-colors
+                         hover:bg-coral-cta-hover transition-colors
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               {submitting ? 'Сохраняем…' : 'Активировать и создать инвайт-код'}
             </button>
             {error && (
-              <p role="alert" className="text-sm text-bordeaux">
+              <p role="alert" className="text-sm text-ink">
                 ⚠ {error}
               </p>
             )}

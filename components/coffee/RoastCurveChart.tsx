@@ -93,18 +93,18 @@ export function RoastCurveChart({
           strokeWidth={1}
         />
 
-        {etPath && <path d={etPath} fill="none" stroke="#8A5A5E" strokeWidth={1.5} />}
+        {etPath && <path d={etPath} fill="none" stroke="#8A7A6C" strokeWidth={1.5} />}
         {rorPath && <path d={rorPath} fill="none" stroke="#4E7048" strokeWidth={1} strokeDasharray="4 3" opacity={0.8} />}
-        {btPath && <path d={btPath} fill="none" stroke="#C94837" strokeWidth={2} />}
+        {btPath && <path d={btPath} fill="none" stroke="#E4695E" strokeWidth={2} />}
 
         {chargeTemp !== undefined && (
-          <circle cx={x(points[0]?.timeSec ?? 0)} cy={yTemp(chargeTemp)} r={3} fill="#722F37" />
+          <circle cx={x(points[0]?.timeSec ?? 0)} cy={yTemp(chargeTemp)} r={3} fill="#6E5F54" />
         )}
-        {dropTemp !== undefined && <circle cx={x(maxTime)} cy={yTemp(dropTemp)} r={3} fill="#722F37" />}
+        {dropTemp !== undefined && <circle cx={x(maxTime)} cy={yTemp(dropTemp)} r={3} fill="#6E5F54" />}
       </svg>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-bordeaux-dim">
-        <LegendDot color="#C94837" label="BT" />
-        <LegendDot color="#8A5A5E" label="ET" />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-ink-dim">
+        <LegendDot color="#E4695E" label="BT" />
+        <LegendDot color="#8A7A6C" label="ET" />
         <LegendDot color="#4E7048" label="RoR" dashed />
       </div>
     </div>

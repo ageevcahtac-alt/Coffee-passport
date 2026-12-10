@@ -91,7 +91,7 @@ export function FlavorRadar({ series, size = 200 }: { series: RadarSeries[]; siz
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={8}
-            fill="var(--color-bordeaux-dim)"
+            fill="var(--color-ink-dim)"
           >
             {RADAR_LABELS[axis.key] ?? axis.label}
           </text>

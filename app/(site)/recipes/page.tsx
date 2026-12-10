@@ -34,16 +34,16 @@ export default function CommunityRecipesPage() {
     <main className="min-h-dvh flex flex-col px-6 py-16">
       <div className="max-w-md mx-auto w-full">
         <p className="section-label mb-2">Топовые рецепты</p>
-        <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-3">Рецепты сообщества</h1>
-        <p className="text-bordeaux-dim text-sm mb-10">
+        <h1 className="font-display text-3xl leading-[1.1] text-ink mb-3">Рецепты сообщества</h1>
+        <p className="text-ink-dim text-sm mb-10">
           Домашние рецепты, которыми поделились энтузиасты из своей «Кофейной кухни» — рейтинг живой, считается по
           👍/👎.
         </p>
 
         {ranked.length === 0 ? (
-          <p className="text-sm text-bordeaux-dim mb-8">
+          <p className="text-sm text-ink-dim mb-8">
             Пока никто не поделился рецептом. Загляните в{' '}
-            <Link href="/coffee-kitchen/recipes" className="underline underline-offset-2 hover:text-bordeaux">
+            <Link href="/coffee-kitchen/recipes" className="underline underline-offset-2 hover:text-ink">
               Кофейную кухню
             </Link>
             , чтобы опубликовать свой первый.

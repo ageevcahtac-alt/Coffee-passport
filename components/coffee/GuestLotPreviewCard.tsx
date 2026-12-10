@@ -37,13 +37,13 @@ export function GuestLotPreviewCard({
       className="block rounded-md border border-powder-line bg-surface p-5 hover:border-coral transition-colors"
     >
       <div className="flex items-start justify-between gap-4 mb-2">
-        <h3 className="font-display text-lg text-bordeaux leading-tight">{title}</h3>
-        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <h3 className="font-display text-lg text-ink leading-tight">{title}</h3>
+        <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className="rounded-full border border-coral text-bordeaux text-[11px]
+          className="rounded-full border border-coral text-ink text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
@@ -57,8 +57,8 @@ export function GuestLotPreviewCard({
         )}
         {roasterDiscontinued && (
           <span
-            className="rounded-full border border-dashed border-bordeaux-mute bg-powder
-                       text-bordeaux-dim text-[11px] px-2.5 py-1"
+            className="rounded-full border border-dashed border-ink-mute bg-powder
+                       text-ink-dim text-[11px] px-2.5 py-1"
           >
             Снято с производства обжарщиком
           </span>

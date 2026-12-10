@@ -11,7 +11,7 @@ import {
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Method picker for barista/enthusiast RECIPE authoring only — the 10
 // STANDARD_BREW_METHOD_CATEGORIES plus this owner's own custom methods
@@ -89,7 +89,7 @@ export function RecipeBrewMethodSelector({
                 type="button"
                 onClick={handleAddCustomMethod}
                 disabled={!label.trim() || saving}
-                className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux disabled:opacity-40 disabled:pointer-events-none"
+                className="text-sm text-ink underline underline-offset-2 hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
               >
                 {saving ? 'Сохранение…' : 'Добавить'}
               </button>
@@ -100,7 +100,7 @@ export function RecipeBrewMethodSelector({
                   setError(null);
                   setLabel('');
                 }}
-                className="text-sm text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-sm text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 Отмена
               </button>
@@ -111,7 +111,7 @@ export function RecipeBrewMethodSelector({
             type="button"
             onClick={() => setAdding(true)}
             disabled={atCap}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
           >
             + Добавить свой метод (занято {customMethods.length}/{RECIPE_LIMITS.maxCustomMethods})
           </button>
@@ -127,8 +127,8 @@ function MethodPill({ label, checked, onClick }: { label: string; checked: boole
       className={`flex items-center justify-center text-center rounded-full border
                   px-3 py-1.5 text-xs cursor-pointer transition-colors
                   ${checked
-                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                    : 'border-powder-line bg-surface text-bordeaux'}`}
+                    ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                    : 'border-powder-line bg-surface text-ink'}`}
     >
       <input type="radio" name="recipe-brew-method" checked={checked} onChange={onClick} className="sr-only" />
       {label}

@@ -20,10 +20,10 @@ import { fetchPartnerProfile } from '@/lib/data/partnerProfiles';
 // уже посчитала просрочку). Неоплата ничего не отключает — только бейдж.
 
 const STATUS_BADGE_CLASSES: Record<PartnerInvoiceStatusViewRow['effective_status'], string> = {
-  issued: 'border-bordeaux-mute bg-surface text-bordeaux',
-  paid: 'border-coral bg-coral-light/10 text-bordeaux',
+  issued: 'border-ink-mute bg-surface text-ink',
+  paid: 'border-coral bg-coral-light/10 text-ink',
   overdue: 'border-error bg-error/10 text-error',
-  cancelled: 'border-powder-line bg-surface text-bordeaux-dim line-through',
+  cancelled: 'border-powder-line bg-surface text-ink-dim line-through',
 };
 
 export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfileKindDb; partnerRef: string }) {
@@ -51,7 +51,7 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
   }, [kind, partnerRef]);
 
   if (!loaded) {
-    return <p className="text-sm text-bordeaux-dim">Загрузка счетов…</p>;
+    return <p className="text-sm text-ink-dim">Загрузка счетов…</p>;
   }
 
   if (loadError) {
@@ -66,7 +66,7 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
     return (
       <div className="rounded-md border border-coral bg-coral-light/10 p-5">
         <p className="section-label mb-2">Оплата участия</p>
-        <p className="text-sm text-bordeaux">Участие без оплаты — собственная точка.</p>
+        <p className="text-sm text-ink">Участие без оплаты — собственная точка.</p>
       </div>
     );
   }
@@ -90,10 +90,10 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
           <div className="rounded-md border border-powder-line bg-surface p-5">
             <div className="flex items-start justify-between gap-4 mb-2">
               <div>
-                <p className="font-display text-lg text-bordeaux">
+                <p className="font-display text-lg text-ink">
                   {formatBillingPeriod(current.period)} · {formatRubles(current.amount_rubles)}
                 </p>
-                <p className="text-xs text-bordeaux-dim mt-1">
+                <p className="text-xs text-ink-dim mt-1">
                   Выставлен {new Date(current.issued_at).toLocaleDateString('ru-RU')}
                   {current.paid_at && ` · оплачен ${new Date(current.paid_at).toLocaleDateString('ru-RU')}`}
                 </p>
@@ -102,7 +102,7 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
             </div>
             {invoiceNeedsPayment(current) && (
               <>
-                <p className="text-xs text-bordeaux mt-3 mb-2">
+                <p className="text-xs text-ink mt-3 mb-2">
                   Оплатите банковским переводом по счёту. После перевода администратор отметит оплату — статус
                   обновится здесь.
                 </p>
@@ -116,16 +116,16 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
                     <ReceiverRow label="Корсчёт" value={receiver.corrAccount} />
                   </dl>
                 ) : (
-                  <p className="rounded-md border border-dashed border-bordeaux-mute bg-powder px-4 py-3 text-xs text-bordeaux-dim">
+                  <p className="rounded-md border border-dashed border-ink-mute bg-powder px-4 py-3 text-xs text-ink-dim">
                     Реквизиты получателя пока не настроены — уточните счёт для оплаты у администратора.
                   </p>
                 )}
               </>
             )}
-            {current.comment && <p className="text-xs text-bordeaux-dim mt-3">Комментарий: {current.comment}</p>}
+            {current.comment && <p className="text-xs text-ink-dim mt-3">Комментарий: {current.comment}</p>}
           </div>
         ) : (
-          <p className="text-sm text-bordeaux-dim">
+          <p className="text-sm text-ink-dim">
             Счётов пока не выставлялось. Первый тестовый месяц — условная оплата, администратор выставит счёт
             в начале периода.
           </p>
@@ -135,7 +135,7 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
       <div>
         <p className="section-label mb-3">История счетов</p>
         {(invoices ?? []).length === 0 ? (
-          <p className="text-sm text-bordeaux-dim">История пуста.</p>
+          <p className="text-sm text-ink-dim">История пуста.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {(invoices ?? []).map((invoice) => (
@@ -144,10 +144,10 @@ export function PartnerBillingSection({ kind, partnerRef }: { kind: PartnerProfi
                 className="flex items-center justify-between gap-3 rounded-md border border-powder-line bg-surface px-4 py-3"
               >
                 <div>
-                  <p className="text-sm text-bordeaux">
+                  <p className="text-sm text-ink">
                     {formatBillingPeriod(invoice.period)} · {formatRubles(invoice.amount_rubles)}
                   </p>
-                  <p className="text-[11px] text-bordeaux-dim">
+                  <p className="text-[11px] text-ink-dim">
                     выставлен {new Date(invoice.issued_at).toLocaleDateString('ru-RU')}
                   </p>
                 </div>
@@ -172,8 +172,8 @@ function StatusBadge({ status }: { status: PartnerInvoiceStatusViewRow['effectiv
 function ReceiverRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-xs">
-      <dt className="text-bordeaux-dim shrink-0">{label}</dt>
-      <dd className="data-value text-bordeaux text-right wrap-anywhere">{value}</dd>
+      <dt className="text-ink-dim shrink-0">{label}</dt>
+      <dd className="data-value text-ink text-right wrap-anywhere">{value}</dd>
     </div>
   );
 }

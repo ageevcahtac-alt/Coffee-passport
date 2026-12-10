@@ -6,7 +6,7 @@ import type { GuestShopStatus, ShopRank } from '@/lib/types/loyalty';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Орден — привилегия, которая существует ТОЛЬКО на высшем ранге лестницы
 // «Зал» (топ по rank_order, «Хранитель вкуса»). Пока орден закреплён, ранг
@@ -83,25 +83,25 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
         <button
           type="submit"
           disabled={!guestId.trim()}
-          className="shrink-0 rounded-md border border-powder-line px-4 text-sm text-bordeaux
+          className="shrink-0 rounded-md border border-powder-line px-4 text-sm text-ink
                      hover:bg-powder-deep transition-colors disabled:opacity-40"
         >
           Найти
         </button>
       </form>
-      {guestName && <p className="text-sm text-bordeaux mb-3">Гость: {guestName}</p>}
-      <div className="rounded-md border border-coral bg-surface px-3 py-2 mb-3 text-xs text-bordeaux-dim">
+      {guestName && <p className="text-sm text-ink mb-3">Гость: {guestName}</p>}
+      <div className="rounded-md border border-coral bg-surface px-3 py-2 mb-3 text-xs text-ink-dim">
         Орден крепится только к высшему рангу «Зала» — «{topRank?.rankName ?? 'рангов нет'}»
         {topRank ? ` · кэшбэк ${topRank.beansPercent}%` : ''}. Пока закреплён, ранг гостя не скользит
         по тратам за 30 дней; зёрна сгорают по общим правилам (90 дней).
       </div>
       {guestName && (
-        <p className={`text-xs mb-3 ${ordenPinned ? 'text-bordeaux' : 'text-bordeaux-dim'}`}>
+        <p className={`text-xs mb-3 ${ordenPinned ? 'text-ink' : 'text-ink-dim'}`}>
           {ordenPinned ? '🎖 Орден закреплён за этим гостем.' : 'Орден не закреплён.'}
         </p>
       )}
       {message && (
-        <p className={`text-sm mb-3 ${message.kind === 'ok' ? 'text-pistachio-deep' : 'text-bordeaux-dim'}`}>
+        <p className={`text-sm mb-3 ${message.kind === 'ok' ? 'text-pistachio-deep' : 'text-ink-dim'}`}>
           {message.kind === 'ok' ? '✓ ' : '⚠ '}
           {message.text}
         </p>
@@ -111,8 +111,8 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
           type="button"
           onClick={handleAssign}
           disabled={busy || !guestId.trim() || !topRank}
-          className="rounded-md bg-bordeaux text-surface text-xs px-4 py-2
-                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
+          className="rounded-md bg-coral-cta text-surface text-xs px-4 py-2
+                     hover:bg-coral-cta-hover transition-colors disabled:opacity-40"
         >
           {busy ? '…' : '🎖 Закрепить орден'}
         </button>
@@ -120,7 +120,7 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
           type="button"
           onClick={handleUnassign}
           disabled={busy || !guestId.trim()}
-          className="rounded-md border border-powder-line text-xs px-4 py-2 text-bordeaux
+          className="rounded-md border border-powder-line text-xs px-4 py-2 text-ink
                      hover:bg-powder-deep transition-colors disabled:opacity-40"
         >
           Открепить орден

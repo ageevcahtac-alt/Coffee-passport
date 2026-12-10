@@ -43,7 +43,7 @@ type Plan = 'card' | 'beans' | 'earn';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 const fmt = (value: number) => value.toLocaleString('ru-RU');
 
@@ -273,9 +273,9 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           <button
             type="button"
             onClick={() => setMode('scanning')}
-            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-6 py-4
-                       hover:bg-bordeaux-deep transition-colors"
+                       hover:bg-coral-cta-hover transition-colors"
           >
             📷 Сканировать карту гостя
           </button>
@@ -289,7 +289,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
             <button
               type="submit"
               disabled={!manualCode.trim()}
-              className="shrink-0 rounded-md border border-powder-line px-4 text-sm text-bordeaux
+              className="shrink-0 rounded-md border border-powder-line px-4 text-sm text-ink
                          hover:bg-powder-deep transition-colors disabled:opacity-40"
             >
               Найти
@@ -308,21 +308,21 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
             <button
               type="submit"
               disabled={!normalizeGuestCode(manualGuestCode)}
-              className="shrink-0 rounded-md border border-coral bg-coral-light/10 px-4 text-sm text-bordeaux
+              className="shrink-0 rounded-md border border-coral bg-coral-light/10 px-4 text-sm text-ink
                          hover:bg-coral-light/20 transition-colors disabled:opacity-40"
             >
               Найти
             </button>
           </form>
-          {scanError && <p className="text-xs text-bordeaux-dim">⚠ {scanError}</p>}
+          {scanError && <p className="text-xs text-ink-dim">⚠ {scanError}</p>}
         </div>
       )}
 
       {mode === 'scanning' && (
         <div className="flex flex-col gap-3">
           <QrScanner onDecode={handleDecode} onError={setScanError} />
-          {scanError && <p className="text-xs text-bordeaux-dim">⚠ {scanError}</p>}
-          <button type="button" onClick={reset} className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux">
+          {scanError && <p className="text-xs text-ink-dim">⚠ {scanError}</p>}
+          <button type="button" onClick={reset} className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink">
             Отмена
           </button>
         </div>
@@ -336,28 +336,28 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           >
             ✓
           </span>
-          <h3 className="font-display text-2xl text-bordeaux leading-tight">{receipt.title}</h3>
-          <div className="w-full rounded-md bg-powder/70 px-4 py-3 flex flex-col gap-1 text-sm text-bordeaux">
+          <h3 className="font-display text-2xl text-ink leading-tight">{receipt.title}</h3>
+          <div className="w-full rounded-md bg-pistachio-light/70 px-4 py-3 flex flex-col gap-1 text-sm text-ink">
             {receipt.lines.map((line) => (
               <p key={line}>{line}</p>
             ))}
           </div>
-          <p className="text-xs text-bordeaux-dim">
+          <p className="text-xs text-ink-dim">
             Карточка гостя закрыта. Для следующей операции отсканируйте QR-код гостя.
           </p>
           <button
             type="button"
             onClick={startNewScan}
-            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-6 py-4
-                       hover:bg-bordeaux-deep transition-colors"
+                       hover:bg-coral-cta-hover transition-colors"
           >
             📷 Сканировать следующего гостя
           </button>
           <button
             type="button"
             onClick={reset}
-            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+            className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
           >
             Ввести код вручную
           </button>
@@ -368,50 +368,53 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
         <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h3 className="font-display text-2xl text-bordeaux leading-tight">
+              <h3 className="font-display text-2xl text-ink leading-tight">
                 {guest.displayName || 'Гость без имени'}
               </h3>
               {guestViaCode && <GuestIdentityHint />}
               {guest.favoriteDrink ? (
-                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-coral-light/10 border border-coral px-3 py-1 text-sm text-bordeaux">
+                <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-turquoise-soft/70 border border-turquoise/60 px-3 py-1 text-sm text-ink">
                   ☕ <span className="font-medium">{guest.favoriteDrink}</span>
-                  <span className="text-[11px] text-bordeaux-dim">— как обычно?</span>
+                  <span className="text-[11px] text-ink-dim">— как обычно?</span>
                 </p>
               ) : (
-                <p className="text-xs text-bordeaux-dim mt-1.5">Любимый напиток не указан</p>
+                <p className="text-xs text-ink-dim mt-1.5">Любимый напиток не указан</p>
               )}
-              <p className="text-xs text-bordeaux-dim mt-2">
+              <p className="text-xs text-ink-dim mt-2 flex flex-wrap items-center gap-1.5">
                 {guest.effectiveRank ? (
                   <>
                     <span
-                      className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle"
+                      className="inline-block w-2 h-2 rounded-full align-middle"
                       style={{ backgroundColor: guest.effectiveRank.colorHex }}
                       aria-hidden="true"
                     />
-                    {guest.effectiveRank.rankName} · кэшбэк {guest.effectiveRank.beansPercent}%
-                    {guest.status?.ordenRankId && guest.status.ordenPinned ? ' · 🎖 орден' : ''}
+                    <span>{guest.effectiveRank.rankName}</span>
+                    <span className="rounded-full bg-lemon text-lemon-ink font-medium px-2 py-0.5">
+                      кэшбэк {guest.effectiveRank.beansPercent}%
+                    </span>
+                    {guest.status?.ordenRankId && guest.status.ordenPinned ? <span>· 🎖 орден</span> : null}
                   </>
                 ) : (
                   'Без ранга · кэшбэк 0%'
                 )}
               </p>
             </div>
-            <button type="button" onClick={reset} className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0">
+            <button type="button" onClick={reset} className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink shrink-0">
               Другой гость
             </button>
           </div>
 
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-bordeaux-dim text-xs mb-0.5">Траты за 30 дней, ₽</dt>
-              <dd className="data-value text-bordeaux">{fmt(guest.spend30d)}</dd>
+              <dt className="text-ink-dim text-xs mb-0.5">Траты за 30 дней, ₽</dt>
+              <dd className="data-value text-ink">{fmt(guest.spend30d)}</dd>
             </div>
-            <div>
-              <dt className="text-bordeaux-dim text-xs mb-0.5">Зёрна</dt>
-              <dd className="data-value text-bordeaux">
+            <div className="rounded-md bg-lemon px-3 py-2">
+              <dt className="text-lemon-ink text-xs mb-0.5">Зёрна</dt>
+              <dd className="data-value text-lemon-ink">
                 {fmt(guest.beansBalance)}
                 {countdown && !countdown.expired && (
-                  <span className="block text-[11px] text-bordeaux-dim">
+                  <span className="block text-[11px] text-lemon-ink">
                     сгорят через {countdown.days} {pluralizeDays(countdown.days)}
                   </span>
                 )}
@@ -420,13 +423,13 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           </dl>
 
           {guest.card && (
-            <p className="text-sm text-bordeaux">
+            <p className="text-sm text-ink">
               💳 Карта: <span className="data-value">{fmt(guest.card.balance)} ₽</span>
             </p>
           )}
 
           {message && (
-            <p className={`text-sm ${message.kind === 'ok' ? 'text-pistachio-deep' : 'text-bordeaux-dim'}`}>
+            <p className={`text-sm ${message.kind === 'ok' ? 'text-pistachio-deep' : 'text-ink-dim'}`}>
               {message.kind === 'ok' ? '✓ ' : '⚠ '}
               {message.text}
             </p>
@@ -435,7 +438,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           {action === null && (
             <div className="flex flex-col gap-3">
               <div>
-                <label htmlFor="consume-amount" className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor="consume-amount" className="block text-xs text-ink-dim mb-1.5">
                   Сумма чека, ₽
                 </label>
                 <input
@@ -455,7 +458,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                     type="button"
                     onClick={() => openPlan('card')}
                     disabled={grossValue <= 0 || busy}
-                    className="rounded-md border border-coral bg-coral-light/10 text-bordeaux text-sm px-3 py-3
+                    className="rounded-md border border-coral bg-coral-light/10 text-ink text-sm px-3 py-3
                                hover:bg-coral-light/20 transition-colors disabled:opacity-40"
                   >
                     💳 Списать с карты
@@ -465,7 +468,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                   type="button"
                   onClick={() => openPlan('beans')}
                   disabled={grossValue <= 0 || busy}
-                  className="rounded-md border border-powder-line text-bordeaux text-sm px-3 py-3
+                  className="rounded-md border border-powder-line text-ink text-sm px-3 py-3
                              hover:bg-powder-deep transition-colors disabled:opacity-40"
                 >
                   ☕ Списать зёрна
@@ -474,8 +477,8 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                   type="button"
                   onClick={() => openPlan('earn')}
                   disabled={grossValue <= 0 || busy}
-                  className="rounded-md bg-bordeaux text-surface text-sm px-3 py-3
-                             hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
+                  className="rounded-md bg-coral-cta text-surface text-sm px-3 py-3
+                             hover:bg-coral-cta-hover transition-colors disabled:opacity-40"
                 >
                   ✨ Только начислить
                 </button>
@@ -485,7 +488,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                 type="button"
                 onClick={() => setAction('sell')}
                 disabled={busy}
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux self-start disabled:opacity-40"
+                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink self-start disabled:opacity-40"
               >
                 {guest.card ? 'Пополнить карту' : 'Продать карту-депозит'}
               </button>
@@ -494,7 +497,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
 
           {action === 'sell' && (
             <div className="flex flex-col gap-3">
-              <p className="text-xs text-bordeaux-dim">Номинал карты-депозита (баланс не сгорает)</p>
+              <p className="text-xs text-ink-dim">Номинал карты-депозита (баланс не сгорает)</p>
               <div className="grid grid-cols-4 gap-2">
                 {CARD_NOMINALS.map((option) => (
                   <button
@@ -503,21 +506,21 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                     onClick={() => setNominal(option)}
                     aria-pressed={nominal === option}
                     className={`rounded-md border py-2.5 text-xs data-value transition-colors ${
-                      nominal === option ? 'border-coral bg-coral-light/10 text-bordeaux' : 'border-powder-line text-bordeaux'
+                      nominal === option ? 'border-coral bg-coral-light/10 text-ink' : 'border-powder-line text-ink'
                     }`}
                   >
                     {fmt(option)} ₽
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-bordeaux-dim">
+              <p className="text-[11px] text-ink-dim">
                 Покупка карты не даёт ни прогресса ранга, ни зёрен — только оплата с карты.
               </p>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setAction(null)}
-                  className="flex-1 rounded-md border border-powder-line text-bordeaux text-sm px-4 py-3 hover:bg-powder-deep transition-colors"
+                  className="flex-1 rounded-md border border-powder-line text-ink text-sm px-4 py-3 hover:bg-powder-deep transition-colors"
                 >
                   Отмена
                 </button>
@@ -525,8 +528,8 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
                   type="button"
                   onClick={handleSell}
                   disabled={busy}
-                  className="flex-[2] rounded-md bg-bordeaux text-surface text-sm px-4 py-3
-                             hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
+                  className="flex-[2] rounded-md bg-coral-cta text-surface text-sm px-4 py-3
+                             hover:bg-coral-cta-hover transition-colors disabled:opacity-40"
                 >
                   {busy ? 'Продаём…' : `${guest.card ? 'Пополнить' : 'Продать'} за ${fmt(nominal)} ₽`}
                 </button>
@@ -548,22 +551,22 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           busy={busy}
         >
           {plan === 'card' && guest.card && (
-            <div className="flex flex-col gap-2 text-sm text-bordeaux">
+            <div className="flex flex-col gap-2 text-sm text-ink">
               <PlanRow label="Чек" value={`${fmt(grossValue)} ₽`} />
               <PlanRow label="С карты" value={`${fmt(cardPlanned)} ₽ (баланс ${fmt(guest.card.balance)} ₽)`} />
               {cardCash > 0 && <PlanRow label="Доплата живыми" value={`${fmt(cardCash)} ₽`} accent />}
               {cardCash === 0 && <PlanRow label="Доплата живыми" value="не нужна" />}
               <PlanRow label="Кэшбэк" value={`+${fmt(earnOnCard)} зёрен (${rankPercent}%)`} />
-              <p className="text-[11px] text-bordeaux-dim">
+              <p className="text-[11px] text-ink-dim">
                 Прогресс ранга идёт на всю сумму чека. Баланса не хватит — спишется весь остаток.
               </p>
             </div>
           )}
           {plan === 'beans' && (
-            <div className="flex flex-col gap-2 text-sm text-bordeaux">
+            <div className="flex flex-col gap-2 text-sm text-ink">
               <PlanRow label="Чек" value={`${fmt(grossValue)} ₽`} />
               <label className="block">
-                <span className="block text-xs text-bordeaux-dim mb-1.5">
+                <span className="block text-xs text-ink-dim mb-1.5">
                   Зёрнами (максимум {fmt(beansMax)} — 50% чека, доступно {fmt(guest.beansBalance)})
                 </span>
                 <input
@@ -584,7 +587,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
             </div>
           )}
           {plan === 'earn' && (
-            <div className="flex flex-col gap-2 text-sm text-bordeaux">
+            <div className="flex flex-col gap-2 text-sm text-ink">
               <PlanRow label="Чек" value={`${fmt(grossValue)} ₽`} />
               <PlanRow label="Списаний" value="нет" />
               <PlanRow label="Кэшбэк" value={`+${fmt(earnOnCard)} зёрен (${rankPercent}%)`} accent />
@@ -599,8 +602,8 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
 function PlanRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="text-bordeaux-dim">{label}</span>
-      <span className={`data-value text-right ${accent ? 'text-bordeaux' : 'text-bordeaux'}`}>{value}</span>
+      <span className="text-ink-dim">{label}</span>
+      <span className={`data-value text-right ${accent ? 'text-ink' : 'text-ink'}`}>{value}</span>
     </div>
   );
 }
@@ -612,7 +615,7 @@ function PlanRow({ label, value, accent }: { label: string; value: string; accen
 // поведение SSR-тестом (components/loyalty/BaristaLoyaltyPanel.test.ts).
 export function GuestIdentityHint() {
   return (
-    <p className="mt-1.5 rounded-md border border-coral bg-coral-light/10 px-3 py-1.5 text-xs text-bordeaux">
+    <p className="mt-1.5 rounded-md border border-coral bg-coral-light/10 px-3 py-1.5 text-xs text-ink">
       🔎 Найдено по коду — перед списанием спросите гостя, как его зовут, и сверьте с карточкой.
     </p>
   );
@@ -632,7 +635,7 @@ function ConfirmPlanModal({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-bordeaux/60 px-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 px-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -640,14 +643,14 @@ function ConfirmPlanModal({
         onClick={(event) => event.stopPropagation()}
         className="w-full max-w-sm rounded-md bg-surface p-5"
       >
-        <p className="font-display text-lg text-bordeaux mb-3">{title}</p>
+        <p className="font-display text-lg text-ink mb-3">{title}</p>
         <div className="mb-5">{children}</div>
         <div className="flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="flex-1 rounded-md border border-powder-line text-bordeaux text-sm px-4 py-3
+            className="flex-1 rounded-md border border-powder-line text-ink text-sm px-4 py-3
                        hover:bg-powder-deep transition-colors disabled:opacity-40"
           >
             Отмена
@@ -656,8 +659,8 @@ function ConfirmPlanModal({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="flex-[2] rounded-md bg-bordeaux text-surface text-sm px-4 py-3
-                       hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
+            className="flex-[2] rounded-md bg-coral-cta text-surface text-sm px-4 py-3
+                       hover:bg-coral-cta-hover transition-colors disabled:opacity-40"
           >
             {busy ? 'Проводим…' : 'Подтвердить'}
           </button>

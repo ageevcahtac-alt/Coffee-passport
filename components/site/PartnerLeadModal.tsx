@@ -5,7 +5,7 @@ import type { PartnerRoleRequested } from '@/lib/types/partnerRequest';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
   const [roleRequested, setRoleRequested] = useState<PartnerRoleRequested>('coffee_shop');
@@ -59,7 +59,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -71,12 +71,12 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
                    bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
-          <h2 className="font-display text-xl text-bordeaux">Стать партнёром</h2>
+          <h2 className="font-display text-xl text-ink">Стать партнёром</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -87,15 +87,15 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
             <p className="text-3xl mb-3" aria-hidden="true">
               ✓
             </p>
-            <p className="font-display text-lg text-bordeaux mb-2">Заявка принята!</p>
-            <p className="text-sm text-bordeaux-dim max-w-xs mx-auto">
+            <p className="font-display text-lg text-ink mb-2">Заявка принята!</p>
+            <p className="text-sm text-ink-dim max-w-xs mx-auto">
               Наш менеджер свяжется с вами для заключения договора.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <span className="block text-xs text-bordeaux-dim mb-2">Кто вы?</span>
+              <span className="block text-xs text-ink-dim mb-2">Кто вы?</span>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -110,8 +110,8 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
                       className={`flex items-center justify-center rounded-md border px-3 py-3
                                   text-sm cursor-pointer transition-colors
                                   ${checked
-                                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                                    : 'border-powder-line bg-surface text-bordeaux'}`}
+                                    ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                                    : 'border-powder-line bg-surface text-ink'}`}
                     >
                       <input
                         type="radio"
@@ -129,7 +129,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label htmlFor="lead-company" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="lead-company" className="block text-xs text-ink-dim mb-1.5">
                 Название компании
               </label>
               <input
@@ -143,7 +143,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label htmlFor="lead-city" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="lead-city" className="block text-xs text-ink-dim mb-1.5">
                 Город
               </label>
               <input
@@ -156,7 +156,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label htmlFor="lead-name" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="lead-name" className="block text-xs text-ink-dim mb-1.5">
                 ФИО
               </label>
               <input
@@ -171,7 +171,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="lead-email" className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor="lead-email" className="block text-xs text-ink-dim mb-1.5">
                   Email
                 </label>
                 <input
@@ -185,7 +185,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
                 />
               </div>
               <div>
-                <label htmlFor="lead-phone" className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor="lead-phone" className="block text-xs text-ink-dim mb-1.5">
                   Телефон
                 </label>
                 <input
@@ -200,7 +200,7 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
             </div>
 
             <div>
-              <label htmlFor="lead-comment" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="lead-comment" className="block text-xs text-ink-dim mb-1.5">
                 Комментарий
               </label>
               <textarea
@@ -213,14 +213,14 @@ export function PartnerLeadModal({ onClose }: { onClose: () => void }) {
               />
             </div>
 
-            {error && <p className="text-xs text-bordeaux-dim">⚠ {error}</p>}
+            {error && <p className="text-xs text-ink-dim">⚠ {error}</p>}
 
             <button
               type="submit"
               disabled={!canSubmit || submitting}
-              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+              className="inline-flex items-center justify-center rounded-md bg-coral-cta
                          text-surface font-body font-medium text-sm px-6 py-4
-                         hover:bg-bordeaux-deep transition-colors
+                         hover:bg-coral-cta-hover transition-colors
                          disabled:opacity-40 disabled:pointer-events-none"
             >
               {submitting ? 'Отправляем…' : 'Отправить заявку'}

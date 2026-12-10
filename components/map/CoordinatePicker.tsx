@@ -17,7 +17,7 @@ function pickerIcon(): L.DivIcon {
     className: '',
     html: `<div style="
       width:30px;height:30px;border-radius:50% 50% 50% 0;
-      background:var(--color-coral-deep, #c94837);transform:rotate(-45deg);
+      background:var(--color-coral-cta, #E4695E);transform:rotate(-45deg);
       border:2px solid var(--color-surface, #ffffff);
       box-shadow:0 1px 4px rgba(0,0,0,.4);
     "></div>`,

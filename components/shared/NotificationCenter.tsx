@@ -71,8 +71,8 @@ export function NotificationBell({ className = '' }: { className?: string }) {
       aria-controls="notification-center-panel"
       aria-expanded={isOpen}
       aria-label={badge ? `Уведомления, непрочитанных: ${badge}` : 'Уведомления'}
-      className={`relative inline-flex items-center justify-center w-9 h-9 rounded-md text-bordeaux-dim
-                  hover:text-bordeaux hover:bg-powder-deep transition-colors shrink-0 ${className}`}
+      className={`relative inline-flex items-center justify-center w-9 h-9 rounded-md text-ink-dim
+                  hover:text-ink hover:bg-powder-deep transition-colors shrink-0 ${className}`}
     >
       <BellIcon className="w-5 h-5" />
       {badge && (
@@ -90,7 +90,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
 
 function relativeAccent(status: LotAnnouncementItem['status']) {
   const accent = LOT_MENU_STATUS_ACCENT[status];
-  return accent ? STATUS_ACCENT_CLASSES[accent] : 'text-bordeaux-dim bg-powder border-powder-line';
+  return accent ? STATUS_ACCENT_CLASSES[accent] : 'text-ink-dim bg-powder border-powder-line';
 }
 
 function LotNotificationRow({
@@ -115,9 +115,9 @@ function LotNotificationRow({
           <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${relativeAccent(item.status)}`}>
             {LOT_MENU_STATUS_LABELS[item.status]}
           </span>
-          <span className="text-[11px] text-bordeaux-dim">{formatTastingDate(item.statusChangedAt)}</span>
+          <span className="text-[11px] text-ink-dim">{formatTastingDate(item.statusChangedAt)}</span>
         </div>
-        <p className={`text-sm leading-snug ${item.read ? 'text-bordeaux-dim' : 'text-bordeaux font-medium'}`}>
+        <p className={`text-sm leading-snug ${item.read ? 'text-ink-dim' : 'text-ink font-medium'}`}>
           {describeLotNotification(item)}
         </p>
       </div>
@@ -147,14 +147,14 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
         <button
           type="button"
           onClick={() => actions.markAllRead(items)}
-          className="self-end mb-3 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+          className="self-end mb-3 text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
         >
           Отметить всё как прочитанное
         </button>
       )}
 
       {items.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim py-6 text-center">
+        <p className="text-sm text-ink-dim py-6 text-center">
           {notifyEnabled
             ? 'Пока нет новых лотов в кофейнях, которые вы посещали.'
             : 'Уведомления о новых лотах выключены в настройках ниже.'}
@@ -171,7 +171,7 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
               type="button"
               onClick={() => setVisibleCount((count) => count + LOTS_PAGE_SIZE)}
               className="mt-4 inline-flex items-center justify-center rounded-md border border-powder-line
-                         text-bordeaux font-body font-medium text-sm px-5 py-2.5 self-center
+                         text-ink font-body font-medium text-sm px-5 py-2.5 self-center
                          hover:bg-powder-deep transition-colors"
             >
               Показать ещё
@@ -185,9 +185,9 @@ function LotsTab({ visitedShopIds }: { visitedShopIds: string[] }) {
           type="checkbox"
           checked={notifyEnabled}
           onChange={(event) => userId && setNewLotNotificationsEnabled(userId, event.target.checked, true)}
-          className="mt-0.5 h-4 w-4 accent-current text-bordeaux shrink-0"
+          className="mt-0.5 h-4 w-4 accent-current text-ink shrink-0"
         />
-        <span className="text-xs text-bordeaux leading-relaxed">
+        <span className="text-xs text-ink leading-relaxed">
           Уведомлять о новых лотах в кофейнях
         </span>
       </label>
@@ -231,7 +231,7 @@ export function NotificationCenterPanel() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={() => closeNotificationCenter()}
     >
       <div
@@ -245,12 +245,12 @@ export function NotificationCenterPanel() {
         className="w-full sm:max-w-md max-h-[90dvh] flex flex-col rounded-t-md sm:rounded-md bg-surface reveal-fade"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 shrink-0">
-          <h2 className="font-display text-xl text-bordeaux">Уведомления</h2>
+          <h2 className="font-display text-xl text-ink">Уведомления</h2>
           <button
             type="button"
             onClick={() => closeNotificationCenter()}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none shrink-0 w-11 h-11 -mr-2 -mt-2 flex items-center justify-center"
+            className="text-ink-dim text-2xl leading-none shrink-0 w-11 h-11 -mr-2 -mt-2 flex items-center justify-center"
           >
             ×
           </button>
@@ -263,7 +263,7 @@ export function NotificationCenterPanel() {
             aria-selected={activeTab === 'lots'}
             onClick={() => selectTab('lots')}
             className={`px-3 py-2 text-sm rounded-md transition-colors ${
-              activeTab === 'lots' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:bg-powder-deep'
+              activeTab === 'lots' ? 'bg-coral-cta text-surface' : 'text-ink-dim hover:bg-powder-deep'
             }`}
           >
             Новые лоты
@@ -274,7 +274,7 @@ export function NotificationCenterPanel() {
             aria-selected={activeTab === 'events'}
             onClick={() => selectTab('events')}
             className={`px-3 py-2 text-sm rounded-md transition-colors ${
-              activeTab === 'events' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:bg-powder-deep'
+              activeTab === 'events' ? 'bg-coral-cta text-surface' : 'text-ink-dim hover:bg-powder-deep'
             }`}
           >
             События

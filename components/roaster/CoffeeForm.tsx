@@ -5,14 +5,14 @@ import type { CanonicalCoffee } from '@/lib/data/canonicalLotStore';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 const primaryButtonClasses =
-  'flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux text-surface ' +
-  'font-body font-medium text-sm px-6 py-4 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'flex-1 inline-flex items-center justify-center rounded-md bg-coral-cta text-surface ' +
+  'font-body font-medium text-sm px-6 py-4 hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 const secondaryButtonClasses =
-  'inline-flex items-center justify-center rounded-md border border-powder-line text-bordeaux ' +
+  'inline-flex items-center justify-center rounded-md border border-powder-line text-ink ' +
   'font-body font-medium text-sm px-6 py-4 hover:bg-powder-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 export interface CoffeeFormValues {
@@ -76,7 +76,7 @@ export function CoffeeForm({
       {saveError && <p className="text-sm text-error">{saveError}</p>}
 
       <div>
-        <label htmlFor="coffee-country" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="coffee-country" className="block text-xs text-ink-dim mb-1.5">
           Страна происхождения *
         </label>
         <input
@@ -90,33 +90,33 @@ export function CoffeeForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-region" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-region" className="block text-xs text-ink-dim mb-1.5">
             Регион
           </label>
           <input id="coffee-region" value={region} onChange={(e) => setRegion(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-farm" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-farm" className="block text-xs text-ink-dim mb-1.5">
             Ферма / станция
           </label>
           <input id="coffee-farm" value={farm} onChange={(e) => setFarm(e.target.value)} className={fieldClasses} />
         </div>
       </div>
       <div>
-        <label htmlFor="coffee-producer" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="coffee-producer" className="block text-xs text-ink-dim mb-1.5">
           Производитель / кооператив
         </label>
         <input id="coffee-producer" value={producer} onChange={(e) => setProducer(e.target.value)} className={fieldClasses} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-variety" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-variety" className="block text-xs text-ink-dim mb-1.5">
             Разновидность
           </label>
           <input id="coffee-variety" value={variety} onChange={(e) => setVariety(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-processing" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-processing" className="block text-xs text-ink-dim mb-1.5">
             Способ обработки
           </label>
           <input
@@ -129,13 +129,13 @@ export function CoffeeForm({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="coffee-altitude" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-altitude" className="block text-xs text-ink-dim mb-1.5">
             Высота произрастания
           </label>
           <input id="coffee-altitude" value={altitude} onChange={(e) => setAltitude(e.target.value)} className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="coffee-harvest" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="coffee-harvest" className="block text-xs text-ink-dim mb-1.5">
             Год урожая
           </label>
           <input

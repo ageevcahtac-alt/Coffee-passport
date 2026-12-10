@@ -27,7 +27,7 @@ export default async function CoffeeCardPage({ params }: Props) {
     <main style={{
       minHeight: '100vh',
       backgroundColor: '#F7EDE8',
-      color: '#722F37',
+      color: '#6E5F54',
       padding: '24px 16px',
       fontFamily: 'sans-serif'
     }}>
@@ -45,7 +45,7 @@ export default async function CoffeeCardPage({ params }: Props) {
           fontSize: '12px',
           fontWeight: 'bold',
           letterSpacing: '1px',
-          color: '#722F37',
+          color: '#6E5F54',
           textTransform: 'uppercase'
         }}>
           Паспорт Кофе
@@ -74,22 +74,22 @@ export default async function CoffeeCardPage({ params }: Props) {
         <div style={{ display: 'grid', gap: '12px', fontSize: '15px', borderTop: '1px solid #EAD9D1', paddingTop: '16px' }}>
           {coffee.region && (
             <div>
-              <strong style={{ color: '#8A5A5E' }}>Регион / Ферма:</strong> {coffee.region}
+              <strong style={{ color: '#8A7A6C' }}>Регион / Ферма:</strong> {coffee.region}
             </div>
           )}
           {coffee.process && (
             <div>
-              <strong style={{ color: '#8A5A5E' }}>Обработка:</strong> {coffee.process}
+              <strong style={{ color: '#8A7A6C' }}>Обработка:</strong> {coffee.process}
             </div>
           )}
           {coffee.altitude && (
             <div>
-              <strong style={{ color: '#8A5A5E' }}>Высота:</strong> {coffee.altitude}
+              <strong style={{ color: '#8A7A6C' }}>Высота:</strong> {coffee.altitude}
             </div>
           )}
           {coffee.variety && (
             <div>
-              <strong style={{ color: '#8A5A5E' }}>Разновидность:</strong> {coffee.variety}
+              <strong style={{ color: '#8A7A6C' }}>Разновидность:</strong> {coffee.variety}
             </div>
           )}
         </div>
@@ -97,7 +97,7 @@ export default async function CoffeeCardPage({ params }: Props) {
         {/* Дескрипторы вкуса */}
         {coffee.descriptors && coffee.descriptors.length > 0 && (
           <div style={{ marginTop: '24px', borderTop: '1px solid #EAD9D1', paddingTop: '16px' }}>
-            <h3 style={{ fontSize: '14px', color: '#8A5A5E', marginBottom: '8px' }}>Вкусовой профиль:</h3>
+            <h3 style={{ fontSize: '14px', color: '#8A7A6C', marginBottom: '8px' }}>Вкусовой профиль:</h3>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {coffee.descriptors.map((desc: string, index: number) => (
                 <span key={index} style={{

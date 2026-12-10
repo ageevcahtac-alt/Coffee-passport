@@ -32,14 +32,14 @@ export function BaristaFeedback({ baristaId }: { baristaId: string }) {
       <p className="section-label mb-4">Отзывы гостей</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-md border border-powder-line bg-surface p-5">
-          <h3 className="font-body font-medium text-sm text-bordeaux mb-1">☕ Кофе и экстракция</h3>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-4">
+          <h3 className="font-body font-medium text-sm text-ink mb-1">☕ Кофе и экстракция</h3>
+          <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-4">
             Вкус, баланс, дефекты заваривания
           </p>
           {loading ? (
-            <p className="text-sm text-bordeaux-dim">Загрузка отзывов…</p>
+            <p className="text-sm text-ink-dim">Загрузка отзывов…</p>
           ) : coffeeFeed.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim">Пока нет отзывов о кофе.</p>
+            <p className="text-sm text-ink-dim">Пока нет отзывов о кофе.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {coffeeFeed.map((record) => (
@@ -50,14 +50,14 @@ export function BaristaFeedback({ baristaId }: { baristaId: string }) {
         </div>
 
         <div className="rounded-md border border-powder-line bg-surface p-5">
-          <h3 className="font-body font-medium text-sm text-bordeaux mb-1">👤 Сервис и внешний вид</h3>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux mb-4">
+          <h3 className="font-body font-medium text-sm text-ink mb-1">👤 Сервис и внешний вид</h3>
+          <p className="text-[11px] uppercase tracking-widest2 text-ink mb-4">
             Приветливость, опрятность, атмосфера — видно только вам и кофейне
           </p>
           {loading ? (
-            <p className="text-sm text-bordeaux-dim">Загрузка отзывов…</p>
+            <p className="text-sm text-ink-dim">Загрузка отзывов…</p>
           ) : serviceFeed.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim">Пока нет отзывов о сервисе.</p>
+            <p className="text-sm text-ink-dim">Пока нет отзывов о сервисе.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {serviceFeed.map((record) => (
@@ -78,19 +78,19 @@ function CoffeeFeedItem({ record }: { record: TastingRecord }) {
   return (
     <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-sm text-bordeaux font-medium leading-tight">{lot.name}</p>
+        <p className="text-sm text-ink font-medium leading-tight">{lot.name}</p>
         <StarRating value={record.rating} label={`Оценка кофе ${record.rating} из 5`} />
       </div>
-      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
-      {record.liked && <p className="text-xs text-bordeaux-dim mb-1">👍 {record.liked}</p>}
-      {record.disliked && <p className="text-xs text-bordeaux-dim mb-1">👎 {record.disliked}</p>}
-      {record.note && <p className="text-xs text-bordeaux-dim mb-1">{record.note}</p>}
+      <p className="text-[11px] text-ink-dim mb-1.5">👤 NoName · Анонимный гость</p>
+      {record.liked && <p className="text-xs text-ink-dim mb-1">👍 {record.liked}</p>}
+      {record.disliked && <p className="text-xs text-ink-dim mb-1">👎 {record.disliked}</p>}
+      {record.note && <p className="text-xs text-ink-dim mb-1">{record.note}</p>}
       {record.defects.length > 0 && (
-        <p className="text-xs text-bordeaux mb-1">
+        <p className="text-xs text-ink mb-1">
           ⚠ Дефекты: {record.defects.map((id) => DEFECT_TAGS.find((tag) => tag.id === id)?.label ?? id).join(', ')}
         </p>
       )}
-      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-ink-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>
   );
 }
@@ -101,9 +101,9 @@ function ServiceFeedItem({ record }: { record: TastingRecord }) {
       <div className="flex items-start justify-between gap-3 mb-1.5">
         <StarRating value={record.baristaRating} label={`Оценка сервиса ${record.baristaRating} из 5`} />
       </div>
-      <p className="text-[11px] text-bordeaux-dim mb-1.5">👤 NoName · Анонимный гость</p>
-      {record.baristaNote && <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote}</p>}
-      <p className="text-[11px] text-bordeaux-dim mt-1">{formatTastingDate(record.createdAt)}</p>
+      <p className="text-[11px] text-ink-dim mb-1.5">👤 NoName · Анонимный гость</p>
+      {record.baristaNote && <p className="text-xs text-ink-dim mb-1">{record.baristaNote}</p>}
+      <p className="text-[11px] text-ink-dim mt-1">{formatTastingDate(record.createdAt)}</p>
     </div>
   );
 }

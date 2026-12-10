@@ -8,7 +8,7 @@ export type CustomCoffeeFormValues = Omit<UserCustomCoffee, 'id' | 'userId' | 'c
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Manual metadata entry for "Мой кофе" — replaces the QR/catalog lookup
 // the public passport flow uses: every field here is a plain string typed
@@ -80,20 +80,20 @@ export function CustomCoffeeForm({
     <div className="flex flex-col gap-8">
       <div>
         <p className="section-label mb-1">Фото пачки (необязательно)</p>
-        <p className="text-xs text-bordeaux-dim mb-4">Пригодится, чтобы узнать зерно на полке спустя месяцы.</p>
+        <p className="text-xs text-ink-dim mb-4">Пригодится, чтобы узнать зерно на полке спустя месяцы.</p>
         <div className="flex items-center gap-4">
           <div className="w-24 h-24 shrink-0 rounded-md border border-powder-line bg-powder overflow-hidden flex items-center justify-center">
             {photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- data: URL, not a Next-optimizable local asset
               <img src={photoUrl} alt="Фото пачки" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-xs text-bordeaux-dim">Нет фото</span>
+              <span className="text-xs text-ink-dim">Нет фото</span>
             )}
           </div>
           <div className="flex flex-col gap-2">
             <label
               className="text-center text-xs rounded-md border border-powder-line px-3 py-2 cursor-pointer
-                         text-bordeaux hover:bg-powder-deep transition-colors
+                         text-ink hover:bg-powder-deep transition-colors
                          aria-disabled:opacity-40 aria-disabled:pointer-events-none"
               aria-disabled={uploading}
             >
@@ -114,21 +114,21 @@ export function CustomCoffeeForm({
               <button
                 type="button"
                 onClick={() => setPhotoUrl('')}
-                className="text-[11px] text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-[11px] text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 Удалить фото
               </button>
             )}
           </div>
         </div>
-        {uploadError && <p className="text-xs text-bordeaux-dim mt-2">⚠ {uploadError}</p>}
+        {uploadError && <p className="text-xs text-ink-dim mt-2">⚠ {uploadError}</p>}
       </div>
 
       <div>
         <p className="section-label mb-4">Происхождение</p>
         <div className="flex flex-col gap-3">
           <div>
-            <label htmlFor="cc-lot" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="cc-lot" className="block text-xs text-ink-dim mb-1.5">
               Название лота
             </label>
             <input
@@ -140,7 +140,7 @@ export function CustomCoffeeForm({
             />
           </div>
           <div>
-            <label htmlFor="cc-roaster" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="cc-roaster" className="block text-xs text-ink-dim mb-1.5">
               Обжарщик
             </label>
             <input
@@ -153,7 +153,7 @@ export function CustomCoffeeForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cc-region" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-region" className="block text-xs text-ink-dim mb-1.5">
                 Регион
               </label>
               <input
@@ -165,7 +165,7 @@ export function CustomCoffeeForm({
               />
             </div>
             <div>
-              <label htmlFor="cc-farm" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-farm" className="block text-xs text-ink-dim mb-1.5">
                 Ферма
               </label>
               <input
@@ -178,7 +178,7 @@ export function CustomCoffeeForm({
             </div>
           </div>
           <div>
-            <label htmlFor="cc-purchase" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="cc-purchase" className="block text-xs text-ink-dim mb-1.5">
               Страна покупки / локация
             </label>
             <input
@@ -197,7 +197,7 @@ export function CustomCoffeeForm({
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cc-roastdate" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-roastdate" className="block text-xs text-ink-dim mb-1.5">
                 Дата обжарки
               </label>
               <input
@@ -209,7 +209,7 @@ export function CustomCoffeeForm({
               />
             </div>
             <div>
-              <label htmlFor="cc-variety" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-variety" className="block text-xs text-ink-dim mb-1.5">
                 Разновидность (сорт)
               </label>
               <input
@@ -223,7 +223,7 @@ export function CustomCoffeeForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="cc-process" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-process" className="block text-xs text-ink-dim mb-1.5">
                 Метод обработки
               </label>
               <input
@@ -235,7 +235,7 @@ export function CustomCoffeeForm({
               />
             </div>
             <div>
-              <label htmlFor="cc-altitude" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="cc-altitude" className="block text-xs text-ink-dim mb-1.5">
                 Высота произрастания
               </label>
               <input
@@ -270,7 +270,7 @@ export function CustomCoffeeForm({
             type="button"
             onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-6 py-4 flex-1
+                       text-ink font-body font-medium text-sm px-6 py-4 flex-1
                        hover:bg-powder-deep transition-colors"
           >
             Отмена
@@ -280,15 +280,15 @@ export function CustomCoffeeForm({
           type="button"
           disabled={!canSave}
           onClick={handleSubmit}
-          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4 flex-[2]
-                     hover:bg-bordeaux-deep transition-colors
+                     hover:bg-coral-cta-hover transition-colors
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {initial ? 'Сохранить изменения' : 'Добавить на полку'}
         </button>
       </div>
-      {!canSave && <p className="text-xs text-bordeaux-dim -mt-4 text-center">Укажите название лота, чтобы сохранить</p>}
+      {!canSave && <p className="text-xs text-ink-dim -mt-4 text-center">Укажите название лота, чтобы сохранить</p>}
     </div>
   );
 }

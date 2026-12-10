@@ -6,7 +6,7 @@ export default function AdminBillingPage() {
   return (
     <>
       <p className="section-label mb-2">Биллинг</p>
-      <p className="text-xs text-bordeaux-dim mb-8">
+      <p className="text-xs text-ink-dim mb-8">
         Счета на участие за текущий период: выставление, отметка оплаты, отмена, история. Эквайринг не
         подключён — партнёры оплачивают переводом.
       </p>

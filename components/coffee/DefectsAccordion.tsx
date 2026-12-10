@@ -29,8 +29,8 @@ export function DefectsAccordion({
         aria-expanded={open}
         className="flex items-center justify-between w-full px-4 py-3.5 text-left"
       >
-        <span className="text-sm text-bordeaux">Есть дефекты во вкусе?</span>
-        <span className="data-value text-xs text-bordeaux-dim shrink-0 ml-3">
+        <span className="text-sm text-ink">Есть дефекты во вкусе?</span>
+        <span className="data-value text-xs text-ink-dim shrink-0 ml-3">
           {selected.length > 0 ? `${selected.length} · ` : ''}
           {open ? '▲' : '▼'}
         </span>
@@ -48,8 +48,8 @@ export function DefectsAccordion({
                 aria-pressed={active}
                 className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                             ${active
-                              ? 'border-bordeaux bg-powder-line text-bordeaux'
-                              : 'border-powder-line bg-powder text-bordeaux-dim'}`}
+                              ? 'border-coral-cta bg-coral-light/40 text-ink'
+                              : 'border-powder-line bg-powder text-ink-dim'}`}
               >
                 {tag.label}
               </button>

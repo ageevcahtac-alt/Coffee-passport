@@ -70,7 +70,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
   const photos = (Array.isArray(shop?.photos) ? shop.photos : []).filter(
     (url): url is string => typeof url === 'string' && url.trim().length > 0
   );
-  const brandColor = shop?.brandColor || '#8A5A5E';
+  const brandColor = shop?.brandColor || '#5FBDB6';
   const lat = typeof shop?.lat === 'number' && Number.isFinite(shop.lat) ? shop.lat : null;
   const lng = typeof shop?.lng === 'number' && Number.isFinite(shop.lng) ? shop.lng : null;
 
@@ -105,7 +105,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -127,15 +127,15 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
               {name.charAt(0).toUpperCase() || '?'}
             </span>
             <div className="min-w-0">
-              <h2 className="font-display text-xl text-bordeaux leading-tight truncate">{name}</h2>
-              {city && <p className="text-xs text-bordeaux-dim mt-0.5">{city}</p>}
+              <h2 className="font-display text-xl text-ink leading-tight truncate">{name}</h2>
+              {city && <p className="text-xs text-ink-dim mt-0.5">{city}</p>}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -148,29 +148,29 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
 
         {address ? (
           <div className="flex items-center justify-between gap-3 mb-2 text-sm">
-            <p className="text-bordeaux">{address}</p>
+            <p className="text-ink">{address}</p>
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0"
+              className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink shrink-0"
             >
               {copied ? 'Скопировано!' : 'Скопировать'}
             </button>
           </div>
         ) : (
-          <p className="text-xs text-bordeaux-dim mb-2">Адрес пока не указан</p>
+          <p className="text-xs text-ink-dim mb-2">Адрес пока не указан</p>
         )}
 
-        {workingHours && <p className="text-xs text-bordeaux-dim mb-4">🕐 {workingHours}</p>}
+        {workingHours && <p className="text-xs text-ink-dim mb-4">🕐 {workingHours}</p>}
 
         {phone ? (
           <p className="text-sm mb-4">
-            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-bordeaux hover:text-bordeaux">
+            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-ink hover:text-ink">
               📞 {phone}
             </a>
           </p>
         ) : (
-          <p className="text-xs text-bordeaux-dim mb-4">Телефон пока не указан</p>
+          <p className="text-xs text-ink-dim mb-4">Телефон пока не указан</p>
         )}
 
         {socialLinks.length > 0 && (
@@ -181,7 +181,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                className="text-ink underline underline-offset-2 hover:text-ink"
               >
                 {link.label}
               </a>
@@ -208,10 +208,10 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             ))}
           </div>
         ) : (
-          <p className="text-xs text-bordeaux-dim mb-6">Фото пока не добавлены</p>
+          <p className="text-xs text-ink-dim mb-6">Фото пока не добавлены</p>
         )}
 
-        <p className="text-sm text-bordeaux leading-relaxed mb-6">
+        <p className="text-sm text-ink leading-relaxed mb-6">
           {description || 'Описание кофейни пока не заполнено.'}
         </p>
 
@@ -222,15 +222,15 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
               key={label}
               className={`rounded-full border px-2.5 py-1 text-[11px] ${
                 label === 'Архив'
-                  ? 'border-dashed border-bordeaux-mute bg-powder text-bordeaux-dim'
-                  : 'border-powder-line bg-powder text-bordeaux'
+                  ? 'border-dashed border-ink-mute bg-powder text-ink-dim'
+                  : 'border-turquoise/50 bg-turquoise-soft/70 text-ink'
               }`}
             >
               {label} · {counts[label]}
             </li>
           ))}
         </ul>
-        <p className="text-xs text-bordeaux-dim mb-6">
+        <p className="text-xs text-ink-dim mb-6">
           {activeLotNames.length > 0 ? activeLotNames.join(' · ') : 'Меню кофейни пока не заполнено.'}
         </p>
 
@@ -239,14 +239,14 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-6 py-4
-                       hover:bg-bordeaux-deep transition-colors"
+                       hover:bg-coral-cta-hover transition-colors"
           >
             Маршрут →
           </a>
         ) : (
-          <p className="text-xs text-bordeaux-dim text-center">Координаты пока не установлены</p>
+          <p className="text-xs text-ink-dim text-center">Координаты пока не установлены</p>
         )}
       </div>
     </div>

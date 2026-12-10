@@ -38,7 +38,7 @@ export function emptyBrewingParams(): BrewingParamsValues {
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 export function BrewingParamsFields({
   value,
@@ -74,7 +74,7 @@ export function BrewingParamsFields({
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor={`${idPrefix}-dose`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-dose`} className="block text-xs text-ink-dim mb-1.5">
               Закладка кофе, г
             </label>
             <input
@@ -88,7 +88,7 @@ export function BrewingParamsFields({
             />
           </div>
           <div>
-            <label htmlFor={`${idPrefix}-water`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-water`} className="block text-xs text-ink-dim mb-1.5">
               Вода, мл/г
             </label>
             <input
@@ -104,7 +104,7 @@ export function BrewingParamsFields({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor={`${idPrefix}-temp`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-temp`} className="block text-xs text-ink-dim mb-1.5">
               Температура воды, °C
             </label>
             <input
@@ -118,7 +118,7 @@ export function BrewingParamsFields({
             />
           </div>
           <div>
-            <label htmlFor={`${idPrefix}-grind`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-grind`} className="block text-xs text-ink-dim mb-1.5">
               Помол (щелчки / микроны)
             </label>
             <input
@@ -131,7 +131,7 @@ export function BrewingParamsFields({
           </div>
         </div>
         <div>
-          <label htmlFor={`${idPrefix}-mineral`} className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor={`${idPrefix}-mineral`} className="block text-xs text-ink-dim mb-1.5">
             Профиль / минерализация воды
           </label>
           <input
@@ -144,7 +144,7 @@ export function BrewingParamsFields({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor={`${idPrefix}-brewtime`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-brewtime`} className="block text-xs text-ink-dim mb-1.5">
               Время экстракции, сек
             </label>
             <input
@@ -158,7 +158,7 @@ export function BrewingParamsFields({
             />
           </div>
           <div>
-            <label htmlFor={`${idPrefix}-preinfusion`} className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor={`${idPrefix}-preinfusion`} className="block text-xs text-ink-dim mb-1.5">
               Предсмачивание, сек
             </label>
             <input

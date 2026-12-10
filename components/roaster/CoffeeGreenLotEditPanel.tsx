@@ -115,12 +115,12 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
       {greenLot && (
         <div className="rounded-md border border-powder-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="section-label text-bordeaux-dim">Партия зелёного кофе</p>
+            <p className="section-label text-ink-dim">Партия зелёного кофе</p>
             {!editingGreenLot && (
               <button
                 type="button"
                 onClick={() => setEditingGreenLot(true)}
-                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux text-xs"
+                className="text-ink underline underline-offset-2 hover:text-ink text-xs"
               >
                 Редактировать
               </button>
@@ -138,7 +138,7 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
               }}
             />
           ) : (
-            <p className="text-xs text-bordeaux-dim">{describeCanonicalGreenLot(greenLot)}</p>
+            <p className="text-xs text-ink-dim">{describeCanonicalGreenLot(greenLot)}</p>
           )}
         </div>
       )}
@@ -146,12 +146,12 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
       {coffee && (
         <div className="rounded-md border border-powder-line bg-surface p-4">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="section-label text-bordeaux-dim">Кофе</p>
+            <p className="section-label text-ink-dim">Кофе</p>
             {!editingCoffee && (
               <button
                 type="button"
                 onClick={() => setEditingCoffee(true)}
-                className="text-bordeaux underline underline-offset-2 hover:text-bordeaux text-xs"
+                className="text-ink underline underline-offset-2 hover:text-ink text-xs"
               >
                 Редактировать
               </button>
@@ -169,7 +169,7 @@ export function CoffeeGreenLotEditPanel({ publicId }: { publicId: string }) {
               }}
             />
           ) : (
-            <p className="text-xs text-bordeaux-dim">{describeCanonicalCoffee(coffee)}</p>
+            <p className="text-xs text-ink-dim">{describeCanonicalCoffee(coffee)}</p>
           )}
         </div>
       )}

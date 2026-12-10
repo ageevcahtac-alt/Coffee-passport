@@ -27,7 +27,7 @@ export function GuestQrModal({
     QRCode.toDataURL(buildGuestQrPayload(guestId), {
       width: 360,
       margin: 2,
-      color: { dark: '#722F37', light: '#F7EDE8' },
+      color: { dark: '#6E5F54', light: '#F7EDE8' },
     }).then((url) => {
       if (!cancelled) setQrUrl(url);
     });
@@ -46,7 +46,7 @@ export function GuestQrModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-bordeaux/60 px-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 px-6"
       onClick={onClose}
     >
       <div
@@ -62,25 +62,25 @@ export function GuestQrModal({
             // eslint-disable-next-line @next/next/no-img-element -- small client-generated data URL, not a Next-optimizable asset
             <img src={qrUrl} alt="QR-код для сканирования бариста" className="w-full h-full object-contain p-4" />
           ) : (
-            <p className="text-xs text-bordeaux-dim">Готовим код…</p>
+            <p className="text-xs text-ink-dim">Готовим код…</p>
           )}
         </div>
         {guestCode ? (
           <div className="mb-5">
-            <p className="text-[11px] text-bordeaux-dim mb-1">Ваш код для бариста</p>
-            <p className="data-value text-3xl tracking-[0.3em] text-bordeaux select-all">{guestCode}</p>
+            <p className="text-[11px] text-ink-dim mb-1">Ваш код для бариста</p>
+            <p className="data-value text-3xl tracking-[0.3em] text-ink select-all">{guestCode}</p>
           </div>
         ) : (
-          <p className="text-[11px] text-bordeaux-dim mb-5">
+          <p className="text-[11px] text-ink-dim mb-5">
             Персональный код не выдан — покажите QR или обратитесь к нам через «Обратная связь».
           </p>
         )}
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-3.5
-                     hover:bg-bordeaux-deep transition-colors"
+                     hover:bg-coral-cta-hover transition-colors"
         >
           Готово
         </button>

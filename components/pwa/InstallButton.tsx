@@ -37,11 +37,11 @@ export function InstallButton() {
         title="Установить приложение на телефон"
         className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-powder-line
                    bg-powder px-3 py-1.5 text-[11px] sm:text-xs font-body font-medium
-                   text-bordeaux whitespace-nowrap hover:bg-powder-deep transition-colors"
+                   text-ink whitespace-nowrap hover:bg-powder-deep transition-colors"
       >
-        {/* Знак приложения: бордо-печать + коралловое зерно (токены @theme) */}
+        {/* Знак приложения: кольцо-печать цвета ink + коралловое зерно (токены @theme) */}
         <svg width="14" height="14" viewBox="0 0 512 512" aria-hidden="true" className="shrink-0">
-          <circle cx="256" cy="256" r="210" fill="none" strokeWidth="46" className="stroke-bordeaux" />
+          <circle cx="256" cy="256" r="210" fill="none" strokeWidth="46" className="stroke-ink" />
           <g transform="rotate(-28 256 256)">
             <ellipse cx="256" cy="256" rx="104" ry="152" className="fill-coral" />
             <path

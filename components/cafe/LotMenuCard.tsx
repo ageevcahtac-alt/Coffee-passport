@@ -35,39 +35,39 @@ export function LotMenuCard({
       <button type="button" onClick={onOpenDetail} className="w-full text-left">
         <div className="flex items-start justify-between gap-4 mb-2">
           <div>
-            <h3 className="font-display text-lg text-bordeaux leading-tight">{lot.name}</h3>
-            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
+            <h3 className="font-display text-lg text-ink leading-tight">{lot.name}</h3>
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">
               {roaster?.name ?? 'Обжарщик не указан'}
             </p>
           </div>
-          <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
+          <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {lot.variety && (
             <span
-              className="rounded-full border border-coral text-bordeaux text-[11px]
+              className="rounded-full border border-coral text-ink text-[11px]
                          uppercase tracking-widest2 px-2.5 py-1"
             >
               {lot.variety}
             </span>
           )}
-          {lot.process && <span className="data-value text-[11px] text-bordeaux-dim">{lot.process}</span>}
-          <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
+          {lot.process && <span className="data-value text-[11px] text-ink-dim">{lot.process}</span>}
+          <span className="data-value text-[11px] text-ink-dim">{lot.id}</span>
         </div>
       </button>
 
       {discontinuedByRoaster && (
         <p
-          className="inline-flex items-center rounded-full border border-dashed border-bordeaux-mute
-                     bg-powder text-bordeaux-dim text-[11px] px-2.5 py-1 mt-4"
+          className="inline-flex items-center rounded-full border border-dashed border-ink-mute
+                     bg-powder text-ink-dim text-[11px] px-2.5 py-1 mt-4"
         >
           Снято с производства обжарщиком
         </p>
       )}
 
       <div className="flex items-center justify-between gap-4 rounded-md border border-powder-line bg-powder px-4 py-3 mt-4">
-        <span className="text-sm text-bordeaux">В меню кофейни</span>
+        <span className="text-sm text-ink">В меню кофейни</span>
         <button
           type="button"
           role="switch"
@@ -75,7 +75,7 @@ export function LotMenuCard({
           aria-label="В меню кофейни"
           onClick={() => onToggleActive(!isActive)}
           className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
-                      transition-colors ${isActive ? 'bg-bordeaux' : 'bg-powder-line'}`}
+                      transition-colors ${isActive ? 'bg-coral-cta' : 'bg-powder-line'}`}
         >
           <span
             className={`inline-block h-4 w-4 transform rounded-full bg-surface
@@ -93,7 +93,7 @@ export function LotMenuCard({
       <button
         type="button"
         onClick={onOpenDetail}
-        className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-3"
+        className="text-sm text-ink underline underline-offset-2 hover:text-ink mt-3"
       >
         Подробнее — Задумка / Оценки / Дефекты →
       </button>

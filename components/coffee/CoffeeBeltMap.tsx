@@ -91,7 +91,7 @@ export function CoffeeBeltMap({
           <radialGradient id="belt-reveal-gradient">
             <stop offset="0%" stopColor="var(--color-coral)" />
             <stop offset="60%" stopColor="var(--color-coral)" />
-            <stop offset="100%" stopColor="var(--color-coral-deep)" />
+            <stop offset="100%" stopColor="var(--color-coral-cta)" />
           </radialGradient>
           <filter id="belt-paper-grain" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency={0.85} numOctaves={2} seed={7} result="noise" />
@@ -117,7 +117,7 @@ export function CoffeeBeltMap({
         />
         <line x1={0} y1={beltTopY} x2={WIDTH} y2={beltTopY} stroke="var(--color-coral)" strokeWidth={0.75} strokeDasharray="4 3" />
         <line x1={0} y1={beltBottomY} x2={WIDTH} y2={beltBottomY} stroke="var(--color-coral)" strokeWidth={0.75} strokeDasharray="4 3" />
-        <line x1={0} y1={equatorY} x2={WIDTH} y2={equatorY} stroke="var(--color-bordeaux-mute)" strokeWidth={0.75} strokeDasharray="2 3" />
+        <line x1={0} y1={equatorY} x2={WIDTH} y2={equatorY} stroke="var(--color-ink-mute)" strokeWidth={0.75} strokeDasharray="2 3" />
 
         {/* Туман войны на реальных контурах стран; открытые страны
             закрашиваются золотым градиентом прямо по их силуэту */}
@@ -130,7 +130,7 @@ export function CoffeeBeltMap({
                   key={geo.rsmKey}
                   geography={geo}
                   fill={isActivated ? 'url(#belt-reveal-gradient)' : FOG_FILL}
-                  stroke={isActivated ? 'var(--color-coral-deep)' : 'var(--color-bordeaux-mute)'}
+                  stroke={isActivated ? 'var(--color-coral-cta)' : 'var(--color-ink-mute)'}
                   strokeWidth={0.5}
                   style={{
                     default: { outline: 'none' },
@@ -143,9 +143,9 @@ export function CoffeeBeltMap({
           }
         </Geographies>
 
-        <rect x={5} y={5} width={WIDTH - 10} height={HEIGHT - 10} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={2} />
-        <rect x={9} y={9} width={WIDTH - 18} height={HEIGHT - 18} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={0.5} />
-        <text x={18} y={26} fontSize={11} letterSpacing={2} fill="var(--color-bordeaux-dim)">
+        <rect x={5} y={5} width={WIDTH - 10} height={HEIGHT - 10} fill="none" stroke="var(--color-ink-mute)" strokeWidth={2} />
+        <rect x={9} y={9} width={WIDTH - 18} height={HEIGHT - 18} fill="none" stroke="var(--color-ink-mute)" strokeWidth={0.5} />
+        <text x={18} y={26} fontSize={11} letterSpacing={2} fill="var(--color-ink-dim)">
           MAPPA MUNDI · COFFEE BELT
         </text>
         <CompassRose cx={WIDTH - 40} cy={40} />
@@ -158,7 +158,7 @@ export function CoffeeBeltMap({
             const [dLon, dLat] = PIN_OFFSETS_DEG[i % PIN_OFFSETS_DEG.length] ?? [0, 0];
             const coordinates: [number, number] = [base[0] + dLon, base[1] + dLat];
             const shop = getCoffeeShopById(pin.coffeeShopId);
-            const color = shop?.brandColor ?? 'var(--color-coral-deep)';
+            const color = shop?.brandColor ?? 'var(--color-coral-cta)';
             const selected = selectedPin?.country === country && selectedPin?.coffeeShopId === pin.coffeeShopId;
             const scale = selected ? 1.3 : 1;
 
@@ -206,7 +206,7 @@ export function CoffeeBeltMap({
         })}
       </ComposableMap>
 
-      <p className="text-center text-[11px] text-bordeaux-dim mt-3">
+      <p className="text-center text-[11px] text-ink-dim mt-3">
         {pins.length === 0
           ? 'Кофейный пояс Земли, 25° с.ш. – 30° ю.ш. Отсканируйте первый лот, чтобы рассеять туман.'
           : 'Кликните на булавку, чтобы увидеть последний угаданный лот региона.'}
@@ -218,10 +218,10 @@ export function CoffeeBeltMap({
 function CompassRose({ cx, cy }: { cx: number; cy: number }) {
   return (
     <g transform={`translate(${cx}, ${cy})`} aria-hidden="true" opacity={0.65}>
-      <circle r={16} fill="none" stroke="var(--color-bordeaux-mute)" strokeWidth={0.75} />
-      <path d="M0,-14 L4,0 L0,14 L-4,0 Z" fill="var(--color-bordeaux-mute)" />
+      <circle r={16} fill="none" stroke="var(--color-ink-mute)" strokeWidth={0.75} />
+      <path d="M0,-14 L4,0 L0,14 L-4,0 Z" fill="var(--color-ink-mute)" />
       <path d="M-14,0 L0,4 L14,0 L0,-4 Z" fill="var(--color-powder-line)" />
-      <text y={-19} textAnchor="middle" fontSize={7} fill="var(--color-bordeaux-dim)">N</text>
+      <text y={-19} textAnchor="middle" fontSize={7} fill="var(--color-ink-dim)">N</text>
     </g>
   );
 }

@@ -30,11 +30,11 @@ export default async function ChangePasswordPage({
     return (
       <main className="min-h-dvh flex items-center justify-center bg-powder px-6">
         <div className="w-full max-w-sm rounded-md border border-powder-line bg-surface p-6">
-          <p className="text-xs uppercase tracking-widest text-bordeaux-dim">Coffee Passport</p>
-          <h1 className="mt-3 mb-4 font-display text-3xl text-bordeaux">Пароль истёк</h1>
+          <p className="text-xs uppercase tracking-widest text-ink-dim">Coffee Passport</p>
+          <h1 className="mt-3 mb-4 font-display text-3xl text-ink">Пароль истёк</h1>
           <p role="alert" className="mb-5 text-sm text-turquoise-deep">{TEMPORARY_PASSWORD_EXPIRED_MESSAGE}</p>
           <form action={signOut}>
-            <button type="submit" className="rounded-md bg-bordeaux px-5 py-3 text-sm font-medium text-surface">
+            <button type="submit" className="rounded-md bg-coral-cta px-5 py-3 text-sm font-medium text-surface">
               Выйти
             </button>
           </form>
@@ -46,9 +46,9 @@ export default async function ChangePasswordPage({
   return (
     <main className="min-h-dvh flex items-center justify-center bg-powder px-6">
       <div className="w-full max-w-sm rounded-md border border-powder-line bg-surface p-6">
-        <p className="text-xs uppercase tracking-widest text-bordeaux-dim">Coffee Passport</p>
-        <h1 className="mt-3 mb-4 font-display text-3xl text-bordeaux">Задайте свой пароль</h1>
-        <p className="mb-5 text-sm text-bordeaux-dim">
+        <p className="text-xs uppercase tracking-widest text-ink-dim">Coffee Passport</p>
+        <h1 className="mt-3 mb-4 font-display text-3xl text-ink">Задайте свой пароль</h1>
+        <p className="mb-5 text-sm text-ink-dim">
           Кофейня выдала вам временный пароль. Придумайте свой — после этого откроется кабинет.
         </p>
         {searchParams.error && (
@@ -58,17 +58,17 @@ export default async function ChangePasswordPage({
         )}
         <form action={changeTemporaryPassword} className="flex flex-col gap-4">
           <input type="hidden" name="next" value={next} />
-          <div className="text-sm text-bordeaux">
+          <div className="text-sm text-ink">
             <label htmlFor="new-password" className="block">Новый пароль</label>
             <PasswordInput id="new-password" name="password" autoComplete="new-password"
               minLength={12} maxLength={128} required className={fieldClasses} />
           </div>
-          <div className="text-sm text-bordeaux">
+          <div className="text-sm text-ink">
             <label htmlFor="new-password-confirmation" className="block">Повторите пароль</label>
             <PasswordInput id="new-password-confirmation" name="confirmation" autoComplete="new-password"
               minLength={12} maxLength={128} required className={fieldClasses} />
           </div>
-          <button type="submit" className="rounded-md bg-bordeaux px-4 py-3 text-surface">
+          <button type="submit" className="rounded-md bg-coral-cta px-4 py-3 text-surface">
             Сохранить и войти
           </button>
         </form>

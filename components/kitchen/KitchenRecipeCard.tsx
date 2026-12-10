@@ -7,15 +7,15 @@ function Row({ label, value, full = false }: { label: string; value: string; ful
   if (full) {
     return (
       <div className="col-span-2 min-w-0">
-        <dt className="text-bordeaux-dim text-xs mb-0.5">{label}</dt>
-        <dd className="data-value text-bordeaux break-words">{value}</dd>
+        <dt className="text-ink-dim text-xs mb-0.5">{label}</dt>
+        <dd className="data-value text-ink break-words">{value}</dd>
       </div>
     );
   }
   return (
     <div className="flex items-baseline justify-between gap-2 min-w-0">
-      <dt className="text-bordeaux-dim shrink-0">{label}</dt>
-      <dd className="data-value text-bordeaux text-right truncate">{value}</dd>
+      <dt className="text-ink-dim shrink-0">{label}</dt>
+      <dd className="data-value text-ink text-right truncate">{value}</dd>
     </div>
   );
 }
@@ -48,14 +48,14 @@ export function KitchenRecipeCard({
   return (
     <div
       className={`rounded-md border bg-surface p-5 ${
-        recipe.isTop ? 'border-coral ring-1 ring-bordeaux/40' : 'border-powder-line'
+        recipe.isTop ? 'border-coral ring-1 ring-coral-cta/40' : 'border-powder-line'
       }`}
     >
       <div className="flex items-start justify-between gap-4 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap mb-1">
             {recipe.isTop && (
-              <span className="rounded-full bg-coral-light text-bordeaux text-[10px] font-medium uppercase tracking-widest2 px-2 py-0.5">
+              <span className="rounded-full bg-coral-light text-ink text-[10px] font-medium uppercase tracking-widest2 px-2 py-0.5">
                 ★ Мой топ
               </span>
             )}
@@ -65,13 +65,13 @@ export function KitchenRecipeCard({
               </span>
             )}
           </div>
-          <h3 className="font-display text-lg text-bordeaux leading-tight truncate">{recipe.title}</h3>
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
+          <h3 className="font-display text-lg text-ink leading-tight truncate">{recipe.title}</h3>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">
             {method?.label ?? recipe.brewingMethod}
           </p>
         </div>
         {ratio !== null && (
-          <span className="data-value text-sm text-bordeaux shrink-0">1:{ratio.toFixed(1)}</span>
+          <span className="data-value text-sm text-ink shrink-0">1:{ratio.toFixed(1)}</span>
         )}
       </div>
 
@@ -86,27 +86,27 @@ export function KitchenRecipeCard({
         {recipe.brewTimeSec !== null && <Row label="Время экстракции" value={`${recipe.brewTimeSec} сек`} />}
       </dl>
 
-      {recipe.notes && <p className="text-sm text-bordeaux leading-relaxed mb-4">{recipe.notes}</p>}
+      {recipe.notes && <p className="text-sm text-ink leading-relaxed mb-4">{recipe.notes}</p>}
 
       {isOwnView ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 border-t border-powder-line">
           {onEdit && (
-            <button type="button" onClick={onEdit} className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+            <button type="button" onClick={onEdit} className="text-xs text-ink underline underline-offset-2 hover:text-ink">
               Редактировать
             </button>
           )}
           {onToggleTop && (
-            <button type="button" onClick={onToggleTop} className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+            <button type="button" onClick={onToggleTop} className="text-xs text-ink underline underline-offset-2 hover:text-ink">
               {recipe.isTop ? 'Убрать из «Моего топа»' : 'Отметить «Мой топ»'}
             </button>
           )}
           {onTogglePublic && (
-            <button type="button" onClick={onTogglePublic} className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+            <button type="button" onClick={onTogglePublic} className="text-xs text-ink underline underline-offset-2 hover:text-ink">
               {recipe.isPublic ? 'Снять с публикации' : 'Поделиться с сообществом'}
             </button>
           )}
           {onDelete && (
-            <button type="button" onClick={onDelete} className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux ml-auto">
+            <button type="button" onClick={onDelete} className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink ml-auto">
               Удалить
             </button>
           )}
