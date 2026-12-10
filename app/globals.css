@@ -275,6 +275,30 @@ select:autofill {
   filter: brightness(1.06) saturate(1.05);
 }
 
+/* 3D-переворот карты лояльности (components/loyalty/LoyaltyCardView.tsx):
+   обе стороны лежат в одной grid-ячейке, поэтому высота карты подстраивается
+   под большую сторону и таблица рангов не обрезается на мобильном.
+   prefers-reduced-motion глушится глобальным правилом ниже. */
+.flip-card {
+  perspective: 1200px;
+}
+.flip-card-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-card-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
 /* /map module (components/map/*): the only attribution is the OSM credit the
    tile usage policy requires — small, in the corner, without Leaflet's flag. */
 /* Липкая шапка (z-40) против Leaflet: панели карты живут с z-index до 1000

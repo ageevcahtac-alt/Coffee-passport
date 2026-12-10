@@ -16,6 +16,9 @@ import {
   topGuestsByCashback,
   windowConsumptions,
   WELCOME_BEANS,
+  DEFAULT_HALL_RANKS,
+  INITIAL_FLIP_SIDE,
+  toggleFlipSide,
   type Consumption,
   type ShopRank,
 } from '@/lib/types/loyalty';
@@ -115,6 +118,33 @@ describe('константы правил лояльности — одно ме
     expect(HISTORY_PREVIEW_COUNT).toBe(3);
     expect(WELCOME_BEANS).toBe(300);
     expect(MAX_BEANS_SHARE_PERCENT).toBe(50);
+  });
+});
+
+describe('flip-карта лояльности — состояние и шкала рангов', () => {
+  it('старт — лицо, тап переворачивает на оборот, повторный тап возвращает лицо', () => {
+    expect(INITIAL_FLIP_SIDE).toBe('front');
+    const back = toggleFlipSide(INITIAL_FLIP_SIDE);
+    expect(back).toBe('back');
+    expect(toggleFlipSide(back)).toBe('front');
+  });
+
+  it('фолбэк-лестница — 7 рангов по возрастанию порога в утверждённой шкале обжарки', () => {
+    expect(DEFAULT_HALL_RANKS).toHaveLength(7);
+    expect(DEFAULT_HALL_RANKS.map((r) => r.colorHex)).toEqual([
+      '#4A7442',
+      '#3A7460',
+      '#27706A',
+      '#1F5F5A',
+      '#BE4136',
+      '#A63E36',
+      '#722F37',
+    ]);
+    expect(DEFAULT_HALL_RANKS.map((r) => r.rankOrder)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    for (let i = 1; i < DEFAULT_HALL_RANKS.length; i++) {
+      expect(DEFAULT_HALL_RANKS[i].requiredSpend30d).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].requiredSpend30d);
+      expect(DEFAULT_HALL_RANKS[i].beansPercent).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].beansPercent);
+    }
   });
 });
 
