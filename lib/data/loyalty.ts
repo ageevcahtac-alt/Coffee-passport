@@ -456,18 +456,26 @@ export async function fetchGuestShopContext(
 export async function purchaseCard(
   guestId: string,
   shopId: string,
-  amount: number
-): Promise<{ ok: boolean; error?: string; card?: DepositCard }> {
+  amount: number,
+  idempotencyKey?: string
+): Promise<{ ok: boolean; error?: string; card?: DepositCard; duplicate?: boolean; topupAmount?: number }> {
   try {
     const supabase = getBrowserSupabaseClient();
     const { data, error } = await supabase.rpc('loyalty_purchase_card', {
       p_guest_id: guestId,
       p_shop_id: shopId,
       p_amount: amount,
+      p_idempotency_key: idempotencyKey ?? null,
     });
     if (error || !data) return { ok: false, error: error?.message ?? 'Не удалось продать карту.' };
-    const card = (data as { card?: DepositCardRow }).card;
-    return { ok: true, card: card ? rowToCard(card) : undefined };
+    const payload = data as { card?: DepositCardRow; duplicate?: boolean; topup_amount?: number };
+    const card = payload.card;
+    return {
+      ok: true,
+      card: card ? rowToCard(card) : undefined,
+      duplicate: Boolean(payload.duplicate),
+      topupAmount: payload.topup_amount !== undefined ? Number(payload.topup_amount) : undefined,
+    };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'Неизвестная ошибка' };
   }
@@ -478,17 +486,21 @@ export interface ConsumeResult {
   beansBalanceAfter: number;
   beansExpireAt: string | null;
   card: DepositCard | null;
+  duplicate: boolean;
 }
 
 // Проведение чека (потребление). Состав оплаты: зёрна (≤ 50% чека и ≤ живого
 // баланса — сервер сам clamp'ит к доступному), карта (≤ баланса карты),
 // остаток — наличные. Кэшбэк и прогресс ранга — внутри той же транзакции.
+// idempotencyKey (0056) защищает от повторного чека при retry/двойном тапе:
+// повтор с тем же ключом возвращает исходный результат с duplicate=true.
 export async function consume(
   guestId: string,
   shopId: string,
   grossAmount: number,
   beansRedeem: number,
-  cardPay: number
+  cardPay: number,
+  idempotencyKey?: string
 ): Promise<{ ok: boolean; error?: string; result?: ConsumeResult }> {
   try {
     const supabase = getBrowserSupabaseClient();
@@ -498,6 +510,7 @@ export async function consume(
       p_gross_amount: grossAmount,
       p_beans_redeem: beansRedeem,
       p_card_pay: cardPay,
+      p_idempotency_key: idempotencyKey ?? null,
     });
     if (error || !data) return { ok: false, error: error?.message ?? 'Не удалось провести чек.' };
     const payload = data as {
@@ -505,6 +518,7 @@ export async function consume(
       beans_balance_after?: number;
       beans_expire_at?: string | null;
       card?: DepositCardRow | null;
+      duplicate?: boolean;
     };
     if (!payload.consumption) return { ok: false, error: 'Пустой ответ сервера.' };
     return {
@@ -514,6 +528,7 @@ export async function consume(
         beansBalanceAfter: Number(payload.beans_balance_after ?? 0),
         beansExpireAt: payload.beans_expire_at ?? null,
         card: payload.card ? rowToCard(payload.card) : null,
+        duplicate: Boolean(payload.duplicate),
       },
     };
   } catch (error) {

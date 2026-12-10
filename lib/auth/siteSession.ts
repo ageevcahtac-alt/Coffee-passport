@@ -6,6 +6,7 @@ export interface SiteSession {
   userId: string;
   email: string;
   role: ProfileRole;
+  createdAt: string | null;
 }
 
 // Кто вошёл — по cookie сессии Supabase (её обновляет middleware.ts), роль —
@@ -18,5 +19,10 @@ export const getSiteSession = cache(async (): Promise<SiteSession | null> => {
   } = await supabase.auth.getUser();
   if (!user) return null;
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  return { userId: user.id, email: user.email ?? '', role: (profile?.role as ProfileRole | undefined) ?? 'enthusiast' };
+  return {
+    userId: user.id,
+    email: user.email ?? '',
+    role: (profile?.role as ProfileRole | undefined) ?? 'enthusiast',
+    createdAt: user.created_at ?? null,
+  };
 });

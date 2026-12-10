@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { generateUuid } from '@/lib/utils/id';
 import {
   ANOMALY_CHECK_THRESHOLD_RUBLES,
   ANOMALY_PERIOD_DAYS,
@@ -16,6 +17,11 @@ import {
   topGuestsByCashback,
   windowConsumptions,
   WELCOME_BEANS,
+  DEFAULT_HALL_RANKS,
+  INITIAL_FLIP_SIDE,
+  toggleFlipSide,
+  buildConsumeReceipt,
+  pluralizeBeans,
   type Consumption,
   type ShopRank,
 } from '@/lib/types/loyalty';
@@ -115,6 +121,89 @@ describe('константы правил лояльности — одно ме
     expect(HISTORY_PREVIEW_COUNT).toBe(3);
     expect(WELCOME_BEANS).toBe(300);
     expect(MAX_BEANS_SHARE_PERCENT).toBe(50);
+  });
+});
+
+describe('flip-карта лояльности — состояние и шкала рангов', () => {
+  it('старт — лицо, тап переворачивает на оборот, повторный тап возвращает лицо', () => {
+    expect(INITIAL_FLIP_SIDE).toBe('front');
+    const back = toggleFlipSide(INITIAL_FLIP_SIDE);
+    expect(back).toBe('back');
+    expect(toggleFlipSide(back)).toBe('front');
+  });
+
+  it('фолбэк-лестница — 7 рангов по возрастанию порога в утверждённой шкале обжарки', () => {
+    expect(DEFAULT_HALL_RANKS).toHaveLength(7);
+    expect(DEFAULT_HALL_RANKS.map((r) => r.colorHex)).toEqual([
+      '#4A7442',
+      '#3A7460',
+      '#27706A',
+      '#1F5F5A',
+      '#BE4136',
+      '#A63E36',
+      '#722F37',
+    ]);
+    expect(DEFAULT_HALL_RANKS.map((r) => r.rankOrder)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    for (let i = 1; i < DEFAULT_HALL_RANKS.length; i++) {
+      expect(DEFAULT_HALL_RANKS[i].requiredSpend30d).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].requiredSpend30d);
+      expect(DEFAULT_HALL_RANKS[i].beansPercent).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].beansPercent);
+    }
+  });
+});
+
+describe('кабинет бариста — экран результата операции (п.7)', () => {
+  it('pluralizeBeans склоняет зерно/зёрна/зёрен', () => {
+    expect(pluralizeBeans(1)).toBe('зерно');
+    expect(pluralizeBeans(3)).toBe('зёрна');
+    expect(pluralizeBeans(5)).toBe('зёрен');
+    expect(pluralizeBeans(11)).toBe('зёрен');
+    expect(pluralizeBeans(21)).toBe('зерно');
+    expect(pluralizeBeans(104)).toBe('зёрна');
+  });
+
+  it('чистое начисление → заголовок «Начислено N зёрен»', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 200, beansRedeemed: 0, cardAmount: 0, cashAmount: 200, beansEarned: 6, welcomeGranted: 0 },
+      130
+    );
+    expect(receipt.title).toBe('Начислено 6 зёрен');
+    expect(receipt.lines).toContain('Кэшбэк: +6 зёрен');
+    expect(receipt.lines).toContain('Баланс зёрен: 130');
+  });
+
+  it('первый чек с welcome → суммирует приветственные и кэшбэк в заголовке', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 1000, beansRedeemed: 0, cardAmount: 0, cashAmount: 1000, beansEarned: 20, welcomeGranted: 300 },
+      320
+    );
+    expect(receipt.title).toBe('Начислено 320 зёрен');
+    expect(receipt.lines).toContain('Приветственные зёрна: +300');
+  });
+
+  it('списание зёрен → заголовок «Списано N зёрен», кэшбэк остаётся в деталях', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 400, beansRedeemed: 200, cardAmount: 0, cashAmount: 200, beansEarned: 4, welcomeGranted: 0 },
+      124
+    );
+    expect(receipt.title).toBe('Списано 200 зёрен');
+    expect(receipt.lines).toContain('Оплачено зёрнами: −200 зёрен');
+    expect(receipt.lines).toContain('Доплата наличными: 200 ₽');
+    expect(receipt.lines).toContain('Кэшбэк: +4 зёрна');
+  });
+
+  it('оплата картой без зёрен → «Списано N ₽ с карты»', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 300, beansRedeemed: 0, cardAmount: 300, cashAmount: 0, beansEarned: 0, welcomeGranted: 0 },
+      0
+    );
+    expect(receipt.title).toBe('Списано 300 ₽ с карты');
+  });
+
+  it('generateUuid возвращает валидный UUID v4 и уникальные значения', () => {
+    const a = generateUuid();
+    const b = generateUuid();
+    expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(a).not.toBe(b);
   });
 });
 

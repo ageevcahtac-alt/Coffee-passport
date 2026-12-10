@@ -252,8 +252,11 @@ select:autofill {
 /* Магнит «Купить зерно домой» в шапке (components/shared/Navbar.tsx):
    акцентная золотая чипса с лёгким переливом. Чистый CSS, без библиотек;
    анимацию глушит глобальный prefers-reduced-motion блок ниже. */
+/* Пробег блика — первые 24% цикла (~3.4 с, как раньше), затем пауза ~10.6 с:
+   полный период 14 с вместо 3.4 с (в ~4 раза реже, «Копилка №1» п.9). */
 @keyframes chip-shimmer {
   0% { background-position: 130% 0; }
+  24% { background-position: -130% 0; }
   100% { background-position: -130% 0; }
 }
 
@@ -266,13 +269,37 @@ select:autofill {
     var(--color-coral-deep) 80%
   );
   background-size: 220% 100%;
-  animation: chip-shimmer 3.4s ease-in-out infinite;
+  animation: chip-shimmer 14s ease-in-out infinite;
   box-shadow: 0 1px 3px rgba(114, 47, 55, 0.25);
   transition: filter 0.15s ease-out;
 }
 
 .shop-chip:hover {
   filter: brightness(1.06) saturate(1.05);
+}
+
+/* 3D-переворот карты лояльности (components/loyalty/LoyaltyCardView.tsx):
+   обе стороны лежат в одной grid-ячейке, поэтому высота карты подстраивается
+   под большую сторону и таблица рангов не обрезается на мобильном.
+   prefers-reduced-motion глушится глобальным правилом ниже. */
+.flip-card {
+  perspective: 1200px;
+}
+.flip-card-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-card-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
 }
 
 /* /map module (components/map/*): the only attribution is the OSM credit the

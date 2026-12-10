@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/server'
 import { PILOT_STAFF_PASSWORD, PILOT_STAFF_ROLES, type PilotStaffRole } from '@/lib/auth/pilotStaff'
 import { authErrorPath, safeNextPath } from '@/lib/auth/safeRedirect'
 import { CONSENT_PD_REQUIRED_MESSAGE, consentSignupData } from '@/lib/auth/consent'
+import { PASSWORDS_MISMATCH_MESSAGE, passwordsMatch } from '@/lib/auth/passwordValidation'
+import { mapAuthErrorMessage } from '@/lib/auth/authError'
 import { TEMPORARY_PASSWORD_EXPIRED_MESSAGE, pendingBaristaBinding, temporaryPasswordState } from '@/lib/auth/temporaryPassword'
 import { grantPendingBaristaRights } from '@/lib/auth/grantBaristaRights'
 import { createAdminSupabaseClient } from '@/lib/supabase/adminClient'
@@ -29,7 +31,7 @@ export async function signInWithPassword(formData: FormData) {
   })
 
   if (error) {
-    redirect(authErrorPath(errorRedirect, error.message))
+    redirect(authErrorPath(errorRedirect, mapAuthErrorMessage(error)))
   }
 
   // A temporary password the cafe issued: 72 hours, then refused (the cafe
@@ -88,6 +90,7 @@ export async function signUpWithPassword(formData: FormData) {
 
   const email = String(formData.get('email') || '')
   const password = String(formData.get('password') || '')
+  const confirmation = String(formData.get('confirmation') || '')
   const next = safeNextPath(String(formData.get('next') || '/'))
   const errorRedirect = safeNextPath(String(formData.get('errorRedirect') || '/auth/login'))
 
@@ -98,6 +101,10 @@ export async function signUpWithPassword(formData: FormData) {
     redirect(authErrorPath(errorRedirect, CONSENT_PD_REQUIRED_MESSAGE))
   }
 
+  if (!passwordsMatch(password, confirmation)) {
+    redirect(authErrorPath(errorRedirect, PASSWORDS_MISMATCH_MESSAGE))
+  }
+
   const { error } = await supabase.auth.signUp({
     email,
     password,
@@ -105,7 +112,7 @@ export async function signUpWithPassword(formData: FormData) {
   })
 
   if (error) {
-    redirect(authErrorPath(errorRedirect, error.message))
+    redirect(authErrorPath(errorRedirect, mapAuthErrorMessage(error)))
   }
 
   // Дефолтные лендинги формы (та же пара, что у входа) ведут энтузиаста сразу

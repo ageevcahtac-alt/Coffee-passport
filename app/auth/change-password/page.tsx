@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/auth/safeRedirect';
 import { TEMPORARY_PASSWORD_EXPIRED_MESSAGE, temporaryPasswordState } from '@/lib/auth/temporaryPassword';
 import { signOut } from '@/app/auth/actions';
+import { PasswordInput } from '@/components/shared/PasswordInput';
 import { changeTemporaryPassword } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -57,16 +58,16 @@ export default async function ChangePasswordPage({
         )}
         <form action={changeTemporaryPassword} className="flex flex-col gap-4">
           <input type="hidden" name="next" value={next} />
-          <label className="text-sm text-bordeaux">
-            Новый пароль
-            <input id="new-password" name="password" type="password" autoComplete="new-password"
+          <div className="text-sm text-bordeaux">
+            <label htmlFor="new-password" className="block">Новый пароль</label>
+            <PasswordInput id="new-password" name="password" autoComplete="new-password"
               minLength={12} maxLength={128} required className={fieldClasses} />
-          </label>
-          <label className="text-sm text-bordeaux">
-            Повторите пароль
-            <input id="new-password-confirmation" name="confirmation" type="password" autoComplete="new-password"
+          </div>
+          <div className="text-sm text-bordeaux">
+            <label htmlFor="new-password-confirmation" className="block">Повторите пароль</label>
+            <PasswordInput id="new-password-confirmation" name="confirmation" autoComplete="new-password"
               minLength={12} maxLength={128} required className={fieldClasses} />
-          </label>
+          </div>
           <button type="submit" className="rounded-md bg-bordeaux px-4 py-3 text-surface">
             Сохранить и войти
           </button>
