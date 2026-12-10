@@ -235,7 +235,7 @@ export function EnthusiastAuthForm({
             setPassword(value);
             if (passwordError && passwordsMatch(value, confirmation)) setPasswordError('');
           }}
-          placeholder="••••••••"
+          placeholder={mode === 'login' ? 'Введите пароль' : 'Придумайте пароль'}
           className={fieldClasses}
         />
 
@@ -261,7 +261,7 @@ export function EnthusiastAuthForm({
               }}
               aria-invalid={Boolean(passwordError)}
               aria-describedby={passwordError ? 'enthusiast-password-confirmation-error' : undefined}
-              placeholder="••••••••"
+              placeholder="Повторите пароль"
               className={fieldClasses}
             />
             {passwordError && (

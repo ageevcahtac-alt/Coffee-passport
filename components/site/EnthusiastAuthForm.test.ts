@@ -34,3 +34,18 @@ describe('EnthusiastAuthForm — двойной ввод пароля при р�
     expect(html).not.toContain('name="confirmation"');
   });
 });
+
+describe('EnthusiastAuthForm — нейтральные плейсхолдеры пароля без точек', () => {
+  it('пустое поле пароля на входе показывает текст, а не буллеты', () => {
+    const html = renderToStaticMarkup(createElement(EnthusiastAuthForm, { initialMode: 'login' }));
+    expect(html).toContain('placeholder="Введите пароль"');
+    expect(html).not.toContain('••••');
+  });
+
+  it('пустые поля пароля в регистрации показывают текст, а не буллеты', () => {
+    const html = renderToStaticMarkup(createElement(EnthusiastAuthForm, { initialMode: 'signup' }));
+    expect(html).toContain('placeholder="Придумайте пароль"');
+    expect(html).toContain('placeholder="Повторите пароль"');
+    expect(html).not.toContain('••••');
+  });
+});
