@@ -3,6 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import { signInWithPassword, signUpWithPassword } from '@/app/auth/actions';
 import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
+import {
+  PASSWORD_RESET_SENT_MESSAGE,
+  requestPasswordReset,
+} from '@/lib/auth/passwordRecovery';
 import { PasswordInput } from '@/components/shared/PasswordInput';
 
 const fieldClasses =
@@ -40,10 +44,34 @@ export function EnthusiastAuthForm({
   errorRedirect?: string;
   initialMode?: 'login' | 'signup';
 }) {
-  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(initialMode);
+  const [email, setEmail] = useState('');
   const [consentPd, setConsentPd] = useState(false);
   const [consentNotifications, setConsentNotifications] = useState(false);
   const [consentError, setConsentError] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [resetError, setResetError] = useState('');
+
+  function switchMode(nextMode: 'login' | 'signup' | 'forgot') {
+    setMode(nextMode);
+    setResetSent(false);
+    setResetError('');
+  }
+
+  async function handleForgotSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (resetBusy || resetSent) return;
+    setResetBusy(true);
+    setResetError('');
+    const result = await requestPasswordReset(email, window.location.origin);
+    setResetBusy(false);
+    if (result.ok) {
+      setResetSent(true);
+    } else {
+      setResetError(result.error);
+    }
+  }
 
   // Обход кнопки через клавиатуру: с disabled-кнопкой браузер глушит implicit
   // submission (Enter в поле ничего не шлёт), поэтому ловим Enter сами —
@@ -65,25 +93,76 @@ export function EnthusiastAuthForm({
 
   return (
     <div className="max-w-sm mx-auto w-full rounded-md border border-powder-line bg-surface p-6">
-      <div className="flex rounded-md border border-powder-line p-1 mb-6">
-        <button
-          type="button"
-          onClick={() => setMode('login')}
-          className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
-                      ${mode === 'login' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
-        >
-          Войти
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('signup')}
-          className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
-                      ${mode === 'signup' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
-        >
-          Регистрация
-        </button>
-      </div>
+      {mode !== 'forgot' && (
+        <div className="flex rounded-md border border-powder-line p-1 mb-6">
+          <button
+            type="button"
+            onClick={() => switchMode('login')}
+            className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
+                        ${mode === 'login' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
+          >
+            Войти
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode('signup')}
+            className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
+                        ${mode === 'signup' ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim'}`}
+          >
+            Регистрация
+          </button>
+        </div>
+      )}
 
+      {mode === 'forgot' ? (
+        <form onSubmit={handleForgotSubmit} className="flex flex-col gap-3">
+          <p className="font-display text-lg text-bordeaux">Восстановление пароля</p>
+          <p className="text-sm text-bordeaux-dim">
+            Введите email от аккаунта — пришлём ссылку, чтобы задать новый пароль.
+          </p>
+          <label htmlFor="enthusiast-reset-email" className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
+            Email
+          </label>
+          <input
+            id="enthusiast-reset-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            disabled={resetBusy || resetSent}
+            placeholder="you@example.com"
+            className={fieldClasses}
+          />
+          {resetSent && (
+            <p role="status" className="text-sm text-success">
+              {PASSWORD_RESET_SENT_MESSAGE}
+            </p>
+          )}
+          {resetError && (
+            <p role="alert" className="text-sm text-error">
+              {resetError}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={resetBusy || resetSent || !email.trim()}
+            className="mt-2 inline-flex items-center justify-center rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-6 py-4
+                       transition-colors hover:bg-bordeaux-deep disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {resetBusy ? 'Отправляем…' : resetSent ? 'Письмо отправлено' : 'Отправить ссылку'}
+          </button>
+          <button
+            type="button"
+            onClick={() => switchMode('login')}
+            className="text-sm text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux self-center mt-1"
+          >
+            ← Назад ко входу
+          </button>
+        </form>
+      ) : (
       <form
         action={mode === 'login' ? signInWithPassword : signUpWithPassword}
         onSubmit={handleSubmit}
@@ -100,27 +179,42 @@ export function EnthusiastAuthForm({
           id="enthusiast-email"
           name="email"
           type="email"
+          autoComplete="email"
           required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
           className={fieldClasses}
         />
 
-        <label
-          htmlFor="enthusiast-password"
-          className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1"
-        >
-          Пароль
-        </label>
+        <div className="flex items-baseline justify-between gap-2 mt-1">
+          <label
+            htmlFor="enthusiast-password"
+            className="text-xs uppercase tracking-widest2 text-bordeaux-dim"
+          >
+            Пароль
+          </label>
+          {mode === 'login' && (
+            <button
+              type="button"
+              onClick={() => switchMode('forgot')}
+              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+            >
+              Забыли пароль?
+            </button>
+          )}
+        </div>
         <PasswordInput
           id="enthusiast-password"
           name="password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           required
           minLength={6}
           placeholder="••••••••"
           className={fieldClasses}
         />
 
-        {error && <p className="text-sm text-turquoise-deep">{error}</p>}
+        {error && <p role="alert" className="text-sm text-turquoise-deep">{error}</p>}
 
         {mode === 'signup' && (
           <div className="flex flex-col gap-2.5 mt-1">
@@ -184,6 +278,7 @@ export function EnthusiastAuthForm({
           {mode === 'login' ? 'Войти в дневник вкуса' : 'Создать аккаунт энтузиаста'}
         </button>
       </form>
+      )}
     </div>
   );
 }
