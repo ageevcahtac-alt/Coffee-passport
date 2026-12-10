@@ -6,7 +6,7 @@ import { LoyaltyCardView } from './LoyaltyCardView';
 
 vi.mock('@/lib/data/coffeeShops', () => ({
   getCoffeeShopById: (id: string) =>
-    id === 'shop-xo-vsevolozhsk' ? { id, name: 'XO Coffee', city: 'Всеволожск', brandColor: '#722F37' } : undefined,
+    id === 'shop-xo-vsevolozhsk' ? { id, name: 'XO Coffee', city: 'Всеволожск', brandColor: '#5FBDB6' } : undefined,
 }));
 
 function makeCard(overrides: Partial<GuestHallCard> = {}): GuestHallCard {
@@ -19,7 +19,7 @@ function makeCard(overrides: Partial<GuestHallCard> = {}): GuestHallCard {
       circuit: 'hall',
       rankName: 'Любитель',
       rankOrder: 1,
-      colorHex: '#3A7460',
+      colorHex: '#A8C3A0',
       beansPercent: 3,
       requiredSpend30d: 1000,
     },
@@ -32,7 +32,7 @@ function makeCard(overrides: Partial<GuestHallCard> = {}): GuestHallCard {
       circuit: 'hall',
       rankName: 'Дегустатор',
       rankOrder: 2,
-      colorHex: '#27706A',
+      colorHex: '#8FB08B',
       beansPercent: 4,
       requiredSpend30d: 2000,
     },
@@ -73,7 +73,7 @@ describe('LoyaltyCardView — flip-карта', () => {
 
     const names = ['Первый глоток', 'Любитель', 'Дегустатор', 'Ценитель', 'Знаток', 'Кофейный энтузиаст', 'Хранитель вкуса'];
     for (const name of names) expect(html).toContain(name);
-    const colors = ['#4A7442', '#3A7460', '#27706A', '#1F5F5A', '#BE4136', '#A63E36', '#722F37'];
+    const colors = ['#C3D6B4', '#A8C3A0', '#8FB08B', '#7FC9C2', '#5FBDB6', '#EE9B8E', '#E4695E'];
     for (const color of colors) expect(html).toContain(`background-color:${color}`);
     expect(html).toContain('aria-current="true"');
   });
@@ -83,7 +83,30 @@ describe('LoyaltyCardView — flip-карта', () => {
     expect(html).toContain('bg-lemon text-lemon-ink');
     expect(html).toContain('кэшбэк 3%');
     expect(html).toContain('flip-card-back rounded-md bg-turquoise-soft/80');
-    expect(html).not.toContain('text-bordeaux');
+    expect(html).not.toContain('bordeaux');
+  });
+
+  it('длинное название ранга без пробелов переносится по буквам, а не вылезает на соседнюю колонку (Codex r1)', () => {
+    const custom = makeCard({
+      ranks: [
+        {
+          id: 'custom-long',
+          shopId: 'shop-xo-vsevolozhsk',
+          circuit: 'hall',
+          rankName: 'СупермегаультрагиперэнтузиастКофеБезПробеловВообще',
+          rankOrder: 0,
+          colorHex: '#5FBDB6',
+          beansPercent: 7,
+          requiredSpend30d: 500,
+        },
+      ],
+    });
+    const html = renderToStaticMarkup(createElement(LoyaltyCardView, { card: custom }));
+    const tableHtml = html.slice(html.indexOf('<table'));
+    // break-words обязан быть именно на span с названием, а не где-либо в таблице
+    expect(tableHtml).toMatch(/<span class="[^"]*break-words[^"]*"[^>]*>Супермега/);
+    expect(tableHtml).not.toContain('truncate');
+    expect(tableHtml).toContain('СупермегаультрагиперэнтузиастКофеБезПробеловВообще');
   });
 
   it('если кофейня задала свои ранги в shop_ranks — таблица берёт их, а не фолбэк', () => {
@@ -95,7 +118,7 @@ describe('LoyaltyCardView — flip-карта', () => {
           circuit: 'hall',
           rankName: 'Свой ранг кофейни',
           rankOrder: 0,
-          colorHex: '#27706A',
+          colorHex: '#5FBDB6',
           beansPercent: 7,
           requiredSpend30d: 500,
         },

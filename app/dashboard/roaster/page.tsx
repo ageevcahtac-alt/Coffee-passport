@@ -283,7 +283,7 @@ function LotRow({
       const dataUrl = await QRCode.toDataURL(url, {
         width: 240,
         margin: 2,
-        color: { dark: '#722F37', light: '#F7EDE8' },
+        color: { dark: '#2B2320', light: '#F7EDE8' },
       });
       setQrUrl(dataUrl);
     }

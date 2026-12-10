@@ -200,12 +200,16 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
           </div>
 
           <p className="section-label mt-4 mb-2">Ранги за 30 дней</p>
-          <table className="w-full text-xs text-ink">
+          {/* table-fixed: колонки строго фиксированы, заголовки «Кэшбэк»/«Траты»
+              не слипаются на 390px, а названия рангов переносятся в две строки
+              вместо обрезки многоточием. Порядок — РАНГ | КЭШБЭК % | ТРАТЫ:
+              сначала главное для гостя. */}
+          <table className="w-full table-fixed text-xs text-ink">
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-wider text-ink border-b border-turquoise/50">
-                <th scope="col" className="pb-1 font-normal">Ранг</th>
-                <th scope="col" className="pb-1 font-normal text-right">Траты</th>
-                <th scope="col" className="pb-1 font-normal text-right">Кэшбэк</th>
+                <th scope="col" className="w-[46%] pb-1 pr-2 font-normal">Ранг</th>
+                <th scope="col" className="w-16 pb-1 pl-2 font-normal text-right whitespace-nowrap">Кэшбэк</th>
+                <th scope="col" className="pb-1 pl-3 font-normal text-right whitespace-nowrap">Траты</th>
               </tr>
             </thead>
             <tbody>
@@ -215,7 +219,7 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
                   <tr
                     key={`${item.rankOrder}-${item.rankName}`}
                     aria-current={current ? 'true' : undefined}
-                    className={`border-b border-turquoise/30 last:border-0 ${current ? 'bg-lemon font-medium' : ''}`}
+                    className={`align-top border-b border-turquoise/30 last:border-0 ${current ? 'bg-lemon font-medium' : ''}`}
                   >
                     <td className="py-1 pr-2">
                       <span className="flex items-center gap-1.5">
@@ -224,12 +228,12 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
                           style={{ backgroundColor: item.colorHex }}
                           aria-hidden="true"
                         />
-                        <span className="truncate">{item.rankName}</span>
+                        <span className="min-w-0 leading-snug break-words">{item.rankName}</span>
                         {current && <span className="text-[10px] text-ink-dim shrink-0">· ваш</span>}
                       </span>
                     </td>
-                    <td className="py-1 text-right data-value whitespace-nowrap">от {fmt(item.requiredSpend30d)} ₽</td>
                     <td className="py-1 pl-2 text-right data-value whitespace-nowrap">{item.beansPercent}%</td>
+                    <td className="py-1 pl-3 text-right data-value whitespace-nowrap">от {fmt(item.requiredSpend30d)} ₽</td>
                   </tr>
                 );
               })}

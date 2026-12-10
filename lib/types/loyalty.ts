@@ -44,19 +44,20 @@ export interface ShopRank {
   requiredSpend30d: number;
 }
 
-// Каноническая лестница контура «Зал» (сид 0040 + ренейм 0044, шкала обжарки
-// #4A7442 → #722F37). Основной источник в UI — card.ranks из shop_ranks;
+// Каноническая лестница контура «Зал» (сид 0040 + ренейм 0044; пастельная
+// шкала «Палитры v2» #C3D6B4 → #E4695E — фолбэк в коде, продовые color_hex
+// выравнивает миграция 0057). Основной источник в UI — card.ranks из shop_ranks;
 // эта константа — фолбэк для оборота карты, если справочник рангов не прочитался.
 export const DEFAULT_HALL_RANKS: ReadonlyArray<
   Pick<ShopRank, 'rankName' | 'rankOrder' | 'colorHex' | 'beansPercent' | 'requiredSpend30d'>
 > = [
-  { rankName: 'Первый глоток', rankOrder: 0, colorHex: '#4A7442', beansPercent: 2, requiredSpend30d: 0 },
-  { rankName: 'Любитель', rankOrder: 1, colorHex: '#3A7460', beansPercent: 3, requiredSpend30d: 1000 },
-  { rankName: 'Дегустатор', rankOrder: 2, colorHex: '#27706A', beansPercent: 4, requiredSpend30d: 2000 },
-  { rankName: 'Ценитель', rankOrder: 3, colorHex: '#1F5F5A', beansPercent: 5, requiredSpend30d: 3000 },
-  { rankName: 'Знаток', rankOrder: 4, colorHex: '#BE4136', beansPercent: 6, requiredSpend30d: 5000 },
-  { rankName: 'Кофейный энтузиаст', rankOrder: 5, colorHex: '#A63E36', beansPercent: 8, requiredSpend30d: 8000 },
-  { rankName: 'Хранитель вкуса', rankOrder: 6, colorHex: '#722F37', beansPercent: 10, requiredSpend30d: 10000 },
+  { rankName: 'Первый глоток', rankOrder: 0, colorHex: '#C3D6B4', beansPercent: 2, requiredSpend30d: 0 },
+  { rankName: 'Любитель', rankOrder: 1, colorHex: '#A8C3A0', beansPercent: 3, requiredSpend30d: 1000 },
+  { rankName: 'Дегустатор', rankOrder: 2, colorHex: '#8FB08B', beansPercent: 4, requiredSpend30d: 2000 },
+  { rankName: 'Ценитель', rankOrder: 3, colorHex: '#7FC9C2', beansPercent: 5, requiredSpend30d: 3000 },
+  { rankName: 'Знаток', rankOrder: 4, colorHex: '#5FBDB6', beansPercent: 6, requiredSpend30d: 5000 },
+  { rankName: 'Кофейный энтузиаст', rankOrder: 5, colorHex: '#EE9B8E', beansPercent: 8, requiredSpend30d: 8000 },
+  { rankName: 'Хранитель вкуса', rankOrder: 6, colorHex: '#E4695E', beansPercent: 10, requiredSpend30d: 10000 },
 ];
 
 export interface GuestShopStatus {

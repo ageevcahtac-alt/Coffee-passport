@@ -37,7 +37,7 @@ function rank(id: string, rankOrder: number, requiredSpend30d: number): ShopRank
     circuit: 'hall',
     rankName: id,
     rankOrder,
-    colorHex: '#722F37',
+    colorHex: '#E4695E',
     beansPercent: 2,
     requiredSpend30d,
   };
@@ -132,16 +132,16 @@ describe('flip-карта лояльности — состояние и шка�
     expect(toggleFlipSide(back)).toBe('front');
   });
 
-  it('фолбэк-лестница — 7 рангов по возрастанию порога в утверждённой шкале обжарки', () => {
+  it('фолбэк-лестница — 7 рангов по возрастанию порога в пастельной шкале', () => {
     expect(DEFAULT_HALL_RANKS).toHaveLength(7);
     expect(DEFAULT_HALL_RANKS.map((r) => r.colorHex)).toEqual([
-      '#4A7442',
-      '#3A7460',
-      '#27706A',
-      '#1F5F5A',
-      '#BE4136',
-      '#A63E36',
-      '#722F37',
+      '#C3D6B4',
+      '#A8C3A0',
+      '#8FB08B',
+      '#7FC9C2',
+      '#5FBDB6',
+      '#EE9B8E',
+      '#E4695E',
     ]);
     expect(DEFAULT_HALL_RANKS.map((r) => r.rankOrder)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     for (let i = 1; i < DEFAULT_HALL_RANKS.length; i++) {

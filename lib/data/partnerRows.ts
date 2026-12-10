@@ -26,10 +26,12 @@ export const PARTNER_STATUS_LABELS: Record<PartnerStatus, string> = {
 };
 // Палитра пинов партнёров на карте — ЕДИНСТВЕННОЕ место набора. Новые цвета
 // добавлять в конец массива (шесть утверждены владельцем 2026-12-09, маппинг
-// docs/reports/palette-recon.md §3): значения обязаны оставаться 6-значными hex
-// (валидация HEX_COLOR ниже) и отличаться друг от друга на карте OSM — светлые
-// оттенки держатся там за счёт белой обводки пина (CafeMapClient). Тёмные приоритетны.
-export const PARTNER_PIN_SWATCHES = ['#FF6F61', '#5FBDB6', '#A8C3A0', '#722F37', '#C94837', '#27706A'];
+// docs/reports/palette-recon.md §3; копилка №2: тёмный бордо-свотч заменён на
+// какао #6E5F54 — бордо убран из палитры полностью): значения обязаны оставаться
+// 6-значными hex (валидация HEX_COLOR ниже) и отличаться друг от друга на карте
+// OSM — светлые оттенки держатся там за счёт белой обводки пина (CafeMapClient).
+// Тёмные приоритетны.
+export const PARTNER_PIN_SWATCHES = ['#FF6F61', '#5FBDB6', '#A8C3A0', '#6E5F54', '#C94837', '#27706A'];
 export const DEFAULT_PIN_COLOR = PARTNER_PIN_SWATCHES[0];
 export const DEFAULT_PHILOSOPHY = 'Партнёр платформы Coffee Passport.';
 
