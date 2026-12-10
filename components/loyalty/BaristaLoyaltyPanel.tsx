@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QrScanner } from '@/components/coffee/QrScanner';
 import { extractGuestId } from '@/lib/utils/guestQr';
 import { normalizeGuestCode } from '@/lib/utils/guestCode';
+import { resolveAttemptKey, type PendingAttempt } from '@/lib/utils/id';
 import {
   consume,
   fetchGuestProfile,
@@ -13,9 +14,11 @@ import {
 } from '@/lib/data/loyalty';
 import {
   beansCountdown,
+  buildConsumeReceipt,
   CARD_NOMINALS,
   maxBeansForCheck,
   pluralizeDays,
+  type BaristaReceipt,
   type DepositCard,
   type GuestShopStatus,
   type ShopRank,
@@ -34,7 +37,7 @@ interface GuestContext {
   card: DepositCard | null;
 }
 
-type Mode = 'idle' | 'scanning' | 'guest';
+type Mode = 'idle' | 'scanning' | 'guest' | 'result';
 type Action = null | 'sell';
 type Plan = 'card' | 'beans' | 'earn';
 
@@ -64,6 +67,10 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
   const [action, setAction] = useState<Action>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const lookupInFlight = useRef(false);
+  const pendingConsumeRef = useRef<PendingAttempt | null>(null);
+  const pendingSellRef = useRef<PendingAttempt | null>(null);
+  const [receipt, setReceipt] = useState<BaristaReceipt | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   // Sell/top-up form
@@ -74,40 +81,39 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [beansInput, setBeansInput] = useState('');
 
-  // resetForm=false — рефреш ПОСЛЕ продажи/чека: форму и сообщение об итоге
-  // не трогаем. Иначе гонка: бариста вбивает сумму следующего чека, а
-  // долетающий ответ fetchGuestShopContext стирает поле (setGrossAmount(''))
-  // и дизейблит кнопки — операция «зависает» до ручного сброса. См. баг
-  // verify-barista-access (run 43451583228).
-  async function loadGuest(guestId: string, options?: { resetForm?: boolean; viaCode?: boolean }) {
-    const resetForm = options?.resetForm ?? true;
+  async function loadGuest(guestId: string, options?: { viaCode?: boolean }) {
+    if (lookupInFlight.current || inFlight.current) return;
+    lookupInFlight.current = true;
     setScanError('');
-    const profile = await fetchGuestProfile(guestId);
-    if (!profile) {
-      setScanError('Гость не найден — попробуйте отсканировать код ещё раз.');
-      return;
-    }
-    const context = await fetchGuestShopContext(guestId, shopId);
-    setGuest({
-      id: profile.id,
-      displayName: profile.displayName,
-      favoriteDrink: profile.favoriteDrink,
-      status: context.status,
-      ranks: context.ranks,
-      effectiveRank: context.effectiveRank,
-      spend30d: context.spend30d,
-      beansBalance: context.beansBalance,
-      beansExpireAt: context.beansExpireAt,
-      card: context.card,
-    });
-    setGuestViaCode(options?.viaCode ?? false);
-    setMode('guest');
-    setAction(null);
-    if (resetForm) {
+    try {
+      const profile = await fetchGuestProfile(guestId);
+      if (!profile) {
+        setScanError('Гость не найден — попробуйте отсканировать код ещё раз.');
+        return;
+      }
+      const context = await fetchGuestShopContext(guestId, shopId);
+      setGuest({
+        id: profile.id,
+        displayName: profile.displayName,
+        favoriteDrink: profile.favoriteDrink,
+        status: context.status,
+        ranks: context.ranks,
+        effectiveRank: context.effectiveRank,
+        spend30d: context.spend30d,
+        beansBalance: context.beansBalance,
+        beansExpireAt: context.beansExpireAt,
+        card: context.card,
+      });
+      setGuestViaCode(options?.viaCode ?? false);
+      setMode('guest');
+      setAction(null);
+      setReceipt(null);
       setMessage(null);
       setGrossAmount('');
       setPlan(null);
       setBeansInput('');
+    } finally {
+      lookupInFlight.current = false;
     }
   }
 
@@ -130,15 +136,22 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
   // теоретически можно угадать.
   async function handleGuestCodeSubmit(event: FormEvent) {
     event.preventDefault();
+    if (lookupInFlight.current || inFlight.current) return;
     const code = normalizeGuestCode(manualGuestCode);
     if (!code) return;
+    lookupInFlight.current = true;
     setScanError('');
-    const profile = await fetchGuestProfileByCode(code);
-    if (!profile) {
-      setScanError('Гость с таким кодом не найден — проверьте цифры.');
-      return;
+    try {
+      const profile = await fetchGuestProfileByCode(code);
+      if (!profile) {
+        setScanError('Гость с таким кодом не найден — проверьте цифры.');
+        return;
+      }
+      lookupInFlight.current = false;
+      await loadGuest(profile.id, { viaCode: true });
+    } finally {
+      lookupInFlight.current = false;
     }
-    await loadGuest(profile.id, { viaCode: true });
   }
 
   function reset() {
@@ -147,32 +160,55 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
     setGuestViaCode(false);
     setAction(null);
     setMessage(null);
+    setReceipt(null);
     setManualCode('');
     setManualGuestCode('');
     setGrossAmount('');
     setPlan(null);
     setBeansInput('');
+    // pendingConsumeRef / pendingSellRef намеренно НЕ сбрасываем: если ответ
+    // потерялся после коммита на сервере, повторное сканирование того же гостя
+    // с теми же параметрами обязано уйти с тем же ключом идемпотентности (0056).
+  }
+
+  function startNewScan() {
+    reset();
+    setMode('scanning');
   }
 
   async function handleSell() {
     if (!guest || inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
-    const result = await purchaseCard(guest.id, shopId, nominal);
-    setBusy(false);
-    inFlight.current = false;
-    if (result.ok) {
-      setMessage({
-        kind: 'ok',
-        text: `Карта на ${fmt(nominal)} ₽ ${result.card && guest.card ? 'пополнена' : 'продана'}. Баланс: ${fmt(result.card?.balance ?? 0)} ₽. Ранг и зёрна не изменились.`,
-      });
-      // viaCode сохраняем: карточка найдена по коду — подсказка сверки
-      // личности обязана остаться до любого списания (codex review, пакет №5).
-      void loadGuest(guest.id, { resetForm: false, viaCode: guestViaCode });
-    } else {
-      setMessage({ kind: 'error', text: result.error ?? 'Не удалось продать карту.' });
+    try {
+      const fingerprint = `${guest.id}:${shopId}:sell:${nominal}`;
+      pendingSellRef.current = resolveAttemptKey(pendingSellRef.current, fingerprint);
+      const result = await purchaseCard(guest.id, shopId, nominal, pendingSellRef.current.key);
+      if (result.ok) {
+        const amount = result.topupAmount ?? nominal;
+        setReceipt({
+          title: result.duplicate
+            ? 'Пополнение уже проведено'
+            : guest.card ? 'Карта пополнена' : 'Карта продана',
+          lines: [
+            `${result.duplicate ? 'Зачислено ранее' : 'Сумма'}: ${fmt(amount)} ₽`,
+            `Баланс карты: ${fmt(result.card?.balance ?? 0)} ₽`,
+            result.duplicate ? 'Повторный запрос не изменил баланс.' : 'Ранг и зёрна не изменились.',
+          ],
+        });
+        setGuest(null);
+        setAction(null);
+        setMessage(null);
+        setMode('result');
+        pendingSellRef.current = null;
+      } else {
+        setMessage({ kind: 'error', text: result.error ?? 'Не удалось продать карту.' });
+        setAction(null);
+      }
+    } finally {
+      setBusy(false);
+      inFlight.current = false;
     }
-    setAction(null);
   }
 
   const grossValue = Number(grossAmount) || 0;
@@ -191,6 +227,7 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
   const countdown = guest ? beansCountdown(guest.beansExpireAt) : null;
 
   function openPlan(next: Plan) {
+    if (busy || inFlight.current) return;
     if (next === 'beans') setBeansInput(String(beansMax));
     setPlan(next);
   }
@@ -199,35 +236,31 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
     if (!guest || !plan || inFlight.current || grossValue <= 0) return;
     inFlight.current = true;
     setBusy(true);
-    const args =
-      plan === 'card'
-        ? { beans: 0, card: grossValue }
-        : plan === 'beans'
-          ? { beans: beansTyped, card: 0 }
-          : { beans: 0, card: 0 };
-    const result = await consume(guest.id, shopId, grossValue, args.beans, args.card);
-    setBusy(false);
-    inFlight.current = false;
-    setPlan(null);
-    if (result.ok && result.result) {
-      const { consumption, beansBalanceAfter } = result.result;
-      const parts = [
-        consumption.cardAmount > 0 ? `с карты ${fmt(consumption.cardAmount)} ₽` : null,
-        consumption.beansRedeemed > 0 ? `списано ${fmt(consumption.beansRedeemed)} зёрен` : null,
-        consumption.cashAmount > 0 ? `доплата живыми ${fmt(consumption.cashAmount)} ₽` : null,
-        consumption.beansEarned > 0 ? `кэшбэк +${fmt(consumption.beansEarned)} зёрен` : null,
-        consumption.welcomeGranted > 0 ? `приветственные +${fmt(consumption.welcomeGranted)} зёрен` : null,
-      ].filter(Boolean);
-      setMessage({
-        kind: 'ok',
-        text: `Чек проведён: ${parts.join(' · ') || 'без начислений'}. Баланс зёрен: ${fmt(beansBalanceAfter)}.`,
-      });
-      setGrossAmount('');
-      setBeansInput('');
-      // См. handleSell: поиск по коду — подсказка сверки личности сохраняется.
-      void loadGuest(guest.id, { resetForm: false, viaCode: guestViaCode });
-    } else {
-      setMessage({ kind: 'error', text: result.error ?? 'Не удалось провести чек.' });
+    try {
+      const args =
+        plan === 'card'
+          ? { beans: 0, card: grossValue }
+          : plan === 'beans'
+            ? { beans: beansTyped, card: 0 }
+            : { beans: 0, card: 0 };
+      const fingerprint = `${guest.id}:${shopId}:consume:${plan}:${grossValue}:${args.beans}:${args.card}`;
+      pendingConsumeRef.current = resolveAttemptKey(pendingConsumeRef.current, fingerprint);
+      const result = await consume(guest.id, shopId, grossValue, args.beans, args.card, pendingConsumeRef.current.key);
+      setPlan(null);
+      if (result.ok && result.result) {
+        setReceipt(buildConsumeReceipt(result.result.consumption, result.result.beansBalanceAfter));
+        setGuest(null);
+        setGrossAmount('');
+        setBeansInput('');
+        setMessage(null);
+        setMode('result');
+        pendingConsumeRef.current = null;
+      } else {
+        setMessage({ kind: 'error', text: result.error ?? 'Не удалось провести чек.' });
+      }
+    } finally {
+      setBusy(false);
+      inFlight.current = false;
     }
   }
 
@@ -291,6 +324,42 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           {scanError && <p className="text-xs text-bordeaux-dim">⚠ {scanError}</p>}
           <button type="button" onClick={reset} className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux">
             Отмена
+          </button>
+        </div>
+      )}
+
+      {mode === 'result' && receipt && (
+        <div role="status" className="flex flex-col items-center gap-4 py-2 text-center">
+          <span
+            className="w-14 h-14 rounded-full bg-pistachio-light text-success flex items-center justify-center text-3xl"
+            aria-hidden="true"
+          >
+            ✓
+          </span>
+          <h3 className="font-display text-2xl text-bordeaux leading-tight">{receipt.title}</h3>
+          <div className="w-full rounded-md bg-powder/70 px-4 py-3 flex flex-col gap-1 text-sm text-bordeaux">
+            {receipt.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <p className="text-xs text-bordeaux-dim">
+            Карточка гостя закрыта. Для следующей операции отсканируйте QR-код гостя.
+          </p>
+          <button
+            type="button"
+            onClick={startNewScan}
+            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                       text-surface font-body font-medium text-sm px-6 py-4
+                       hover:bg-bordeaux-deep transition-colors"
+          >
+            📷 Сканировать следующего гостя
+          </button>
+          <button
+            type="button"
+            onClick={reset}
+            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+          >
+            Ввести код вручную
           </button>
         </div>
       )}
@@ -415,7 +484,8 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
               <button
                 type="button"
                 onClick={() => setAction('sell')}
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux self-start"
+                disabled={busy}
+                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux self-start disabled:opacity-40"
               >
                 {guest.card ? 'Пополнить карту' : 'Продать карту-депозит'}
               </button>
@@ -471,7 +541,9 @@ export function BaristaLoyaltyPanel({ shopId }: { shopId: string }) {
           title={
             plan === 'card' ? 'Списать с карты' : plan === 'beans' ? 'Списать зёрна' : 'Только начислить кэшбэк'
           }
-          onClose={() => setPlan(null)}
+          onClose={() => {
+            if (!busy) setPlan(null);
+          }}
           onConfirm={handleConfirmPlan}
           busy={busy}
         >

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { generateUuid } from '@/lib/utils/id';
 import {
   ANOMALY_CHECK_THRESHOLD_RUBLES,
   ANOMALY_PERIOD_DAYS,
@@ -19,6 +20,8 @@ import {
   DEFAULT_HALL_RANKS,
   INITIAL_FLIP_SIDE,
   toggleFlipSide,
+  buildConsumeReceipt,
+  pluralizeBeans,
   type Consumption,
   type ShopRank,
 } from '@/lib/types/loyalty';
@@ -145,6 +148,62 @@ describe('flip-карта лояльности — состояние и шка�
       expect(DEFAULT_HALL_RANKS[i].requiredSpend30d).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].requiredSpend30d);
       expect(DEFAULT_HALL_RANKS[i].beansPercent).toBeGreaterThan(DEFAULT_HALL_RANKS[i - 1].beansPercent);
     }
+  });
+});
+
+describe('кабинет бариста — экран результата операции (п.7)', () => {
+  it('pluralizeBeans склоняет зерно/зёрна/зёрен', () => {
+    expect(pluralizeBeans(1)).toBe('зерно');
+    expect(pluralizeBeans(3)).toBe('зёрна');
+    expect(pluralizeBeans(5)).toBe('зёрен');
+    expect(pluralizeBeans(11)).toBe('зёрен');
+    expect(pluralizeBeans(21)).toBe('зерно');
+    expect(pluralizeBeans(104)).toBe('зёрна');
+  });
+
+  it('чистое начисление → заголовок «Начислено N зёрен»', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 200, beansRedeemed: 0, cardAmount: 0, cashAmount: 200, beansEarned: 6, welcomeGranted: 0 },
+      130
+    );
+    expect(receipt.title).toBe('Начислено 6 зёрен');
+    expect(receipt.lines).toContain('Кэшбэк: +6 зёрен');
+    expect(receipt.lines).toContain('Баланс зёрен: 130');
+  });
+
+  it('первый чек с welcome → суммирует приветственные и кэшбэк в заголовке', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 1000, beansRedeemed: 0, cardAmount: 0, cashAmount: 1000, beansEarned: 20, welcomeGranted: 300 },
+      320
+    );
+    expect(receipt.title).toBe('Начислено 320 зёрен');
+    expect(receipt.lines).toContain('Приветственные зёрна: +300');
+  });
+
+  it('списание зёрен → заголовок «Списано N зёрен», кэшбэк остаётся в деталях', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 400, beansRedeemed: 200, cardAmount: 0, cashAmount: 200, beansEarned: 4, welcomeGranted: 0 },
+      124
+    );
+    expect(receipt.title).toBe('Списано 200 зёрен');
+    expect(receipt.lines).toContain('Оплачено зёрнами: −200 зёрен');
+    expect(receipt.lines).toContain('Доплата наличными: 200 ₽');
+    expect(receipt.lines).toContain('Кэшбэк: +4 зёрна');
+  });
+
+  it('оплата картой без зёрен → «Списано N ₽ с карты»', () => {
+    const receipt = buildConsumeReceipt(
+      { grossAmount: 300, beansRedeemed: 0, cardAmount: 300, cashAmount: 0, beansEarned: 0, welcomeGranted: 0 },
+      0
+    );
+    expect(receipt.title).toBe('Списано 300 ₽ с карты');
+  });
+
+  it('generateUuid возвращает валидный UUID v4 и уникальные значения', () => {
+    const a = generateUuid();
+    const b = generateUuid();
+    expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(a).not.toBe(b);
   });
 });
 

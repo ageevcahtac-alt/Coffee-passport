@@ -254,3 +254,53 @@ export function pluralizeDays(count: number): string {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'дня';
   return 'дней';
 }
+
+export function pluralizeBeans(count: number): string {
+  const mod10 = Math.abs(count) % 10;
+  const mod100 = Math.abs(count) % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'зерно';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'зёрна';
+  return 'зёрен';
+}
+
+export interface BaristaReceipt {
+  title: string;
+  lines: string[];
+}
+
+// Экран результата в кабинете бариста после УСПЕШНОГО чека: карточка гостя
+// закрывается, бариста видит «Начислено N зёрен» / «Списано N зёрен» и детали.
+export function buildConsumeReceipt(
+  consumption: Pick<
+    Consumption,
+    'grossAmount' | 'beansRedeemed' | 'cardAmount' | 'cashAmount' | 'beansEarned' | 'welcomeGranted'
+  >,
+  beansBalanceAfter: number
+): BaristaReceipt {
+  const fmt = (value: number) => value.toLocaleString('ru-RU');
+  const earned = consumption.beansEarned + consumption.welcomeGranted;
+  const redeemed = consumption.beansRedeemed;
+
+  let title: string;
+  if (redeemed > 0) {
+    title = `Списано ${fmt(redeemed)} ${pluralizeBeans(redeemed)}`;
+  } else if (earned > 0) {
+    title = `Начислено ${fmt(earned)} ${pluralizeBeans(earned)}`;
+  } else if (consumption.cardAmount > 0) {
+    title = `Списано ${fmt(consumption.cardAmount)} ₽ с карты`;
+  } else {
+    title = 'Чек проведён';
+  }
+
+  const lines = [
+    `Чек: ${fmt(consumption.grossAmount)} ₽`,
+    consumption.cardAmount > 0 ? `С карты: −${fmt(consumption.cardAmount)} ₽` : null,
+    redeemed > 0 ? `Оплачено зёрнами: −${fmt(redeemed)} ${pluralizeBeans(redeemed)}` : null,
+    consumption.cashAmount > 0 ? `Доплата наличными: ${fmt(consumption.cashAmount)} ₽` : null,
+    consumption.welcomeGranted > 0 ? `Приветственные зёрна: +${fmt(consumption.welcomeGranted)}` : null,
+    consumption.beansEarned > 0 ? `Кэшбэк: +${fmt(consumption.beansEarned)} ${pluralizeBeans(consumption.beansEarned)}` : null,
+    `Баланс зёрен: ${fmt(beansBalanceAfter)}`,
+  ].filter((line): line is string => Boolean(line));
+
+  return { title, lines };
+}

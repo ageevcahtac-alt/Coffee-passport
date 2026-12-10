@@ -418,6 +418,7 @@ export type DepositCardLedgerRow = {
   delta: number;
   reason: 'topup' | 'spend';
   consumption_id: string | null;
+  idempotency_key?: string | null;
   created_at: string;
 };
 export type DepositCardLedgerInsert = DepositCardLedgerRow;
@@ -445,6 +446,7 @@ export type LoyaltyConsumptionRow = {
   cash_amount: number;
   beans_earned: number;
   welcome_granted: number;
+  idempotency_key?: string | null;
   created_at: string;
 };
 export type LoyaltyConsumptionInsert = LoyaltyConsumptionRow;
@@ -933,7 +935,7 @@ export type Database = {
         Returns: string | null;
       };
       loyalty_purchase_card: {
-        Args: { p_guest_id: string; p_shop_id: string; p_amount: number };
+        Args: { p_guest_id: string; p_shop_id: string; p_amount: number; p_idempotency_key?: string | null };
         Returns: Record<string, unknown>;
       };
       loyalty_consume: {
@@ -943,6 +945,7 @@ export type Database = {
           p_gross_amount: number;
           p_beans_redeem?: number;
           p_card_pay?: number;
+          p_idempotency_key?: string | null;
         };
         Returns: Record<string, unknown>;
       };

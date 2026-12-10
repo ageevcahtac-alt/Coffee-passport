@@ -215,3 +215,44 @@ jobs:
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/assert.sql
       - name: idempotency check
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/profileConsent/idempotentCheck.sql
+
+  loyalty-idempotency:
+    # Интеграционный прогон 0056 (идемпотентность loyalty_consume и
+    # loyalty_purchase_card) против настоящего Postgres 16: harness (схема
+    # 0040) → 0046 → 0056 → проверки дублей (assert.sql) → снапшот →
+    # повторный накат 0056 → idempotentCheck.sql. Прод не трогается.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGCONNECT: host=localhost port=5432 user=postgres password=postgres dbname=postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: harness (auth.users + profiles + схема и функции 0040)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/loyaltyIdempotency/harness.sql
+      - name: apply 0046 (кэшбэк на денежную часть — база для 0056)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0046_guest_profile_and_consume_earn_base.sql
+      - name: apply 0056 (настоящий файл миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0056_loyalty_idempotency.sql
+      - name: assertions (дубли по ключу не списывают и не начисляют дважды)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/loyaltyIdempotency/assert.sql
+      - name: snapshot before re-apply
+        run: |
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 \
+            -c "create table public._idem_before_reapply as select id, beans_earned, beans_redeemed, idempotency_key from public.loyalty_consumptions"
+      - name: re-apply 0056 (идемпотентность миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0056_loyalty_idempotency.sql
+      - name: idempotency check
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/loyaltyIdempotency/idempotentCheck.sql

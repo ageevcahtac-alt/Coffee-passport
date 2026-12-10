@@ -38,10 +38,11 @@ describe('grind confirmations migration (0038)', () => {
     // (реквизиты/контакты, RLS владелец-своё/admin-всё); 0054 — биллинг
     // партнёров (счета на участие, RPC invoice_*, view просрочки); 0055 —
     // зеркалирование согласий на обработку ПДн (152-ФЗ) из
-    // raw_user_meta_data в profiles (тело 0051 + consent_*). Страж
-    // следит за последовательностью без разрывов и коллизий.
+    // raw_user_meta_data в profiles (тело 0051 + consent_*); 0056 —
+    // идемпотентность loyalty_consume / loyalty_purchase_card по ключу.
+    // Страж следит за последовательностью без разрывов и коллизий.
     expect(numbers).toContain(39);
-    expect(numbers[numbers.length - 1]).toBe(55);
+    expect(numbers[numbers.length - 1]).toBe(56);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 

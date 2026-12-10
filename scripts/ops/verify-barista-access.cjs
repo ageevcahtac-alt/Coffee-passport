@@ -284,13 +284,25 @@ async function reissueSteps(browser) {
         })(),
       ]);
       if (rpc.status() !== 200) throw new Error(`rpc loyalty_consume -> HTTP ${rpc.status()}`);
-      await page.getByText(/Чек проведён/).waitFor({ timeout: 15000 });
-      pass('consume', `«Списать с карты» ${amountText} -> rpc loyalty_consume HTTP 200, чек проведён`);
+      await page.getByText(/Начислено \d+|Списано \d+/).first().waitFor({ timeout: 15000 });
+      await page.getByText(/Карточка гостя закрыта/).waitFor({ timeout: 5000 });
+      if (await page.locator('#consume-amount').count() !== 0) {
+        throw new Error('после успешного чека карточка гостя не закрылась (#consume-amount всё ещё на экране)');
+      }
+      pass('consume', `«Списать с карты» ${amountText} -> rpc loyalty_consume HTTP 200, экран результата, карточка гостя закрыта`);
+
+      async function reopenGuest() {
+        await page.getByRole('button', { name: 'Ввести код вручную' }).click();
+        await page.getByPlaceholder('Или введите ID гостя вручную').fill(`coffeepassport-guest:${flow.guest.id}`);
+        await page.getByPlaceholder('Или введите ID гостя вручную').press('Enter');
+        await page.getByText(flow.guest.display_name).waitFor({ timeout: 20000 });
+      }
 
       // Чек 2: лимит зёрен 50% чека. Запрашиваем 250 зёрен на чек 400 ₽ —
       // сервер обязан clamp'ить до 200 (половина чека), остаток наличными.
       // Welcome на втором чеке не начисляется (только первое потребление).
       // Кэшбэк (0046) — только на денежную часть: 2% × (400−200) = 4.
+      await reopenGuest();
       await page.fill('#consume-amount', '400');
       const [rpc2] = await Promise.all([
         page.waitForResponse((r) => r.url().includes('/rpc/loyalty_consume'), { timeout: 30000 }),
@@ -310,6 +322,7 @@ async function reissueSteps(browser) {
       // Чек 3: частичное списание с карты + доплата. Запрашиваем чек 800 ₽
       // целиком с карты при балансе 683 — сервер clamp'ит к балансу, недостача
       // (117) наличными.
+      await reopenGuest();
       await page.fill('#consume-amount', '800');
       const [rpc3] = await Promise.all([
         page.waitForResponse((r) => r.url().includes('/rpc/loyalty_consume'), { timeout: 30000 }),
@@ -329,6 +342,7 @@ async function reissueSteps(browser) {
       // (карта уже пуста). Траты 317+400+800 = 1517 ≥ 1000 — с чека 3 ранг
       // «Любитель» (3%), кэшбэк 3% × 200 = 6. Траты 1717 < 2000 — ранг после
       // чека тот же, welcome не повторяется.
+      await reopenGuest();
       await page.fill('#consume-amount', '200');
       const [rpc4] = await Promise.all([
         page.waitForResponse((r) => r.url().includes('/rpc/loyalty_consume'), { timeout: 30000 }),
