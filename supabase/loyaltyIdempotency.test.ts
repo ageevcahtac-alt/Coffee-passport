@@ -62,7 +62,8 @@ describe('0056_loyalty_idempotency — серверная защита от ду
     expect(body).toContain('where l.idempotency_key = p_idempotency_key');
     expect(body).toContain("'duplicate', true");
     expect(body).toContain("'topup_amount', v_topup_amount");
-    expect(body).toContain('select c.*, l.delta into v_card, v_topup_amount');
+    expect(body).toContain('select c.id, l.delta into v_card_id, v_topup_amount');
+    expect(body).not.toMatch(/select c\.\*, l\.delta into/);
     expect(body).toContain('when unique_violation then');
     expect(body).not.toMatch(/beans_ledger|loyalty_consumptions|guest_shop_statuses/);
   });

@@ -59,6 +59,7 @@ security definer set search_path = public
 as $$
 declare
   v_card public.deposit_cards;
+  v_card_id uuid;
   v_topup_amount numeric;
 begin
   if not exists (
@@ -75,7 +76,7 @@ begin
   end if;
 
   if p_idempotency_key is not null then
-    select c.*, l.delta into v_card, v_topup_amount
+    select c.id, l.delta into v_card_id, v_topup_amount
     from public.deposit_card_ledger l
     join public.deposit_cards c on c.id = l.card_id
     where l.idempotency_key = p_idempotency_key
@@ -83,6 +84,7 @@ begin
       and c.shop_id = p_shop_id
     limit 1;
     if found then
+      select * into v_card from public.deposit_cards where id = v_card_id;
       return jsonb_build_object(
         'card', to_jsonb(v_card),
         'topup_amount', v_topup_amount,
@@ -107,7 +109,7 @@ begin
       if p_idempotency_key is null then
         raise;
       end if;
-      select c.*, l.delta into v_card, v_topup_amount
+      select c.id, l.delta into v_card_id, v_topup_amount
       from public.deposit_card_ledger l
       join public.deposit_cards c on c.id = l.card_id
       where l.idempotency_key = p_idempotency_key
@@ -117,6 +119,7 @@ begin
       if not found then
         raise;
       end if;
+      select * into v_card from public.deposit_cards where id = v_card_id;
       return jsonb_build_object(
         'card', to_jsonb(v_card),
         'topup_amount', v_topup_amount,
