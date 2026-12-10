@@ -99,7 +99,7 @@ export function RecipeCard({
 
   const extractionPoints: ExtractionPoint[] = [
     ...(authorResult
-      ? [{ label: `${recipe.authorName}, ${recipe.measuredTdsPercent}%`, ...authorResult, color: '#C94837' }]
+      ? [{ label: `${recipe.authorName}, ${recipe.measuredTdsPercent}%`, ...authorResult, color: '#E4695E' }]
       : []),
     ...(myResult ? [{ label: `Моя чашка, ${myTdsValue}%`, ...myResult, color: '#27706A' }] : []),
   ];
@@ -107,35 +107,35 @@ export function RecipeCard({
   return (
     <div
       className={`rounded-md border bg-surface p-5 ${
-        isCommunityTop ? 'border-coral ring-1 ring-bordeaux/40' : 'border-powder-line'
+        isCommunityTop ? 'border-coral ring-1 ring-coral-cta/40' : 'border-powder-line'
       }`}
     >
       <div className="flex items-start justify-between gap-4 mb-3">
         <div className="min-w-0">
           {isCommunityTop && (
-            <span className="inline-block mb-1.5 rounded-full bg-coral-light text-bordeaux text-[10px] font-medium uppercase tracking-widest2 px-2 py-0.5">
+            <span className="inline-block mb-1.5 rounded-full bg-coral-light text-ink text-[10px] font-medium uppercase tracking-widest2 px-2 py-0.5">
               🔥 Топ сообщества
             </span>
           )}
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim truncate">{recipe.authorName}</p>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim truncate">{recipe.authorName}</p>
           <span
             className={`inline-block mt-1 rounded-full border text-[10px] uppercase tracking-widest2 px-2 py-0.5 ${badge.className}`}
           >
             {badge.text}
           </span>
           {isOwn && !recipe.isPublic && (onPublish || onDelete) && (
-            <span className="inline-block mt-1 ml-1.5 rounded-full border border-bordeaux-mute text-bordeaux-dim text-[10px] uppercase tracking-widest2 px-2 py-0.5">
+            <span className="inline-block mt-1 ml-1.5 rounded-full border border-ink-mute text-ink-dim text-[10px] uppercase tracking-widest2 px-2 py-0.5">
               Черновик
             </span>
           )}
           {isOwn && (recipe.grinderModel || recipe.equipmentModel) && (
-            <p className="text-[11px] text-bordeaux-dim mt-1.5 break-words">
+            <p className="text-[11px] text-ink-dim mt-1.5 break-words">
               {[recipe.grinderModel, recipe.equipmentModel].filter(Boolean).join(' · ')}
             </p>
           )}
         </div>
         {ratio !== null && (
-          <span className="data-value text-sm text-bordeaux shrink-0">1:{ratio.toFixed(1)}</span>
+          <span className="data-value text-sm text-ink shrink-0">1:{ratio.toFixed(1)}</span>
         )}
       </div>
 
@@ -164,20 +164,20 @@ export function RecipeCard({
         {recipe.measuredTdsPercent !== null && <Row label="TDS чашки" value={`${recipe.measuredTdsPercent}%`} />}
       </dl>
 
-      {recipe.notes && <p className="text-sm text-bordeaux leading-relaxed mb-4">{recipe.notes}</p>}
+      {recipe.notes && <p className="text-sm text-ink leading-relaxed mb-4">{recipe.notes}</p>}
 
       <div className="border-t border-powder-line pt-4 mb-4">
         <button
           type="button"
           onClick={() => setShowExtraction((prev) => !prev)}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           {showExtraction ? 'Скрыть график экстракции' : 'Проверить экстракцию'}
         </button>
 
         {showExtraction && (
           <div className="mt-4">
-            <p className="text-xs text-bordeaux-dim mb-3 leading-relaxed">
+            <p className="text-xs text-ink-dim mb-3 leading-relaxed">
               По горизонтали — экстракция (EY%): какая доля кофе перешла из таблетки в чашку. По вертикали —
               крепость (TDS%): насколько концентрирован напиток. Пунктирная зона — ориентировочный диапазон
               «золотой чашки»: попадание в неё — хороший знак, но не гарантия вкуса. Точка левее зоны — скорее
@@ -185,13 +185,13 @@ export function RecipeCard({
               вяжуще) — судите прежде всего по чашке.
             </p>
             {extractionPoints.length === 0 && (
-              <p className="text-xs text-bordeaux-dim mb-3">
+              <p className="text-xs text-ink-dim mb-3">
                 Введите TDS вашей чашки (рефрактометр), чтобы увидеть, куда попадает экстракция.
               </p>
             )}
             <ExtractionChart brewingMethodId={recipe.brewingMethodId} points={extractionPoints} />
             <div className="flex items-center gap-2 mt-3">
-              <label htmlFor={`my-tds-${recipe.id}`} className="text-xs text-bordeaux-dim shrink-0">
+              <label htmlFor={`my-tds-${recipe.id}`} className="text-xs text-ink-dim shrink-0">
                 Мой TDS, %
               </label>
               <input
@@ -202,9 +202,9 @@ export function RecipeCard({
                 value={myTds}
                 onChange={(e) => setMyTds(e.target.value)}
                 placeholder="1.32"
-                className="w-24 rounded-md border border-powder-line bg-surface px-2 py-1.5 text-xs data-value text-bordeaux focus:border-bordeaux"
+                className="w-24 rounded-md border border-powder-line bg-surface px-2 py-1.5 text-xs data-value text-ink focus:border-coral-cta"
               />
-              {myResult && <span className="text-xs text-bordeaux-dim">EY {myResult.extractionYieldPercent}%</span>}
+              {myResult && <span className="text-xs text-ink-dim">EY {myResult.extractionYieldPercent}%</span>}
             </div>
           </div>
         )}
@@ -216,7 +216,7 @@ export function RecipeCard({
             <button
               type="button"
               onClick={startBrewTasting}
-              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+              className="text-sm text-ink underline underline-offset-2 hover:text-ink"
             >
               Сварил по этому рецепту
             </button>
@@ -225,7 +225,7 @@ export function RecipeCard({
             <button
               type="button"
               onClick={() => onAdapt(recipe)}
-              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+              className="text-sm text-ink underline underline-offset-2 hover:text-ink"
             >
               Адаптировать под себя
             </button>
@@ -240,7 +240,7 @@ export function RecipeCard({
             <button
               type="button"
               onClick={() => onEdit(recipe)}
-              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+              className="text-sm text-ink underline underline-offset-2 hover:text-ink"
             >
               Редактировать
             </button>
@@ -250,13 +250,13 @@ export function RecipeCard({
               type="button"
               onClick={() => onPublish(recipe)}
               disabled={publishing || Boolean(publishBlockedUntil)}
-              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
+              className="text-sm text-ink underline underline-offset-2 hover:text-ink disabled:opacity-40 disabled:pointer-events-none disabled:no-underline"
             >
               {publishing ? 'Публикация…' : 'Опубликовать'}
             </button>
           )}
           {onPublish && !recipe.isPublic && publishBlockedUntil && (
-            <span className="text-xs text-bordeaux-dim">
+            <span className="text-xs text-ink-dim">
               Доступно с {formatTastingDate(publishBlockedUntil.toISOString())}
             </span>
           )}
@@ -265,7 +265,7 @@ export function RecipeCard({
               type="button"
               onClick={() => onDelete(recipe)}
               disabled={deleting}
-              className="text-sm text-turquoise-deep underline underline-offset-2 hover:text-bordeaux disabled:opacity-40"
+              className="text-sm text-turquoise-deep underline underline-offset-2 hover:text-ink disabled:opacity-40"
             >
               {deleting ? 'Удаление…' : 'Удалить'}
             </button>
@@ -284,19 +284,19 @@ function getAuthorBadge(recipe: BrewingRecipe, isOwn: boolean): { text: string; 
   if (recipe.authorType === 'roaster') {
     return {
       text: recipe.isBenchmark ? `Официальный бенчмарк · ${recipe.authorName}` : `Рецепт обжарщика · ${recipe.authorName}`,
-      className: 'border-coral text-bordeaux',
+      className: 'border-coral text-ink',
     };
   }
   if (recipe.authorType === 'coffee_shop') {
     return { text: `Рецепт кофейни · ${recipe.authorName}`, className: 'border-pistachio text-pistachio-deep' };
   }
   if (recipe.authorType === 'barista') {
-    return { text: `Рекомендация бариста · ${recipe.authorName}`, className: 'border-bordeaux-dim text-bordeaux' };
+    return { text: `Рекомендация бариста · ${recipe.authorName}`, className: 'border-ink-dim text-ink' };
   }
   if (isOwn) {
     return { text: 'Ваш рецепт', className: 'border-turquoise-deep text-turquoise-deep' };
   }
-  return { text: `Рецепт сообщества · ${recipe.authorName}`, className: 'border-powder-line text-bordeaux-dim' };
+  return { text: `Рецепт сообщества · ${recipe.authorName}`, className: 'border-powder-line text-ink-dim' };
 }
 
 // `full` spans both grid columns — needed for any value that can run long
@@ -309,15 +309,15 @@ function Row({ label, value, full = false }: { label: string; value: string; ful
   if (full) {
     return (
       <div className="col-span-2 min-w-0">
-        <dt className="text-bordeaux-dim text-xs mb-0.5">{label}</dt>
-        <dd className="data-value text-bordeaux break-words">{value}</dd>
+        <dt className="text-ink-dim text-xs mb-0.5">{label}</dt>
+        <dd className="data-value text-ink break-words">{value}</dd>
       </div>
     );
   }
   return (
     <div className="flex items-baseline justify-between gap-2 min-w-0">
-      <dt className="text-bordeaux-dim shrink-0">{label}</dt>
-      <dd className="data-value text-bordeaux text-right truncate">{value}</dd>
+      <dt className="text-ink-dim shrink-0">{label}</dt>
+      <dd className="data-value text-ink text-right truncate">{value}</dd>
     </div>
   );
 }

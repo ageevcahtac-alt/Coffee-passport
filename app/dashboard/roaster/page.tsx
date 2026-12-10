@@ -111,33 +111,33 @@ export default function RoasterDashboardPage() {
       <div className="max-w-2xl mx-auto w-full">
         <div className="flex items-start justify-between gap-4 mb-10">
           <div>
-            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
               {roaster?.name ?? 'Обжарщик'}
             </p>
-            <h1 className="font-display text-3xl text-bordeaux">Лоты</h1>
+            <h1 className="font-display text-3xl text-ink">Лоты</h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
               <ProductionNavLink />
               <Link
                 href="/dashboard/roaster/equipment"
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 ⚙️ Оборудование ростерии
               </Link>
               <Link
                 href="/dashboard/roaster/partner-card"
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 🏢 Карточка предприятия
               </Link>
               <Link
                 href="/dashboard/roaster/billing"
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 💳 Оплата участия
               </Link>
               <Link
                 href="/map"
-                className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
               >
                 🗺️ Карта кофеен
               </Link>
@@ -145,9 +145,9 @@ export default function RoasterDashboardPage() {
           </div>
           <Link
             href="/dashboard/roaster/new"
-            className="inline-flex items-center justify-center rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-5 py-3
-                       hover:bg-bordeaux-deep transition-colors shrink-0"
+                       hover:bg-coral-cta-hover transition-colors shrink-0"
           >
             + Добавить лот
           </Link>
@@ -171,7 +171,7 @@ export default function RoasterDashboardPage() {
         </div>
 
         {shownLots.length === 0 ? (
-          <p className="text-bordeaux-dim text-sm">
+          <p className="text-ink-dim text-sm">
             {myLots.length === 0
               ? 'Пока нет ни одного лота. Добавьте первый, чтобы сгенерировать его паспорт.'
               : tab === 'active'
@@ -205,7 +205,7 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
       aria-selected={active}
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
-                  ${active ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'}`}
+                  ${active ? 'border-coral bg-coral-light/10 text-ink font-medium' : 'border-powder-line text-ink-dim'}`}
     >
       {label}
     </button>
@@ -293,35 +293,35 @@ function LotRow({
     <div className="rounded-md border border-powder-line bg-powder p-5">
       <div className="flex items-start justify-between gap-4 mb-2">
         <div>
-          <h3 className="font-display text-lg text-bordeaux leading-tight">{lot.name}</h3>
-          <p className="text-xs text-bordeaux-dim mt-1">
+          <h3 className="font-display text-lg text-ink leading-tight">{lot.name}</h3>
+          <p className="text-xs text-ink-dim mt-1">
             {lot.country} · {lot.region}
           </p>
         </div>
-        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <span
-          className="rounded-full border border-coral text-bordeaux text-[11px]
+          className="rounded-full border border-coral text-ink text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
         </span>
-        <span className="data-value text-[11px] text-bordeaux-dim">{lot.cropYear}</span>
-        <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
+        <span className="data-value text-[11px] text-ink-dim">{lot.cropYear}</span>
+        <span className="data-value text-[11px] text-ink-dim">{lot.id}</span>
         {!lot.inRoasterCatalog && (
           <span
-            className="rounded-full border border-dashed border-bordeaux-mute bg-surface
-                       text-bordeaux-dim text-[11px] px-2.5 py-1"
+            className="rounded-full border border-dashed border-ink-mute bg-surface
+                       text-ink-dim text-[11px] px-2.5 py-1"
           >
             В архиве
           </span>
         )}
         {canonicalStatus && canonicalStatus !== 'active' && (
           <span
-            className="rounded-full border border-bordeaux-mute bg-surface
-                       text-bordeaux-dim text-[11px] px-2.5 py-1"
+            className="rounded-full border border-ink-mute bg-surface
+                       text-ink-dim text-[11px] px-2.5 py-1"
           >
             Статус: {STATUS_LABELS[canonicalStatus]}
           </span>
@@ -331,10 +331,10 @@ function LotRow({
       <div className="rounded-md border border-powder-line bg-surface px-4 py-3 mb-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-bordeaux">
+            <p className="text-sm text-ink">
               {lot.inRoasterCatalog ? 'В каталоге обжарщика' : 'Снят с обжарки'}
             </p>
-            <p className="text-xs text-bordeaux-dim">
+            <p className="text-xs text-ink-dim">
               {lot.inRoasterCatalog
                 ? 'Кофейни могут заказать этот лот в меню.'
                 : 'Кофейни не смогут заказать этот лот заново — уже добавленные меню не затронуты.'}
@@ -348,7 +348,7 @@ function LotRow({
             onClick={handleToggleCatalog}
             disabled={togglingCatalog}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
-                        transition-colors disabled:opacity-60 ${lot.inRoasterCatalog ? 'bg-bordeaux' : 'bg-powder-line'}`}
+                        transition-colors disabled:opacity-60 ${lot.inRoasterCatalog ? 'bg-coral-cta' : 'bg-powder-line'}`}
           >
             <span
               className={`inline-block h-4 w-4 transform rounded-full bg-surface
@@ -362,20 +362,20 @@ function LotRow({
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <Link
           href={`/dashboard/roaster/${lot.id}/edit`}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           Редактировать
         </Link>
         <Link
           href={`/passport/${lot.id}?preview=1`}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           Предпросмотр паспорта
         </Link>
         <button
           type="button"
           onClick={handleCopyLink}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           {copied ? 'Ссылка скопирована!' : 'Скопировать ссылку / QR'}
         </button>
@@ -383,7 +383,7 @@ function LotRow({
           type="button"
           onClick={handleDownloadPdf}
           disabled={downloadingPdf}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {downloadingPdf ? 'Готовим PDF…' : 'Скачать QR (PDF)'}
@@ -398,7 +398,7 @@ function LotRow({
             alt={`QR-код паспорта лота ${lot.name}`}
             className="w-24 h-24 rounded-md border border-powder-line"
           />
-          <p className="text-xs text-bordeaux-dim">Отсканируйте, чтобы открыть паспорт лота</p>
+          <p className="text-xs text-ink-dim">Отсканируйте, чтобы открыть паспорт лота</p>
         </div>
       )}
 

@@ -78,6 +78,14 @@ describe('LoyaltyCardView — flip-карта', () => {
     expect(html).toContain('aria-current="true"');
   });
 
+  it('Палитра v2: кэшбэк и счётчик зёрен — в пудровом лимонном, оборот — в мягкой бирюзе', () => {
+    const html = renderToStaticMarkup(createElement(LoyaltyCardView, { card: makeCard(), userId: 'user-1' }));
+    expect(html).toContain('bg-lemon text-lemon-ink');
+    expect(html).toContain('кэшбэк 3%');
+    expect(html).toContain('flip-card-back rounded-md bg-turquoise-soft/80');
+    expect(html).not.toContain('text-bordeaux');
+  });
+
   it('если кофейня задала свои ранги в shop_ranks — таблица берёт их, а не фолбэк', () => {
     const custom = makeCard({
       ranks: [

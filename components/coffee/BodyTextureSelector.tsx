@@ -22,8 +22,8 @@ export function BodyTextureSelector({
             aria-pressed={selected}
             className={`rounded-md border px-2 py-3 text-xs text-center transition-colors
                         ${selected
-                          ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                          : 'border-powder-line bg-surface text-bordeaux'}`}
+                          ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                          : 'border-powder-line bg-surface text-ink'}`}
           >
             {option.label}
           </button>

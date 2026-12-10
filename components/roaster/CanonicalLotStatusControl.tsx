@@ -88,7 +88,7 @@ export function CanonicalLotStatusControl({ publicId, onUpdated }: { publicId: s
 
   return (
     <div className="mt-3">
-      <p className="text-xs text-bordeaux-dim mb-2">Статус в каноническом каталоге</p>
+      <p className="text-xs text-ink-dim mb-2">Статус в каноническом каталоге</p>
       <div role="radiogroup" aria-label="Статус лота" className="grid grid-cols-4 gap-2">
         {STATUSES.map((status) => {
           const checked = canonicalLot.status === status;
@@ -97,7 +97,7 @@ export function CanonicalLotStatusControl({ publicId, onUpdated }: { publicId: s
               key={status}
               className={`flex items-center justify-center text-center rounded-md border
                           px-2 py-2 text-xs cursor-pointer transition-colors
-                          ${checked ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line bg-surface text-bordeaux-dim'}
+                          ${checked ? 'border-coral bg-coral-light/10 text-ink font-medium' : 'border-powder-line bg-surface text-ink-dim'}
                           ${saving ? 'opacity-50 pointer-events-none' : ''}`}
             >
               <input

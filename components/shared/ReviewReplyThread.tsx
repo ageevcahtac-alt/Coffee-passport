@@ -40,16 +40,16 @@ export function ReviewReplyThread({
   return (
     <div className="mt-3 pt-3 border-t border-powder-line">
       {loading ? (
-        <p className="text-xs text-bordeaux-dim mb-2">Загрузка ответов…</p>
+        <p className="text-xs text-ink-dim mb-2">Загрузка ответов…</p>
       ) : replies.length > 0 ? (
         <div className="flex flex-col gap-2 mb-2">
           {replies.map((reply) => (
             <div key={reply.id} className="rounded-md bg-powder px-3 py-2">
               <div className="flex items-baseline justify-between gap-3 mb-0.5">
-                <p className="text-xs font-medium text-bordeaux">↳ {reply.responderName}</p>
-                <p className="text-[11px] text-bordeaux-dim shrink-0">{formatTastingDate(reply.createdAt)}</p>
+                <p className="text-xs font-medium text-ink">↳ {reply.responderName}</p>
+                <p className="text-[11px] text-ink-dim shrink-0">{formatTastingDate(reply.createdAt)}</p>
               </div>
-              <p className="text-xs text-bordeaux">{reply.message}</p>
+              <p className="text-xs text-ink">{reply.message}</p>
             </div>
           ))}
         </div>
@@ -64,16 +64,16 @@ export function ReviewReplyThread({
             onChange={(event) => setDraft(event.target.value)}
             placeholder={`Ответить от лица «${responderName}»…`}
             className="w-full rounded-md border border-powder-line bg-surface px-3 py-2
-                       text-xs text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux"
+                       text-xs text-ink placeholder:text-ink-dim focus:border-coral-cta"
           />
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleSend}
               disabled={!draft.trim()}
-              className="inline-flex items-center justify-center rounded-md bg-bordeaux
+              className="inline-flex items-center justify-center rounded-md bg-coral-cta
                          text-surface font-body font-medium text-xs px-4 py-2
-                         hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                         hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none"
             >
               Отправить
             </button>
@@ -83,7 +83,7 @@ export function ReviewReplyThread({
                 setOpen(false);
                 setDraft('');
               }}
-              className="text-xs text-bordeaux-dim hover:text-bordeaux"
+              className="text-xs text-ink-dim hover:text-ink"
             >
               Отмена
             </button>
@@ -93,7 +93,7 @@ export function ReviewReplyThread({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+          className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
         >
           {replies.length > 0 ? 'Ответить ещё раз' : 'Ответить на отзыв'}
         </button>

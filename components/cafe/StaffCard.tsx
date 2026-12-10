@@ -18,15 +18,15 @@ export function StaffCard({
                  bg-surface p-6 hover:border-coral transition-colors"
     >
       <StaffAvatar name={member.name} size="lg" />
-      <h3 className="font-display text-lg text-bordeaux leading-tight mt-4">{member.name}</h3>
+      <h3 className="font-display text-lg text-ink leading-tight mt-4">{member.name}</h3>
       <span
-        className="rounded-full border border-coral text-bordeaux text-[11px]
+        className="rounded-full border border-coral text-ink text-[11px]
                    uppercase tracking-widest2 px-2.5 py-1 mt-2"
       >
         {STAFF_ROLE_LABELS[member.role]}
       </span>
       {ratingCount > 0 && (
-        <p className="data-value text-xs text-bordeaux-dim mt-3">
+        <p className="data-value text-xs text-ink-dim mt-3">
           ★ {averageRating.toFixed(1)} · {ratingCount} оценок
         </p>
       )}

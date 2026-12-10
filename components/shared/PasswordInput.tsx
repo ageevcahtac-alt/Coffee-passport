@@ -46,7 +46,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
         aria-label={visible ? 'Скрыть пароль' : 'Показать пароль'}
         aria-pressed={visible}
         className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md
-                   text-bordeaux-dim transition-colors hover:text-bordeaux disabled:opacity-50"
+                   text-ink-dim transition-colors hover:text-ink disabled:opacity-50"
       >
         {visible ? <EyeOffIcon /> : <EyeIcon />}
       </button>

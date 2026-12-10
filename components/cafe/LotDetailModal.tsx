@@ -105,7 +105,7 @@ export function LotDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
       onClick={onClose}
     >
       <div
@@ -118,8 +118,8 @@ export function LotDetailModal({
       >
         <div className="flex items-start justify-between gap-4 mb-1">
           <div>
-            <h2 className="font-display text-2xl text-bordeaux leading-tight">{lot.name}</h2>
-            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">
+            <h2 className="font-display text-2xl text-ink leading-tight">{lot.name}</h2>
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">
               {roaster?.name ?? 'Обжарщик не указан'}
             </p>
           </div>
@@ -127,7 +127,7 @@ export function LotDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
           >
             ×
           </button>
@@ -136,27 +136,27 @@ export function LotDetailModal({
         <div className="flex flex-wrap items-center gap-2 mt-3 mb-4">
           {lot.variety && (
             <span
-              className="rounded-full border border-coral text-bordeaux text-[11px]
+              className="rounded-full border border-coral text-ink text-[11px]
                          uppercase tracking-widest2 px-2.5 py-1"
             >
               {lot.variety}
             </span>
           )}
-          {lot.process && <span className="data-value text-[11px] text-bordeaux-dim">{lot.process}</span>}
-          <span className="data-value text-[11px] text-bordeaux-dim">{lot.id}</span>
+          {lot.process && <span className="data-value text-[11px] text-ink-dim">{lot.process}</span>}
+          <span className="data-value text-[11px] text-ink-dim">{lot.id}</span>
         </div>
 
         {discontinuedByRoaster && (
           <p
-            className="inline-flex items-center rounded-full border border-dashed border-bordeaux-mute
-                       bg-powder text-bordeaux-dim text-[11px] px-2.5 py-1 mb-4"
+            className="inline-flex items-center rounded-full border border-dashed border-ink-mute
+                       bg-powder text-ink-dim text-[11px] px-2.5 py-1 mb-4"
           >
             Снято с производства обжарщиком — новые партии заказать нельзя
           </p>
         )}
 
         <div className="flex items-center justify-between gap-4 rounded-md border border-powder-line bg-powder px-4 py-3 mb-6">
-          <span className="text-sm text-bordeaux">В меню кофейни</span>
+          <span className="text-sm text-ink">В меню кофейни</span>
           <button
             type="button"
             role="switch"
@@ -164,7 +164,7 @@ export function LotDetailModal({
             aria-label="В меню кофейни"
             onClick={() => onToggleActive(!isActive)}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full
-                        transition-colors ${isActive ? 'bg-bordeaux' : 'bg-powder-line'}`}
+                        transition-colors ${isActive ? 'bg-coral-cta' : 'bg-powder-line'}`}
           >
             <span
               className={`inline-block h-4 w-4 transform rounded-full bg-surface
@@ -188,25 +188,25 @@ export function LotDetailModal({
         {tab === 'concept' && (
           <div>
             <FlavorRadar
-              series={[{ label: 'Обжарщик', color: 'var(--color-coral-deep)', values: roasterValues }]}
+              series={[{ label: 'Обжарщик', color: 'var(--color-coral-cta)', values: roasterValues }]}
               size={180}
             />
-            <div className="flex items-center justify-center gap-4 mt-2 mb-5 text-xs text-bordeaux-dim">
+            <div className="flex items-center justify-center gap-4 mt-2 mb-5 text-xs text-ink-dim">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-coral-deep shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-coral-cta shrink-0" />
                 Эталон обжарщика
               </span>
             </div>
             {lot.descriptors.length > 0 && (
               <div className="mb-4">
-                <p className="text-xs text-bordeaux-dim mb-2">Дескрипторы вкуса</p>
-                <p className="text-sm text-bordeaux">{lot.descriptors.join(' · ')}</p>
+                <p className="text-xs text-ink-dim mb-2">Дескрипторы вкуса</p>
+                <p className="text-sm text-ink">{lot.descriptors.join(' · ')}</p>
               </div>
             )}
             {lot.producer.story && (
               <div>
-                <p className="text-xs text-bordeaux-dim mb-2">История происхождения</p>
-                <p className="text-sm text-bordeaux">{lot.producer.story}</p>
+                <p className="text-xs text-ink-dim mb-2">История происхождения</p>
+                <p className="text-sm text-ink">{lot.producer.story}</p>
               </div>
             )}
           </div>
@@ -216,28 +216,28 @@ export function LotDetailModal({
           <div>
             <LotRatingBenchmarks benchmark={benchmark} loading={benchmarkLoading} />
             {shopRecordsLoading ? (
-              <p className="text-xs text-bordeaux-dim">Загрузка оценок гостей…</p>
+              <p className="text-xs text-ink-dim">Загрузка оценок гостей…</p>
             ) : lotRecords.length === 0 ? (
-              <p className="text-xs text-bordeaux-dim">Пока нет дегустаций гостей этого лота в вашей кофейне.</p>
+              <p className="text-xs text-ink-dim">Пока нет дегустаций гостей этого лота в вашей кофейне.</p>
             ) : (
               <>
                 <div className="flex items-center gap-6 mb-4">
                   <FlavorRadar
                     series={[
                       { label: 'Гости', color: 'var(--color-turquoise-deep)', values: guestValues },
-                      { label: 'Эталон', color: 'var(--color-coral-deep)', values: roasterValues },
+                      { label: 'Эталон', color: 'var(--color-coral-cta)', values: roasterValues },
                     ]}
                     size={160}
                   />
                   <div>
-                    <p className="text-xs text-bordeaux-dim mb-1">Средняя оценка гостей</p>
+                    <p className="text-xs text-ink-dim mb-1">Средняя оценка гостей</p>
                     <div className="mb-2">
                       <StarRating value={Math.round(avgRating)} label={`${avgRating.toFixed(1)} из 5`} />
                     </div>
-                    <p className="text-xs text-bordeaux-dim">{lotRecords.length} дегустаций в этой кофейне</p>
+                    <p className="text-xs text-ink-dim">{lotRecords.length} дегустаций в этой кофейне</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-bordeaux-dim">
+                <div className="flex items-center gap-4 text-xs text-ink-dim">
                   <span className="flex items-center gap-1.5">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -246,7 +246,7 @@ export function LotDetailModal({
                     Гости
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-coral-deep shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-coral-cta shrink-0" />
                     Эталон обжарщика
                   </span>
                 </div>
@@ -258,16 +258,16 @@ export function LotDetailModal({
         {tab === 'defects' && (
           <div>
             {shopRecordsLoading ? (
-              <p className="text-xs text-bordeaux-dim">Загрузка отзывов…</p>
+              <p className="text-xs text-ink-dim">Загрузка отзывов…</p>
             ) : defects.length === 0 ? (
-              <p className="text-xs text-bordeaux-dim">Гости пока не отмечали дефектов у этого лота.</p>
+              <p className="text-xs text-ink-dim">Гости пока не отмечали дефектов у этого лота.</p>
             ) : (
               <ul className="flex flex-wrap gap-1.5">
                 {defects.map((defect) => (
                   <li
                     key={defect.label}
-                    className="rounded-full border border-bordeaux bg-powder-line px-2.5 py-1.5
-                               text-xs text-bordeaux"
+                    className="rounded-full border border-coral-cta bg-coral-light/40 px-2.5 py-1.5
+                               text-xs text-ink"
                   >
                     {defect.label} · {defect.count}
                   </li>
@@ -280,19 +280,19 @@ export function LotDetailModal({
         <div className="flex flex-wrap gap-x-4 gap-y-2 mt-8 pt-6 border-t border-powder-line">
           <Link
             href={`/dashboard/cafe/${lot.id}/edit`}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Редактировать
           </Link>
           <Link
             href={`/passport/${lot.id}?preview=1`}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Паспорт лота
           </Link>
           <Link
             href={`/dashboard/cafe/analytics?lotId=${lot.id}`}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Отзывы гостей
           </Link>
@@ -300,7 +300,7 @@ export function LotDetailModal({
             type="button"
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink
                        disabled:opacity-40 disabled:pointer-events-none"
           >
             {downloadingPdf ? 'Готовим PDF…' : 'Скачать QR (PDF)'}
@@ -319,7 +319,7 @@ function DetailTabButton({ active, onClick, label }: { active: boolean; onClick:
       aria-selected={active}
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
-                  ${active ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'}`}
+                  ${active ? 'border-coral bg-coral-light/10 text-ink font-medium' : 'border-powder-line text-ink-dim'}`}
     >
       {label}
     </button>

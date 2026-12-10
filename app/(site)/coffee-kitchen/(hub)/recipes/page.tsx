@@ -55,9 +55,9 @@ export default function MyRecipesPage() {
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4 mb-10
-                     hover:bg-bordeaux-deep transition-colors"
+                     hover:bg-coral-cta-hover transition-colors"
         >
           + Новый рецепт
         </button>
@@ -77,7 +77,7 @@ export default function MyRecipesPage() {
             onClick={() => setFilter('all')}
             aria-pressed={filter === 'all'}
             className={`px-3 py-1.5 transition-colors ${
-              filter === 'all' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
+              filter === 'all' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
             }`}
           >
             Все
@@ -87,7 +87,7 @@ export default function MyRecipesPage() {
             onClick={() => setFilter('top')}
             aria-pressed={filter === 'top'}
             className={`px-3 py-1.5 transition-colors ${
-              filter === 'top' ? 'bg-bordeaux text-surface' : 'bg-powder text-bordeaux'
+              filter === 'top' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
             }`}
           >
             ★ Мой топ
@@ -96,7 +96,7 @@ export default function MyRecipesPage() {
       </div>
 
       {shownRecipes.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim">
+        <p className="text-sm text-ink-dim">
           {recipes.length === 0
             ? 'Рецептов пока нет — добавьте первый выше.'
             : 'В «Моём топе» пока пусто — отметьте удачный рецепт флагом на его карточке.'}

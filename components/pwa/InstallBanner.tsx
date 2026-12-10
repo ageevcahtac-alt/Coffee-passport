@@ -75,12 +75,12 @@ export function InstallBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 rounded-xl border border-surface-line bg-surface shadow-[0_8px_24px_-8px_rgba(114,47,55,0.35)] p-4">
+    <div className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 rounded-xl border border-surface-line bg-surface shadow-[0_8px_24px_-8px_rgba(110,95,84,0.16)] p-4">
       <div className="flex items-start gap-3">
         <Image src="/icons/icon-192.png" alt="" width={40} height={40} className="rounded-lg shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-bordeaux">Кофейный паспорт</p>
-          <p className="text-xs text-bordeaux-dim mt-0.5 leading-snug">
+          <p className="text-sm font-semibold text-ink">Кофейный паспорт</p>
+          <p className="text-xs text-ink-dim mt-0.5 leading-snug">
             {deferred
               ? 'Установите на рабочий стол — паспорт будет под рукой, как приложение.'
               : 'Установите на рабочий стол: «Поделиться» → «На экран "Домой"». Паспорт будет под рукой, как приложение.'}
@@ -89,7 +89,7 @@ export function InstallBanner() {
             <button
               type="button"
               onClick={install}
-              className="mt-2.5 inline-flex items-center justify-center rounded-md bg-coral-deep text-surface text-sm font-semibold px-4 py-2 hover:bg-coral-text transition-colors"
+              className="mt-2.5 inline-flex items-center justify-center rounded-md bg-coral-cta text-surface text-sm font-semibold px-4 py-2 hover:bg-coral-cta-hover transition-colors"
             >
               Установить
             </button>
@@ -99,7 +99,7 @@ export function InstallBanner() {
           type="button"
           onClick={dismiss}
           aria-label="Закрыть предложение установки"
-          className="text-bordeaux-mute hover:text-bordeaux text-lg leading-none px-1"
+          className="text-ink-mute hover:text-ink text-lg leading-none px-1"
         >
           ×
         </button>

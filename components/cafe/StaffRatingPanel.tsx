@@ -41,19 +41,19 @@ export function StaffRatingPanel({ staffId }: { staffId: string }) {
     <>
       <p className="section-label mb-4">Оценки гостей</p>
       {loading ? (
-        <p className="text-bordeaux-dim text-sm mb-10">Загрузка оценок…</p>
+        <p className="text-ink-dim text-sm mb-10">Загрузка оценок…</p>
       ) : total === 0 ? (
-        <p className="text-bordeaux-dim text-sm mb-10">Пока нет оценок от гостей.</p>
+        <p className="text-ink-dim text-sm mb-10">Пока нет оценок от гостей.</p>
       ) : (
         <div className="mb-10">
           <div className="flex items-baseline gap-4 mb-5">
-            <span className="font-display text-4xl text-bordeaux">{average.toFixed(1)}</span>
+            <span className="font-display text-4xl text-ink">{average.toFixed(1)}</span>
             <div>
               <StarRating
                 value={Math.round(average)}
                 label={`Средняя оценка ${average.toFixed(1)} из 5`}
               />
-              <p className="text-xs text-bordeaux-dim mt-1">
+              <p className="text-xs text-ink-dim mt-1">
                 {total} {pluralizeVotes(total)}
               </p>
             </div>
@@ -61,14 +61,14 @@ export function StaffRatingPanel({ staffId }: { staffId: string }) {
           <div className="flex flex-col gap-1.5">
             {distribution.map(({ star, count }) => (
               <div key={star} className="flex items-center gap-3">
-                <span className="data-value text-xs text-bordeaux-dim w-8 shrink-0">{star} ★</span>
+                <span className="data-value text-xs text-ink-dim w-8 shrink-0">{star} ★</span>
                 <div className="flex-1 h-2 rounded-full bg-powder-deep overflow-hidden">
                   <div
                     className="h-full bg-coral-light"
                     style={{ width: total > 0 ? `${(count / total) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="data-value text-xs text-bordeaux-dim w-6 text-right shrink-0">
+                <span className="data-value text-xs text-ink-dim w-6 text-right shrink-0">
                   {count}
                 </span>
               </div>
@@ -79,9 +79,9 @@ export function StaffRatingPanel({ staffId }: { staffId: string }) {
 
       <p className="section-label mb-4">Отзывы гостей о сотруднике</p>
       {loading ? (
-        <p className="text-bordeaux-dim text-sm">Загрузка отзывов…</p>
+        <p className="text-ink-dim text-sm">Загрузка отзывов…</p>
       ) : rated.length === 0 ? (
-        <p className="text-bordeaux-dim text-sm">Пока нет отзывов.</p>
+        <p className="text-ink-dim text-sm">Пока нет отзывов.</p>
       ) : (
         <div className="flex flex-col gap-4">
           {rated.map((record) => (
@@ -99,12 +99,12 @@ function ReviewItem({ record }: { record: TastingRecord }) {
   return (
     <div className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
       <div className="flex items-start justify-between gap-3 mb-1.5">
-        <p className="text-sm text-bordeaux font-medium leading-tight">{lot?.name ?? 'Кофе'}</p>
+        <p className="text-sm text-ink font-medium leading-tight">{lot?.name ?? 'Кофе'}</p>
         <StarRating value={record.baristaRating} label={`Оценка ${record.baristaRating} из 5`} />
       </div>
-      <p className="text-[11px] text-bordeaux-dim mb-1">👤 NoName · Анонимный гость</p>
-      <p className="text-xs text-bordeaux-dim mb-1">{record.baristaNote || 'Без комментария.'}</p>
-      <p className="text-[11px] text-bordeaux-dim mt-1">{formatDate(record.createdAt)}</p>
+      <p className="text-[11px] text-ink-dim mb-1">👤 NoName · Анонимный гость</p>
+      <p className="text-xs text-ink-dim mb-1">{record.baristaNote || 'Без комментария.'}</p>
+      <p className="text-[11px] text-ink-dim mt-1">{formatDate(record.createdAt)}</p>
     </div>
   );
 }

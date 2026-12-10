@@ -21,7 +21,7 @@ const PAGE_SIZE = 10;
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux focus:border-bordeaux';
+  'text-ink focus:border-coral-cta';
 
 // The full, paginated + filterable review archive behind "Посмотреть все
 // отзывы..." on the dashboard home (components/cafe/GuestFeedback.tsx,
@@ -134,7 +134,7 @@ export default function CafeAnalyticsPage() {
   return (
     <div>
       <p className="section-label mb-2">Отзывы гостей</p>
-      <h1 className="font-display text-2xl text-bordeaux mb-8">Лента и архив отзывов</h1>
+      <h1 className="font-display text-2xl text-ink mb-8">Лента и архив отзывов</h1>
 
       <GuestFeedback shopId={cafeId ?? ''} />
 
@@ -147,7 +147,7 @@ export default function CafeAnalyticsPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 rounded-md border border-powder-line bg-surface p-4">
         <div>
-          <label htmlFor="filter-barista" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="filter-barista" className="block text-xs text-ink-dim mb-1.5">
             Бариста
           </label>
           <select
@@ -165,7 +165,7 @@ export default function CafeAnalyticsPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="filter-lot" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="filter-lot" className="block text-xs text-ink-dim mb-1.5">
             Лот
           </label>
           <select
@@ -184,7 +184,7 @@ export default function CafeAnalyticsPage() {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="filter-from" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="filter-from" className="block text-xs text-ink-dim mb-1.5">
               С даты
             </label>
             <input
@@ -196,7 +196,7 @@ export default function CafeAnalyticsPage() {
             />
           </div>
           <div>
-            <label htmlFor="filter-to" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="filter-to" className="block text-xs text-ink-dim mb-1.5">
               По дату
             </label>
             <input
@@ -212,7 +212,7 @@ export default function CafeAnalyticsPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="sm:col-span-3 text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux self-start"
+            className="sm:col-span-3 text-xs text-ink-dim underline underline-offset-2 hover:text-ink self-start"
           >
             Сбросить фильтры
           </button>
@@ -220,14 +220,14 @@ export default function CafeAnalyticsPage() {
       </div>
 
       <div className="flex items-center justify-between gap-4 mb-4">
-        <p className="text-xs text-bordeaux-dim">
+        <p className="text-xs text-ink-dim">
           Найдено {filtered.length} {pluralizeReviews(filtered.length)}
         </p>
         <button
           type="button"
           onClick={handleExportCsv}
           disabled={filtered.length === 0}
-          className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux
+          className="text-xs text-ink underline underline-offset-2 hover:text-ink
                      disabled:opacity-40 disabled:pointer-events-none shrink-0"
         >
           ⬇ Экспорт CSV
@@ -235,9 +235,9 @@ export default function CafeAnalyticsPage() {
       </div>
 
       {recordsLoading ? (
-        <p className="text-sm text-bordeaux-dim">Загрузка отзывов…</p>
+        <p className="text-sm text-ink-dim">Загрузка отзывов…</p>
       ) : pageItems.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim">Ничего не найдено по этим фильтрам.</p>
+        <p className="text-sm text-ink-dim">Ничего не найдено по этим фильтрам.</p>
       ) : (
         <div className="flex flex-col gap-4 rounded-md border border-powder-line bg-surface p-5">
           {pageItems.map((record) =>
@@ -256,19 +256,19 @@ export default function CafeAnalyticsPage() {
             type="button"
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
             disabled={currentPage === 1}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink
                        disabled:opacity-30 disabled:pointer-events-none"
           >
             ← Назад
           </button>
-          <span className="data-value text-xs text-bordeaux-dim">
+          <span className="data-value text-xs text-ink-dim">
             Стр. {currentPage} из {totalPages}
           </span>
           <button
             type="button"
             onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={currentPage === totalPages}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink
                        disabled:opacity-30 disabled:pointer-events-none"
           >
             Вперёд →
@@ -287,7 +287,7 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
       aria-selected={active}
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-xs transition-colors
-                  ${active ? 'border-coral bg-coral-light/10 text-bordeaux font-medium' : 'border-powder-line text-bordeaux-dim'}`}
+                  ${active ? 'border-coral bg-coral-light/10 text-ink font-medium' : 'border-powder-line text-ink-dim'}`}
     >
       {label}
     </button>

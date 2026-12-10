@@ -68,23 +68,23 @@ export function PartnerAutocomplete({
   if (disabled) {
     return (
       <div>
-        <label className="block text-xs text-bordeaux-dim mb-1.5">{label}</label>
+        <label className="block text-xs text-ink-dim mb-1.5">{label}</label>
         <div className="w-full rounded-md border border-powder-line bg-powder px-4 py-3 text-sm flex items-center justify-between gap-2">
-          <span className="text-bordeaux">{selected?.name ?? emptyLabel}</span>
+          <span className="text-ink">{selected?.name ?? emptyLabel}</span>
           {selected && (
-            <span className="text-[10px] uppercase tracking-widest2 text-bordeaux shrink-0">
+            <span className="text-[10px] uppercase tracking-widest2 text-ink shrink-0">
               ✓ Аккредитован
             </span>
           )}
         </div>
-        {helperText && <p className="text-[11px] text-bordeaux-dim mt-1.5">{helperText}</p>}
+        {helperText && <p className="text-[11px] text-ink-dim mt-1.5">{helperText}</p>}
       </div>
     );
   }
 
   return (
     <div ref={containerRef} className="relative">
-      <label className="block text-xs text-bordeaux-dim mb-1.5">{label}</label>
+      <label className="block text-xs text-ink-dim mb-1.5">{label}</label>
 
       {selected && !open ? (
         <button
@@ -94,10 +94,10 @@ export function PartnerAutocomplete({
                      bg-coral-light/10 px-4 py-3 text-left"
         >
           <span>
-            <span className="block text-sm font-medium text-bordeaux">{selected.name}</span>
-            {selected.subtitle && <span className="block text-xs text-bordeaux-dim">{selected.subtitle}</span>}
+            <span className="block text-sm font-medium text-ink">{selected.name}</span>
+            {selected.subtitle && <span className="block text-xs text-ink-dim">{selected.subtitle}</span>}
           </span>
-          <span className="text-[10px] uppercase tracking-widest2 text-bordeaux shrink-0">
+          <span className="text-[10px] uppercase tracking-widest2 text-ink shrink-0">
             ✓ Изменить
           </span>
         </button>
@@ -109,7 +109,7 @@ export function PartnerAutocomplete({
           placeholder={emptyLabel}
           autoComplete="off"
           className="w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm
-                     text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux"
+                     text-ink placeholder:text-ink-dim focus:border-coral-cta"
         />
       )}
 
@@ -119,7 +119,7 @@ export function PartnerAutocomplete({
                      border-powder-line bg-surface shadow-lg"
         >
           {filtered.length === 0 ? (
-            <p className="px-4 py-3 text-xs text-bordeaux-dim">{noMatchLabel}</p>
+            <p className="px-4 py-3 text-xs text-ink-dim">{noMatchLabel}</p>
           ) : (
             filtered.map((option) => (
               <button
@@ -129,14 +129,14 @@ export function PartnerAutocomplete({
                 className={`w-full text-left px-4 py-3 text-sm transition-colors hover:bg-powder-deep
                             ${option.id === value ? 'bg-coral-light/10' : ''}`}
               >
-                <span className="block text-bordeaux font-medium">{option.name}</span>
-                {option.subtitle && <span className="block text-xs text-bordeaux-dim">{option.subtitle}</span>}
+                <span className="block text-ink font-medium">{option.name}</span>
+                {option.subtitle && <span className="block text-xs text-ink-dim">{option.subtitle}</span>}
               </button>
             ))
           )}
         </div>
       )}
-      {helperText && !open && <p className="text-[11px] text-bordeaux-dim mt-1.5">{helperText}</p>}
+      {helperText && !open && <p className="text-[11px] text-ink-dim mt-1.5">{helperText}</p>}
     </div>
   );
 }

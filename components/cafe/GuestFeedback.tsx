@@ -32,15 +32,15 @@ export function GuestFeedback({ shopId }: { shopId: string }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-md border border-powder-line bg-surface p-5">
           <div className="flex items-baseline justify-between mb-1">
-            <h3 className="font-body font-medium text-sm text-bordeaux">☕ Кофе и экстракция</h3>
+            <h3 className="font-body font-medium text-sm text-ink">☕ Кофе и экстракция</h3>
           </div>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-4">
+          <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-4">
             Видит кофейня и обжарщик
           </p>
           {loading ? (
-            <p className="text-sm text-bordeaux-dim mb-4">Загрузка отзывов…</p>
+            <p className="text-sm text-ink-dim mb-4">Загрузка отзывов…</p>
           ) : coffeeFeed.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim mb-4">Пока нет отзывов о кофе.</p>
+            <p className="text-sm text-ink-dim mb-4">Пока нет отзывов о кофе.</p>
           ) : (
             <div className="flex flex-col gap-4 mb-4">
               {coffeeFeed.map((record) => (
@@ -50,7 +50,7 @@ export function GuestFeedback({ shopId }: { shopId: string }) {
           )}
           <Link
             href="/dashboard/cafe/analytics?tab=coffee"
-            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-xs text-ink underline underline-offset-2 hover:text-ink"
           >
             Посмотреть все отзывы о кофе →
           </Link>
@@ -58,15 +58,15 @@ export function GuestFeedback({ shopId }: { shopId: string }) {
 
         <div className="rounded-md border border-powder-line bg-surface p-5">
           <div className="flex items-baseline justify-between mb-1">
-            <h3 className="font-body font-medium text-sm text-bordeaux">👤 Сервис и внешний вид</h3>
+            <h3 className="font-body font-medium text-sm text-ink">👤 Сервис и внешний вид</h3>
           </div>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux mb-4">
+          <p className="text-[11px] uppercase tracking-widest2 text-ink mb-4">
             Видно только бариста и кофейне — обжарщику недоступно
           </p>
           {loading ? (
-            <p className="text-sm text-bordeaux-dim mb-4">Загрузка отзывов…</p>
+            <p className="text-sm text-ink-dim mb-4">Загрузка отзывов…</p>
           ) : staffFeed.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim mb-4">Пока нет отзывов о сервисе.</p>
+            <p className="text-sm text-ink-dim mb-4">Пока нет отзывов о сервисе.</p>
           ) : (
             <div className="flex flex-col gap-4 mb-4">
               {staffFeed.map((record) => (
@@ -76,7 +76,7 @@ export function GuestFeedback({ shopId }: { shopId: string }) {
           )}
           <Link
             href="/dashboard/cafe/analytics?tab=service"
-            className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-xs text-ink underline underline-offset-2 hover:text-ink"
           >
             Посмотреть все отзывы о сервисе →
           </Link>

@@ -17,11 +17,11 @@ import { fetchPartnerProfile, savePartnerProfile } from '@/lib/data/partnerProfi
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-powder px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 const buttonClasses =
-  'inline-flex items-center justify-center rounded-md bg-bordeaux text-surface font-body ' +
-  'font-medium text-sm px-4 py-2.5 hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none';
+  'inline-flex items-center justify-center rounded-md bg-coral-cta text-surface font-body ' +
+  'font-medium text-sm px-4 py-2.5 hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none';
 
 interface Props {
   kind: PartnerProfileKindDb;
@@ -100,7 +100,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
   }
 
   if (!loaded) {
-    return <p className="text-sm text-bordeaux-dim">Загрузка карточки…</p>;
+    return <p className="text-sm text-ink-dim">Загрузка карточки…</p>;
   }
 
   // Ошибка чтения БЕЗ закэшированной строки: не показываем форму вообще —
@@ -117,7 +117,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
             setLoaded(false);
             void reload();
           }}
-          className="inline-flex w-fit items-center justify-center rounded-md border border-powder-line text-bordeaux text-xs px-3 py-2 hover:border-coral transition-colors"
+          className="inline-flex w-fit items-center justify-center rounded-md border border-powder-line text-ink text-xs px-3 py-2 hover:border-coral transition-colors"
         >
           Попробовать снова
         </button>
@@ -135,11 +135,11 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
       {/* Плашка заполненности: считается на клиенте из того же набора
           обязательных полей, что и статусы реестра админа. */}
       {completion.status === 'filled' ? (
-        <p className="rounded-md border border-coral bg-coral-light/10 px-4 py-3 text-sm text-bordeaux">
+        <p className="rounded-md border border-coral bg-coral-light/10 px-4 py-3 text-sm text-ink">
           Карточка заполнена.
         </p>
       ) : (
-        <p className="rounded-md border border-powder-line bg-surface px-4 py-3 text-sm text-bordeaux">
+        <p className="rounded-md border border-powder-line bg-surface px-4 py-3 text-sm text-ink">
           Заполните карточку — осталось {completion.missingCount}{' '}
           {plural(completion.missingCount, 'обязательное поле', 'обязательных поля', 'обязательных полей')}.
         </p>
@@ -147,7 +147,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="block">
-          <span className="block text-xs text-bordeaux-dim mb-1">Организационно-правовая форма</span>
+          <span className="block text-xs text-ink-dim mb-1">Организационно-правовая форма</span>
           <select
             value={values.legal_form}
             onChange={(e) => setField('legal_form', e.target.value as '' | PartnerLegalForm)}
@@ -174,7 +174,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
       </div>
 
       {allowOwnFlag && (
-        <label className="flex items-center gap-2 text-sm text-bordeaux">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
             checked={isOwn}
@@ -204,7 +204,7 @@ export function PartnerProfileManager({ kind, partnerRef, allowOwnFlag = false }
       </div>
 
       {row && (
-        <p className="text-[11px] text-bordeaux-dim">
+        <p className="text-[11px] text-ink-dim">
           Обновлено: {new Date(row.updated_at).toLocaleString('ru-RU')}
         </p>
       )}
@@ -229,7 +229,7 @@ function Field({
 }) {
   return (
     <label className={`block ${wide ? 'sm:col-span-2' : ''}`}>
-      <span className="block text-xs text-bordeaux-dim mb-1">{label}</span>
+      <span className="block text-xs text-ink-dim mb-1">{label}</span>
       <input
         value={value}
         inputMode={digits ? 'numeric' : undefined}

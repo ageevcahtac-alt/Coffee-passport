@@ -39,18 +39,18 @@ export function PossibleInfluences() {
         type="button"
         onClick={() => setExpanded((value) => !value)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between text-left text-xs text-bordeaux-dim hover:text-bordeaux transition-colors"
+        className="flex w-full items-center justify-between text-left text-xs text-ink-dim hover:text-ink transition-colors"
       >
         <span>Почему восприятие могло отличаться?</span>
-        <span aria-hidden="true" className="text-bordeaux-mute">
+        <span aria-hidden="true" className="text-ink-mute">
           {expanded ? '−' : '+'}
         </span>
       </button>
       {expanded && (
-        <div className="mt-3 text-xs text-bordeaux-dim leading-relaxed">
+        <div className="mt-3 text-xs text-ink-dim leading-relaxed">
           <p className="mb-2">На восприятие могли повлиять:</p>
-          <p className="text-bordeaux">{POSSIBLE_FACTORS.join(' · ')}</p>
-          <p className="mt-2 text-bordeaux-dim">
+          <p className="text-ink">{POSSIBLE_FACTORS.join(' · ')}</p>
+          <p className="mt-2 text-ink-dim">
             Это не объяснение того, что произошло именно с вами — просто список того, что вообще
             способно повлиять на вкус в чашке.
           </p>

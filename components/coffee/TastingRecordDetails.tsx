@@ -34,17 +34,17 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
     <div className="flex flex-col gap-6">
       <div>
         {drinkLabel && (
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux mb-1.5">{drinkLabel}</p>
+          <p className="text-xs uppercase tracking-widest2 text-ink mb-1.5">{drinkLabel}</p>
         )}
-        <p className="text-sm text-bordeaux mb-1">
+        <p className="text-sm text-ink mb-1">
           {shop?.name ?? record.coffeeShopId}
           {shop?.city ? ` · ${shop.city}` : ''}
         </p>
-        <p className="text-xs text-bordeaux-dim">
+        <p className="text-xs text-ink-dim">
           Попробовано {formatTastingDate(record.createdAt)}
           {brewingMethod ? ` · ${brewingMethod.label}` : ''}
         </p>
-        {milkLabel && <p className="text-xs text-bordeaux-dim mt-1">Молоко: {milkLabel}</p>}
+        {milkLabel && <p className="text-xs text-ink-dim mt-1">Молоко: {milkLabel}</p>}
       </div>
 
       <div>
@@ -85,7 +85,7 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
       {bodyTextureLabel && (
         <div>
           <p className="section-label mb-2">Текстура тела</p>
-          <p className="text-sm text-bordeaux">{bodyTextureLabel}</p>
+          <p className="text-sm text-ink">{bodyTextureLabel}</p>
         </div>
       )}
 
@@ -97,9 +97,9 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
               const tag = SENSORY_TAGS.find((candidate) => candidate.id === tagId);
               const subs = record.subDescriptors[tagId];
               return (
-                <li key={tagId} className="text-sm text-bordeaux">
+                <li key={tagId} className="text-sm text-ink">
                   {tag?.label ?? tagId}
-                  {subs && subs.length > 0 && <span className="text-bordeaux-dim"> ({subs.join(', ')})</span>}
+                  {subs && subs.length > 0 && <span className="text-ink-dim"> ({subs.join(', ')})</span>}
                 </li>
               );
             })}
@@ -116,7 +116,7 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
               return (
                 <li
                   key={defectId}
-                  className="rounded-full border border-bordeaux bg-powder-line px-3 py-1.5 text-xs text-bordeaux"
+                  className="rounded-full border border-coral-cta bg-coral-light/40 px-3 py-1.5 text-xs text-ink"
                 >
                   {defect?.label ?? defectId}
                 </li>
@@ -129,27 +129,27 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
       {record.liked && (
         <div>
           <p className="section-label mb-2">Понравилось</p>
-          <p className="text-sm text-bordeaux">{record.liked}</p>
+          <p className="text-sm text-ink">{record.liked}</p>
         </div>
       )}
 
       {record.disliked && (
         <div>
           <p className="section-label mb-2">Не понравилось</p>
-          <p className="text-sm text-bordeaux">{record.disliked}</p>
+          <p className="text-sm text-ink">{record.disliked}</p>
         </div>
       )}
 
       {record.note && (
         <div>
           <p className="section-label mb-2">Заметки</p>
-          <p className="text-sm text-bordeaux">{record.note}</p>
+          <p className="text-sm text-ink">{record.note}</p>
         </div>
       )}
 
       <div>
         <p className="section-label mb-3">Бариста</p>
-        <p className="text-sm text-bordeaux mb-2">{barista?.name ?? 'Не указан'}</p>
+        <p className="text-sm text-ink mb-2">{barista?.name ?? 'Не указан'}</p>
         {record.baristaRating > 0 && (
           <div className="mb-2">
             <StarRating
@@ -158,7 +158,7 @@ export function TastingRecordDetails({ record }: { record: TastingRecord }) {
             />
           </div>
         )}
-        {record.baristaNote && <p className="text-sm text-bordeaux">{record.baristaNote}</p>}
+        {record.baristaNote && <p className="text-sm text-ink">{record.baristaNote}</p>}
       </div>
 
       <BaristaRecipeDisclosure

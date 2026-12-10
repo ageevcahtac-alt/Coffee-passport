@@ -5,7 +5,7 @@ import type { Consumption } from '@/lib/types/loyalty';
 // «что записала лояльность» с отчётами кассы вручную.
 export function ShopLoyaltyAnalytics({ consumptions }: { consumptions: Consumption[] }) {
   if (consumptions.length === 0) {
-    return <p className="text-sm text-bordeaux-dim">Чеков пока не было.</p>;
+    return <p className="text-sm text-ink-dim">Чеков пока не было.</p>;
   }
 
   const totalGross = consumptions.reduce((sum, c) => sum + c.grossAmount, 0);
@@ -18,23 +18,23 @@ export function ShopLoyaltyAnalytics({ consumptions }: { consumptions: Consumpti
     <div>
       <div className="grid grid-cols-3 gap-3 mb-5">
         <div className="rounded-md border border-powder-line bg-powder p-3">
-          <p className="text-[11px] text-bordeaux-dim mb-1">Оборот по чекам</p>
-          <p className="data-value text-lg text-bordeaux">{totalGross.toLocaleString('ru-RU')} ₽</p>
+          <p className="text-[11px] text-ink-dim mb-1">Оборот по чекам</p>
+          <p className="data-value text-lg text-ink">{totalGross.toLocaleString('ru-RU')} ₽</p>
         </div>
-        <div className="rounded-md border border-powder-line bg-powder p-3">
-          <p className="text-[11px] text-bordeaux-dim mb-1">Кэшбэк начислено</p>
-          <p className="data-value text-lg text-bordeaux">{totalEarned.toLocaleString('ru-RU')} 🫘</p>
+        <div className="rounded-md bg-lemon p-3">
+          <p className="text-[11px] text-lemon-ink mb-1">Кэшбэк начислено</p>
+          <p className="data-value text-lg text-lemon-ink">{totalEarned.toLocaleString('ru-RU')} 🫘</p>
         </div>
-        <div className="rounded-md border border-powder-line bg-powder p-3">
-          <p className="text-[11px] text-bordeaux-dim mb-1">Зёрен списано</p>
-          <p className="data-value text-lg text-bordeaux">{totalRedeemed.toLocaleString('ru-RU')} 🫘</p>
+        <div className="rounded-md bg-lemon p-3">
+          <p className="text-[11px] text-lemon-ink mb-1">Зёрен списано</p>
+          <p className="data-value text-lg text-lemon-ink">{totalRedeemed.toLocaleString('ru-RU')} 🫘</p>
         </div>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="text-bordeaux-dim text-xs text-left">
+            <tr className="text-ink-dim text-xs text-left">
               <th className="font-normal pb-2 pr-4">Дата</th>
               <th className="font-normal pb-2 pr-4">Чек</th>
               <th className="font-normal pb-2 pr-4">Оплата</th>
@@ -45,11 +45,11 @@ export function ShopLoyaltyAnalytics({ consumptions }: { consumptions: Consumpti
           <tbody>
             {consumptions.map((c) => (
               <tr key={c.id} className="border-t border-powder-line">
-                <td className="py-2.5 pr-4 text-xs text-bordeaux-dim">
+                <td className="py-2.5 pr-4 text-xs text-ink-dim">
                   {new Date(c.createdAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}
                 </td>
-                <td className="py-2.5 pr-4 data-value text-bordeaux">{c.grossAmount.toLocaleString('ru-RU')} ₽</td>
-                <td className="py-2.5 pr-4 text-bordeaux-dim text-xs">
+                <td className="py-2.5 pr-4 data-value text-ink">{c.grossAmount.toLocaleString('ru-RU')} ₽</td>
+                <td className="py-2.5 pr-4 text-ink-dim text-xs">
                   {[
                     c.cashAmount > 0 ? `${c.cashAmount.toLocaleString('ru-RU')} ₽ нал` : null,
                     c.cardAmount > 0 ? `${c.cardAmount.toLocaleString('ru-RU')} ₽ карта` : null,
@@ -59,7 +59,7 @@ export function ShopLoyaltyAnalytics({ consumptions }: { consumptions: Consumpti
                 <td className="py-2.5 pr-4 data-value text-pistachio-deep">
                   {c.beansEarned > 0 ? `+${c.beansEarned}` : '—'}
                 </td>
-                <td className="py-2.5 data-value text-bordeaux">
+                <td className="py-2.5 data-value text-ink">
                   {c.welcomeGranted > 0 ? `+${c.welcomeGranted} 👋` : '—'}
                 </td>
               </tr>
@@ -68,7 +68,7 @@ export function ShopLoyaltyAnalytics({ consumptions }: { consumptions: Consumpti
         </table>
       </div>
       {(totalCard > 0 || totalWelcome > 0) && (
-        <p className="text-[11px] text-bordeaux-dim mt-3">
+        <p className="text-[11px] text-ink-dim mt-3">
           {totalCard > 0 && `С карт оплачено ${totalCard.toLocaleString('ru-RU')} ₽.`}{' '}
           {totalWelcome > 0 && `Приветственных начислено ${totalWelcome.toLocaleString('ru-RU')} зёрен.`}
         </p>

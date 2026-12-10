@@ -181,8 +181,8 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
   if (!roaster) {
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-bordeaux mb-2">Обжарщик не настроен</h1>
-        <p className="text-bordeaux-dim text-sm">
+        <h1 className="font-display text-2xl text-ink mb-2">Обжарщик не настроен</h1>
+        <p className="text-ink-dim text-sm">
           Для вашего аккаунта не найден профиль обжарщика. Обратитесь к администратору.
         </p>
       </main>
@@ -193,8 +193,8 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
     if (!mounted) return null;
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-bordeaux mb-2">Лот не найден</h1>
-        <p className="text-bordeaux-dim text-sm">Возможно, он был удалён или ссылка неверна.</p>
+        <h1 className="font-display text-2xl text-ink mb-2">Лот не найден</h1>
+        <p className="text-ink-dim text-sm">Возможно, он был удалён или ссылка неверна.</p>
       </main>
     );
   }
@@ -202,10 +202,10 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
           {roaster.name}
         </p>
-        <h1 className="font-display text-2xl text-bordeaux mb-8">Редактировать лот</h1>
+        <h1 className="font-display text-2xl text-ink mb-8">Редактировать лот</h1>
 
         <div className="mb-8">
           <CanonicalLotChain key={chainRefreshKey} publicId={lot.id} />
@@ -239,16 +239,16 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
           ) : (
             <>
               {roastProfiles.length === 0 ? (
-                <p className="text-sm text-bordeaux-dim mb-4">Профиль обжарки ещё не опубликован.</p>
+                <p className="text-sm text-ink-dim mb-4">Профиль обжарки ещё не опубликован.</p>
               ) : (
                 <div className="flex flex-col gap-2 mb-4">
                   {roastProfiles.map((profile) => (
                     <div key={profile.id} className="rounded-md border border-powder-line bg-surface p-4 flex items-center justify-between gap-4">
-                      <p className="text-sm text-bordeaux">
+                      <p className="text-sm text-ink">
                         {profile.machineModel || 'Без машины'} · Charge {profile.chargeTemp}°C → Drop {profile.dropTemp}°C
                       </p>
                       <button type="button" onClick={() => setEditingProfile(profile)}
-                        className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux shrink-0">
+                        className="text-sm text-ink underline underline-offset-2 hover:text-ink shrink-0">
                         Редактировать
                       </button>
                     </div>
@@ -256,7 +256,7 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
                 </div>
               )}
               <button type="button" onClick={() => setEditingProfile(null)}
-                className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+                className="text-sm text-ink underline underline-offset-2 hover:text-ink">
                 + Добавить профиль обжарки
               </button>
             </>
@@ -278,21 +278,21 @@ export default function EditLotPage({ params }: { params: { lotId: string } }) {
           ) : (
             <>
               {benchmarkRecipes.length === 0 ? (
-                <p className="text-sm text-bordeaux-dim mb-4">Рецепты-бенчмарки ещё не опубликованы.</p>
+                <p className="text-sm text-ink-dim mb-4">Рецепты-бенчмарки ещё не опубликованы.</p>
               ) : (
                 <div className="flex flex-col gap-2 mb-4">
                   {benchmarkRecipes.map((recipe) => {
                     const methodLabel = BREWING_METHODS.find((method) => method.id === recipe.brewingMethodId)?.label ?? recipe.brewingMethodId;
                     return (
                       <div key={recipe.id} className="rounded-md border border-powder-line bg-surface p-4">
-                        <p className="text-sm text-bordeaux">{methodLabel} · {recipe.doseG}г → {recipe.yieldG}г</p>
+                        <p className="text-sm text-ink">{methodLabel} · {recipe.doseG}г → {recipe.yieldG}г</p>
                       </div>
                     );
                   })}
                 </div>
               )}
               <button type="button" onClick={() => setAddingRecipe(true)}
-                className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+                className="text-sm text-ink underline underline-offset-2 hover:text-ink">
                 + Добавить рецепт под другой метод
               </button>
             </>

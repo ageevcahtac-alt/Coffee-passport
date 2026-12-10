@@ -57,7 +57,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
             aria-selected={i === index}
             onClick={() => goTo(i)}
             className={`flex-1 rounded px-2 py-2 text-xs font-medium transition-colors ${
-              i === index ? 'bg-bordeaux text-surface' : 'text-bordeaux-dim hover:text-bordeaux'
+              i === index ? 'bg-coral-cta text-surface' : 'text-ink-dim hover:text-ink'
             }`}
           >
             {panel.label}
@@ -87,7 +87,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
           aria-label="Предыдущий профиль"
-          className="text-bordeaux-dim text-lg leading-none px-1 hover:text-bordeaux
+          className="text-ink-dim text-lg leading-none px-1 hover:text-ink
                      disabled:opacity-30 disabled:pointer-events-none"
         >
           ‹
@@ -101,7 +101,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
               aria-label={`Показать: ${panel.label}`}
               aria-current={i === index}
               className={`w-2 h-2 rounded-full transition-colors ${
-                i === index ? 'bg-coral-deep' : 'bg-powder-line'
+                i === index ? 'bg-coral-cta' : 'bg-powder-line'
               }`}
             />
           ))}
@@ -111,7 +111,7 @@ export function ProfileCompareCarousel({ panels }: { panels: ComparePanel[] }) {
           onClick={() => goTo(index + 1)}
           disabled={index === panels.length - 1}
           aria-label="Следующий профиль"
-          className="text-bordeaux-dim text-lg leading-none px-1 hover:text-bordeaux
+          className="text-ink-dim text-lg leading-none px-1 hover:text-ink
                      disabled:opacity-30 disabled:pointer-events-none"
         >
           ›

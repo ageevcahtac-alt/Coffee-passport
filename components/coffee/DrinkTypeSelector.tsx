@@ -10,7 +10,7 @@ import { MilkBaseSelector } from './MilkBaseSelector';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Level 1 (drink category) + Level 2 (specific drink / brew method, plus the
 // milk decision tree for milk-based drinks) of the guest's pre-tasting
@@ -77,15 +77,15 @@ export function DrinkTypeSelector({
                   aria-pressed={active}
                   className={`rounded-full border px-3.5 py-2 text-sm transition-colors
                               ${active
-                                ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                                : 'border-powder-line bg-powder text-bordeaux-dim'}`}
+                                ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                                : 'border-powder-line bg-powder text-ink-dim'}`}
                 >
                   {type.label}
                 </button>
               );
             })}
           </div>
-          {selectedType?.hint && <p className="text-xs text-bordeaux-dim mt-2">{selectedType.hint}</p>}
+          {selectedType?.hint && <p className="text-xs text-ink-dim mt-2">{selectedType.hint}</p>}
           {value.drinkType === 'custom' && (
             <input
               type="text"
@@ -118,8 +118,8 @@ function CategoryCard({ label, checked, onClick }: { label: string; checked: boo
       aria-pressed={checked}
       className={`flex items-center rounded-md border px-4 py-4 text-sm text-left transition-colors
                   ${checked
-                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                    : 'border-powder-line bg-surface text-bordeaux'}`}
+                    ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                    : 'border-powder-line bg-surface text-ink'}`}
     >
       {label}
     </button>

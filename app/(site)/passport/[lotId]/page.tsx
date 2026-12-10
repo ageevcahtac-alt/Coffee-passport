@@ -340,8 +340,8 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     if (!mounted || !lotsSynced) return null;
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-bordeaux mb-2">Лот не найден</h1>
-        <p className="text-bordeaux-dim text-sm">Проверьте ссылку или отсканируйте другой QR-код.</p>
+        <h1 className="font-display text-2xl text-ink mb-2">Лот не найден</h1>
+        <p className="text-ink-dim text-sm">Проверьте ссылку или отсканируйте другой QR-код.</p>
       </main>
     );
   }
@@ -357,7 +357,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     return (
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full mb-6 rounded-md border border-dashed border-coral bg-coral-light px-4 py-3">
-          <p className="text-xs text-bordeaux">
+          <p className="text-xs text-ink">
             Режим предпросмотра — так карточку лота увидит гость после дегустации. Раздел «Ваша дегустация» и
             профиль фермера здесь не показываются.
           </p>
@@ -402,32 +402,32 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     return (
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full">
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">{roaster.name}</p>
-          <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-3">{lot.name}</h1>
-          <p className="text-sm text-bordeaux-dim mb-8">Где вы сейчас?</p>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">{roaster.name}</p>
+          <h1 className="font-display text-3xl leading-[1.1] text-ink mb-3">{lot.name}</h1>
+          <p className="text-sm text-ink-dim mb-8">Где вы сейчас?</p>
           <div className="flex flex-col gap-3">
             <button
               type="button"
               onClick={() => setEntry('cafe')}
-              className="w-full text-left rounded-md bg-bordeaux text-surface px-5 py-5
-                         hover:bg-bordeaux-deep transition-colors"
+              className="w-full text-left rounded-md bg-coral-cta text-surface px-5 py-5
+                         hover:bg-coral-cta-hover transition-colors"
             >
               <span className="flex items-center gap-2 font-body font-medium text-base">
-                <LockIcon className="w-4 h-4 text-bordeaux" />
+                <LockIcon className="w-4 h-4 text-surface" />
                 Я в кофейне — пройти слепой каппинг
               </span>
-              <span className="block text-xs text-powder-deep mt-1.5 leading-relaxed">
+              <span className="block text-xs text-surface mt-1.5 leading-relaxed">
                 Сначала ваша оценка, потом профиль обжарщика и сравнение.
               </span>
             </button>
             <button
               type="button"
               onClick={() => setEntry('shop')}
-              className="w-full text-left rounded-md border border-powder-line bg-surface text-bordeaux px-5 py-5
+              className="w-full text-left rounded-md border border-powder-line bg-surface text-ink px-5 py-5
                          hover:bg-powder-deep transition-colors"
             >
               <span className="block font-body font-medium text-base">Я в магазине — узнать о лоте</span>
-              <span className="block text-xs text-bordeaux-dim mt-1.5 leading-relaxed">
+              <span className="block text-xs text-ink-dim mt-1.5 leading-relaxed">
                 Ферма, описание и вкусовой профиль от обжарщика. Каппинг можно пройти позже.
               </span>
             </button>
@@ -467,20 +467,20 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
         <div className="max-w-md mx-auto w-full mt-10 rounded-md border border-powder-line bg-surface p-5">
           <p className="section-label mb-3">Каппинг</p>
           {canonicalStatus === 'draft' ? (
-            <p className="text-sm text-bordeaux-dim">
+            <p className="text-sm text-ink-dim">
               Обжарщик ещё готовит паспорт этого лота — каппинг откроется позже.
             </p>
           ) : (
             <>
-              <p className="text-sm text-bordeaux mb-4 leading-relaxed">
+              <p className="text-sm text-ink mb-4 leading-relaxed">
                 Заварили этот кофе? Оцените его — оценка сохранится с пометкой, что профиль вы видели до
                 дегустации.
               </p>
               <Link
                 href={`/passport/${lot.id}/taste`}
-                className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+                className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                            text-surface font-body font-medium text-sm px-6 py-4
-                           hover:bg-bordeaux-deep transition-colors"
+                           hover:bg-coral-cta-hover transition-colors"
               >
                 Пройти каппинг
               </Link>
@@ -492,7 +492,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
           <button
             type="button"
             onClick={() => setEntry(null)}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Назад к выбору
           </button>
@@ -505,10 +505,10 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     return (
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full">
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
             {roaster.name}
           </p>
-          <h1 className="font-display text-2xl text-bordeaux mb-8">
+          <h1 className="font-display text-2xl text-ink mb-8">
             Где вы пробуете этот лот сегодня?
           </h1>
           <LocationStep
@@ -552,11 +552,11 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
       return (
         <main className="min-h-dvh flex flex-col px-6 py-16">
           <div className="max-w-md mx-auto w-full">
-            <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
               {roaster.name} · {shop?.name ?? selectedShopId}
             </p>
-            <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-8">{lot.name}</h1>
-            <p className="rounded-md border border-dashed border-bordeaux-mute bg-surface p-4 text-sm text-bordeaux-dim">
+            <h1 className="font-display text-3xl leading-[1.1] text-ink mb-8">{lot.name}</h1>
+            <p className="rounded-md border border-dashed border-ink-mute bg-surface p-4 text-sm text-ink-dim">
               Обжарщик ещё готовит паспорт этого лота — попробуйте отсканировать QR-код позже.
             </p>
           </div>
@@ -567,10 +567,10 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     return (
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full">
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
             {roaster.name} · {shop?.name ?? selectedShopId}
           </p>
-          <h1 className="font-display text-3xl leading-[1.1] text-bordeaux mb-8">{lot.name}</h1>
+          <h1 className="font-display text-3xl leading-[1.1] text-ink mb-8">{lot.name}</h1>
           <BlindTastingLock
             lot={displayLot}
             onStartTasting={() => {
@@ -587,7 +587,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     <main className="min-h-dvh flex flex-col px-6 py-16">
       {justRevealed && (
         <div className="reveal-pop text-center mb-8">
-          <LockIcon open className="w-10 h-10 mx-auto text-bordeaux" />
+          <LockIcon open className="w-10 h-10 mx-auto text-ink" />
           <p className="section-label justify-center mt-3">Профиль обжарщика открыт</p>
         </div>
       )}
@@ -629,11 +629,11 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
 
       <div className="max-w-md mx-auto w-full mt-6 rounded-md border border-powder-line bg-surface p-5">
         <p className="section-label mb-3">Ваша дегустация</p>
-        <p className="text-sm text-bordeaux">
+        <p className="text-sm text-ink">
           {shop?.name ?? selectedShopId}
           {shop?.city ? ` · ${shop.city}` : ''}
         </p>
-        <p className="text-xs text-bordeaux-dim mt-1">
+        <p className="text-xs text-ink-dim mt-1">
           {BREWING_METHODS.find((method) => method.id === latestTasting.brewingMethod)?.label ?? 'Способ не указан'}
           {' · '}
           Сохранённая карточка этого лота в этой кофейне
@@ -687,18 +687,18 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
       </div>
 
       <div className="max-w-md mx-auto w-full mt-8 text-center">
-        <p className="text-xs text-bordeaux-dim mb-3">Хотите попробовать этот лот ещё раз?</p>
+        <p className="text-xs text-ink-dim mb-3">Хотите попробовать этот лот ещё раз?</p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <button
             type="button"
             onClick={() => setSelectedShopId(null)}
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Выбрать кофейню заново
           </button>
           <Link
             href="/journey"
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Моё кофейное путешествие
           </Link>

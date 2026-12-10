@@ -11,8 +11,8 @@ export function FlavorMeter({ label, value }: { label: string; value: number }) 
   return (
     <div>
       <div className="flex items-baseline justify-between mb-1.5">
-        <span className="text-xs text-bordeaux-dim">{label}</span>
-        <span className="data-value text-xs text-bordeaux">{clamped}/5</span>
+        <span className="text-xs text-ink-dim">{label}</span>
+        <span className="data-value text-xs text-ink">{clamped}/5</span>
       </div>
       <div
         role="meter"
@@ -23,7 +23,7 @@ export function FlavorMeter({ label, value }: { label: string; value: number }) 
         className="h-2 rounded-full bg-coral/25"
       >
         <div
-          className="h-2 rounded-full bg-coral-deep"
+          className="h-2 rounded-full bg-coral-cta"
           style={{ width: `${(clamped / 5) * 100}%` }}
         />
       </div>
@@ -38,15 +38,15 @@ export function ProducerRoasterCard({ lot }: { lot: Lot }) {
     <div className="rounded-md border border-powder-line bg-surface p-5">
       <div className="flex flex-wrap items-center gap-2 mb-5">
         <span
-          className="rounded-full border border-coral text-bordeaux text-[11px]
+          className="rounded-full border border-coral text-ink text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
         </span>
-        <span className="data-value rounded-full bg-powder text-bordeaux text-[11px] px-2.5 py-1">
+        <span className="data-value rounded-full bg-powder text-ink text-[11px] px-2.5 py-1">
           Q {lot.qGrade.toFixed(1)}
         </span>
-        <span className="data-value rounded-full bg-powder text-bordeaux text-[11px] px-2.5 py-1">
+        <span className="data-value rounded-full bg-powder text-ink text-[11px] px-2.5 py-1">
           {lot.cropYear}
         </span>
       </div>
@@ -54,24 +54,24 @@ export function ProducerRoasterCard({ lot }: { lot: Lot }) {
       <p className="section-label mb-3">Происхождение</p>
       <dl className="grid gap-2.5 mb-6 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-bordeaux-dim shrink-0">Фермер</dt>
-          <dd className="text-bordeaux text-right">{producer.farmerName}</dd>
+          <dt className="text-ink-dim shrink-0">Фермер</dt>
+          <dd className="text-ink text-right">{producer.farmerName}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-bordeaux-dim shrink-0">Ферма</dt>
-          <dd className="text-bordeaux text-right">{producer.farmName}</dd>
+          <dt className="text-ink-dim shrink-0">Ферма</dt>
+          <dd className="text-ink text-right">{producer.farmName}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-bordeaux-dim shrink-0">Регион</dt>
-          <dd className="text-bordeaux text-right">{lot.region}</dd>
+          <dt className="text-ink-dim shrink-0">Регион</dt>
+          <dd className="text-ink text-right">{lot.region}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-bordeaux-dim shrink-0">Высота</dt>
-          <dd className="data-value text-bordeaux text-right">{producer.altitude}</dd>
+          <dt className="text-ink-dim shrink-0">Высота</dt>
+          <dd className="data-value text-ink text-right">{producer.altitude}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-bordeaux-dim shrink-0">Обработка</dt>
-          <dd className="text-bordeaux text-right">{lot.process}</dd>
+          <dt className="text-ink-dim shrink-0">Обработка</dt>
+          <dd className="text-ink text-right">{lot.process}</dd>
         </div>
       </dl>
 
@@ -84,7 +84,7 @@ export function ProducerRoasterCard({ lot }: { lot: Lot }) {
       </div>
 
       <p className="section-label mb-3">История</p>
-      <p className="text-sm text-bordeaux leading-relaxed">{producer.story}</p>
+      <p className="text-sm text-ink leading-relaxed">{producer.story}</p>
     </div>
   );
 }

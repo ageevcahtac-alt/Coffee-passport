@@ -12,14 +12,14 @@ export function BaristaProfileCard({ barista }: { barista: Barista }) {
   const hasFavorite = Boolean(barista.favoriteOrigin || methodLabel);
 
   return (
-    <div className="flex items-center gap-3 rounded-md border border-powder-line bg-surface px-4 py-3 text-left">
+    <div className="flex items-center gap-3 rounded-md border border-pistachio/70 bg-pistachio-light/50 px-4 py-3 text-left">
       <BaristaAvatar barista={barista} />
       <div className="min-w-0">
-        <p className="text-sm text-bordeaux">
+        <p className="text-sm text-ink">
           Напиток приготовил(а) <strong className="font-medium">{barista.name}</strong>
         </p>
         {hasFavorite && (
-          <p className="text-xs text-bordeaux-dim mt-0.5">
+          <p className="text-xs text-ink-dim mt-0.5">
             Любимый кофе бариста: {[barista.favoriteOrigin, methodLabel ? `в ${methodLabel}` : ''].filter(Boolean).join(' ')}
           </p>
         )}
@@ -44,7 +44,7 @@ export function BaristaAvatar({ barista }: { barista: Barista }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bordeaux text-surface font-display text-sm"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-turquoise bg-turquoise-soft text-ink font-display text-sm"
     >
       {barista.name.trim().charAt(0).toUpperCase() || '?'}
     </span>

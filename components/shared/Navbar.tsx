@@ -64,14 +64,14 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
     // Высота выросла — осознанно; scroll-padding-top в globals.css
     // синхронизирован под двухрядную высоту.
     <header className="sticky top-0 z-40 bg-surface px-3 sm:px-6 py-2.5 md:py-4
-                       border-b border-powder-line shadow-[0_1px_4px_rgba(114,47,55,0.08)]">
+                       border-b border-powder-line shadow-[0_1px_4px_rgba(110,95,84,0.08)]">
       {/* Ряд 1: min-gap между кластерами задан структурно (gap-4), а не
           подгонкой — justify-between добавляет свободное место сверх него. */}
       <div className="flex items-center justify-between gap-4 md:gap-3">
         <div className="flex items-center gap-4 md:gap-3 min-w-0">
           <Link
             href="/"
-            className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body shrink-0 leading-[1.35]"
+            className="text-xs uppercase tracking-widest2 text-ink-dim font-body shrink-0 leading-[1.35]"
           >
             Coffee
             <br />
@@ -86,7 +86,7 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             target="_blank"
             rel="noopener noreferrer"
             className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5
-                       text-[11px] sm:text-xs font-body font-medium text-bordeaux whitespace-nowrap"
+                       text-[11px] sm:text-xs font-body font-medium text-surface whitespace-nowrap"
           >
             🛍 Купить зерно домой
           </a>
@@ -116,9 +116,9 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             className="flex flex-col justify-center gap-1.5 w-9 h-9 items-center rounded-md
                        hover:bg-powder-deep transition-colors"
           >
-            <span className="block w-5 h-px bg-bordeaux" />
-            <span className="block w-5 h-px bg-bordeaux" />
-            <span className="block w-5 h-px bg-bordeaux" />
+            <span className="block w-5 h-px bg-ink" />
+            <span className="block w-5 h-px bg-ink" />
+            <span className="block w-5 h-px bg-ink" />
           </button>
         </div>
       </div>
@@ -147,15 +147,15 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             aria-label="Меню"
             className="absolute right-2 sm:right-4 top-full mt-1 z-10 w-72 max-w-[calc(100vw-1rem)]
                        rounded-md border border-powder-line bg-surface py-2
-                       shadow-[0_8px_24px_-8px_rgba(114,47,55,0.35)] reveal-fade"
+                       shadow-[0_8px_24px_-8px_rgba(110,95,84,0.16)] reveal-fade"
           >
-            <nav className="flex flex-col text-sm text-bordeaux" aria-label="Навигация по сайту">
+            <nav className="flex flex-col text-sm text-ink" aria-label="Навигация по сайту">
               {links.map((item) => (
                 <NavEntry
                   key={item.label}
                   item={item}
                   onNavigate={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-bordeaux transition-colors"
+                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-ink transition-colors"
                 />
               ))}
               {/* Обратная связь — перед «Выйти», как в прежней шапке. */}
@@ -165,7 +165,7 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
               {signOutItem && (
                 <NavEntry
                   item={signOutItem}
-                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-bordeaux transition-colors"
+                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-ink transition-colors"
                 />
               )}
             </nav>

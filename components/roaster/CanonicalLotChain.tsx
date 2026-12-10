@@ -81,12 +81,12 @@ export function CanonicalLotChain({ publicId }: { publicId: string }) {
   }
 
   if (chain === undefined) {
-    return <p className="text-sm text-bordeaux-dim">Загрузка происхождения...</p>;
+    return <p className="text-sm text-ink-dim">Загрузка происхождения...</p>;
   }
 
   if (chain === null) {
     return (
-      <p className="rounded-md border border-dashed border-bordeaux-mute bg-surface p-4 text-xs text-bordeaux-dim">
+      <p className="rounded-md border border-dashed border-ink-mute bg-surface p-4 text-xs text-ink-dim">
         Этот лот ещё не связан с каноническим каталогом (Coffee → Green Lot → Lot).
       </p>
     );
@@ -95,16 +95,16 @@ export function CanonicalLotChain({ publicId }: { publicId: string }) {
   const { lot, greenLot, coffee, siblingLots } = chain;
 
   return (
-    <div className="rounded-md border border-powder-line bg-surface p-4 flex flex-col gap-3 text-xs text-bordeaux-dim">
+    <div className="rounded-md border border-powder-line bg-surface p-4 flex flex-col gap-3 text-xs text-ink-dim">
       <div>
-        <p className="section-label mb-1 text-bordeaux-dim">Canonical Lot</p>
+        <p className="section-label mb-1 text-ink-dim">Canonical Lot</p>
         <p>
-          <span className="data-value text-bordeaux">{lot.publicId}</span>{' '}
-          <span className="text-bordeaux-dim">· {STATUS_LABELS[lot.status]}</span>
-          {!lot.inRoasterCatalog && <span className="text-bordeaux-dim"> · снят с обжарки</span>}
+          <span className="data-value text-ink">{lot.publicId}</span>{' '}
+          <span className="text-ink-dim">· {STATUS_LABELS[lot.status]}</span>
+          {!lot.inRoasterCatalog && <span className="text-ink-dim"> · снят с обжарки</span>}
         </p>
         {(lot.qGrade != null || lot.roastProfileLabel) && (
-          <p className="mt-1 text-bordeaux-dim">
+          <p className="mt-1 text-ink-dim">
             {lot.qGrade != null && <>Q-Score {lot.qGrade.toFixed(1)}</>}
             {lot.qGrade != null && lot.roastProfileLabel && ' · '}
             {lot.roastProfileLabel}
@@ -113,42 +113,42 @@ export function CanonicalLotChain({ publicId }: { publicId: string }) {
       </div>
 
       <div>
-        <p className="section-label mb-1 text-bordeaux-dim">Green Lot</p>
+        <p className="section-label mb-1 text-ink-dim">Green Lot</p>
         {greenLot ? (
           <>
             <p>{describeCanonicalGreenLot(greenLot)}</p>
-            {greenLot.notes && <p className="mt-1 text-bordeaux-dim">{greenLot.notes}</p>}
+            {greenLot.notes && <p className="mt-1 text-ink-dim">{greenLot.notes}</p>}
           </>
         ) : (
-          <p className="text-bordeaux-dim">Не удалось загрузить партию.</p>
+          <p className="text-ink-dim">Не удалось загрузить партию.</p>
         )}
       </div>
 
       <div>
-        <p className="section-label mb-1 text-bordeaux-dim">Coffee</p>
+        <p className="section-label mb-1 text-ink-dim">Coffee</p>
         {coffee ? (
           <>
             <p>{describeCanonicalCoffee(coffee)}</p>
             {(coffee.variety || coffee.processing || coffee.altitude || coffee.harvestYear) && (
-              <p className="mt-1 text-bordeaux-dim">
+              <p className="mt-1 text-ink-dim">
                 {[coffee.variety, coffee.processing, coffee.altitude, coffee.harvestYear].filter(Boolean).join(' · ')}
               </p>
             )}
           </>
         ) : (
-          <p className="text-bordeaux-dim">Не удалось загрузить кофе.</p>
+          <p className="text-ink-dim">Не удалось загрузить кофе.</p>
         )}
       </div>
 
       {siblingLots.length > 0 && (
         <div>
-          <p className="section-label mb-1 text-bordeaux-dim">Другие лоты из этой партии</p>
+          <p className="section-label mb-1 text-ink-dim">Другие лоты из этой партии</p>
           <ul className="flex flex-col gap-1">
             {siblingLots.map((sibling) => (
               <li key={sibling.id}>
                 <Link
                   href={`/dashboard/roaster/${sibling.publicId}/edit`}
-                  className="text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                  className="text-ink underline underline-offset-2 hover:text-ink"
                 >
                   {sibling.publicId} — {sibling.name}
                 </Link>

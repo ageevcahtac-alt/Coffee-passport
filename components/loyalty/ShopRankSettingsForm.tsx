@@ -6,7 +6,7 @@ import { HALL_CIRCUIT, type ShopRank } from '@/lib/types/loyalty';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-3 py-2 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 function emptyDraft(shopId: string, nextOrder: number): ShopRank {
   return {
@@ -15,7 +15,7 @@ function emptyDraft(shopId: string, nextOrder: number): ShopRank {
     circuit: HALL_CIRCUIT,
     rankName: '',
     rankOrder: nextOrder,
-    colorHex: '#722F37',
+    colorHex: '#6E5F54',
     beansPercent: 0,
     requiredSpend30d: 0,
   };
@@ -64,7 +64,7 @@ function RankRow({
           className="w-9 h-9 rounded border border-powder-line bg-surface p-0.5 cursor-pointer"
         />
         <div className="flex-1">
-          <label className="block text-xs text-bordeaux-dim mb-1">Название ранга</label>
+          <label className="block text-xs text-ink-dim mb-1">Название ранга</label>
           <input
             value={draft.rankName}
             onChange={(e) => setDraft({ ...draft, rankName: e.target.value })}
@@ -72,7 +72,7 @@ function RankRow({
           />
         </div>
         <div className="w-24">
-          <label className="block text-xs text-bordeaux-dim mb-1">Порядок</label>
+          <label className="block text-xs text-ink-dim mb-1">Порядок</label>
           <input
             type="number"
             value={draft.rankOrder}
@@ -83,7 +83,7 @@ function RankRow({
       </div>
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
-          <label className="block text-xs text-bordeaux-dim mb-1">Кэшбэк, % (0–100)</label>
+          <label className="block text-xs text-ink-dim mb-1">Кэшбэк, % (0–100)</label>
           <input
             type="number"
             min={0}
@@ -94,7 +94,7 @@ function RankRow({
           />
         </div>
         <div>
-          <label className="block text-xs text-bordeaux-dim mb-1">Порог трат за 30 дней, ₽</label>
+          <label className="block text-xs text-ink-dim mb-1">Порог трат за 30 дней, ₽</label>
           <input
             type="number"
             min={0}
@@ -109,8 +109,8 @@ function RankRow({
           type="button"
           onClick={handleSave}
           disabled={saving || !dirty || !draft.rankName.trim()}
-          className="rounded-md bg-bordeaux text-surface text-xs px-4 py-2
-                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40"
+          className="rounded-md bg-coral-cta text-surface text-xs px-4 py-2
+                     hover:bg-coral-cta-hover transition-colors disabled:opacity-40"
         >
           {saving ? '…' : 'Сохранить'}
         </button>
@@ -119,7 +119,7 @@ function RankRow({
             type="button"
             onClick={handleDelete}
             disabled={saving}
-            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+            className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
           >
             Удалить ранг
           </button>
@@ -128,7 +128,7 @@ function RankRow({
             <button
               type="button"
               onClick={onCancel}
-              className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+              className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
             >
               Отменить
             </button>
@@ -174,7 +174,7 @@ export function ShopRankSettingsForm({ shopId, initialRanks }: { shopId: string;
         <button
           type="button"
           onClick={() => setDraft(emptyDraft(shopId, (ranks[ranks.length - 1]?.rankOrder ?? -1) + 1))}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           + Добавить ранг
         </button>

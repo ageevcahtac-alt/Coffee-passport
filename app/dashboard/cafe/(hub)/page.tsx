@@ -35,16 +35,16 @@ export default function CafeMenuPage() {
         <p className="section-label flex-1">Меню зерна по регионам</p>
         <Link
           href="/dashboard/cafe/add-lot"
-          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-5 py-3
-                     hover:bg-bordeaux-deep transition-colors shrink-0"
+                     hover:bg-coral-cta-hover transition-colors shrink-0"
         >
           + Добавить лот в меню
         </Link>
       </div>
 
       {menuLots.length === 0 ? (
-        <p className="text-bordeaux-dim text-sm">
+        <p className="text-ink-dim text-sm">
           В меню пока нет ни одного лота. Добавьте первый из каталога обжарщиков.
         </p>
       ) : (

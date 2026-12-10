@@ -31,7 +31,7 @@ export function TastePhilosophyMoment() {
 
   return (
     <div className="rounded-md border border-powder-line bg-surface p-6 reveal-fade">
-      <p className="font-display text-xl leading-snug text-bordeaux">
+      <p className="font-display text-xl leading-snug text-ink">
         Coffee Passport не ищет единственно правильный вкус.
         <br />
         Он показывает историю того, как один кофе раскрывается в разных условиях.

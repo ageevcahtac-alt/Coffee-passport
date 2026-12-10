@@ -46,30 +46,30 @@ export function CommunityHighlights({
       <p className="section-label mb-4">Сообщество</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-md border border-powder-line bg-surface p-5">
-          <h3 className="font-body font-medium text-sm text-bordeaux mb-1">🔧 Новые кастомные девайсы</h3>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-4">
+          <h3 className="font-body font-medium text-sm text-ink mb-1">🔧 Новые кастомные девайсы</h3>
+          <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-4">
             {canApprove ? 'Ожидают одобрения' : 'Отправлены энтузиастами'}
           </p>
           {pendingDevices.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim">Пока нет новых устройств на модерации.</p>
+            <p className="text-sm text-ink-dim">Пока нет новых устройств на модерации.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {pendingDevices.map((device) => (
                 <div key={device.id} className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-start justify-between gap-3 mb-1">
-                    <p className="text-sm text-bordeaux font-medium leading-tight">{device.label}</p>
+                    <p className="text-sm text-ink font-medium leading-tight">{device.label}</p>
                     {canApprove && (
                       <button
                         type="button"
                         onClick={() => approveCustomDevice(device.id)}
-                        className="text-xs text-bordeaux underline underline-offset-2 hover:text-umber shrink-0"
+                        className="text-xs text-ink underline underline-offset-2 hover:text-umber shrink-0"
                       >
                         Одобрить
                       </button>
                     )}
                   </div>
-                  <p className="text-xs text-bordeaux-dim mb-1">{device.description}</p>
-                  <p className="text-[11px] text-bordeaux-dim">
+                  <p className="text-xs text-ink-dim mb-1">{device.description}</p>
+                  <p className="text-[11px] text-ink-dim">
                     {device.submittedByName} · {formatTastingDate(device.createdAt)}
                   </p>
                 </div>
@@ -79,10 +79,10 @@ export function CommunityHighlights({
         </div>
 
         <div className="rounded-md border border-powder-line bg-surface p-5">
-          <h3 className="font-body font-medium text-sm text-bordeaux mb-1">🏆 Топ рецепты сообщества</h3>
-          <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-4">По голосам сообщества</p>
+          <h3 className="font-body font-medium text-sm text-ink mb-1">🏆 Топ рецепты сообщества</h3>
+          <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-4">По голосам сообщества</p>
           {topRecipes.length === 0 ? (
-            <p className="text-sm text-bordeaux-dim">Пока нет опубликованных рецептов от энтузиастов.</p>
+            <p className="text-sm text-ink-dim">Пока нет опубликованных рецептов от энтузиастов.</p>
           ) : (
             <div className="flex flex-col gap-4">
               {topRecipes.map(({ recipe, net }) => {
@@ -90,12 +90,12 @@ export function CommunityHighlights({
                 return (
                   <div key={recipe.id} className="border-t border-powder-line pt-4 first:border-t-0 first:pt-0">
                     <div className="flex items-start justify-between gap-3 mb-1">
-                      <p className="text-sm text-bordeaux font-medium leading-tight">{lot?.name ?? recipe.lotId}</p>
-                      <span className="data-value text-xs text-bordeaux-dim shrink-0">{net} 👍</span>
+                      <p className="text-sm text-ink font-medium leading-tight">{lot?.name ?? recipe.lotId}</p>
+                      <span className="data-value text-xs text-ink-dim shrink-0">{net} 👍</span>
                     </div>
-                    <p className="text-xs text-bordeaux-dim mb-1">{recipe.authorName}</p>
+                    <p className="text-xs text-ink-dim mb-1">{recipe.authorName}</p>
                     {net >= COMMUNITY_TOP_MIN_NET_VOTES && (
-                      <p className="text-[11px] text-bordeaux">🔥 Топ сообщества</p>
+                      <p className="text-[11px] text-ink">🔥 Топ сообщества</p>
                     )}
                   </div>
                 );

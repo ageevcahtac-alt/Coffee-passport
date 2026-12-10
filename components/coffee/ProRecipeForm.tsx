@@ -18,7 +18,7 @@ import { RecipeQuotaPanel } from '@/components/coffee/RecipeQuotaPanel';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 type RecipeInput = Omit<BrewingRecipe, 'id' | 'createdAt'>;
 
@@ -245,24 +245,24 @@ export function ProRecipeForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="pr-dose" className="block text-xs text-bordeaux-dim mb-1.5">Доза, г</label>
+          <label htmlFor="pr-dose" className="block text-xs text-ink-dim mb-1.5">Доза, г</label>
           <input id="pr-dose" type="number" step="0.1" value={form.doseG}
             onChange={(e) => update('doseG', e.target.value)} required className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="pr-yield" className="block text-xs text-bordeaux-dim mb-1.5">Выход, г/мл</label>
+          <label htmlFor="pr-yield" className="block text-xs text-ink-dim mb-1.5">Выход, г/мл</label>
           <input id="pr-yield" type="number" step="0.1" value={form.yieldG}
             onChange={(e) => update('yieldG', e.target.value)} required className={fieldClasses} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="pr-measured-tds" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="pr-measured-tds" className="block text-xs text-ink-dim mb-1.5">
           TDS чашки, % (рефрактометр) — необязательно
         </label>
         <input id="pr-measured-tds" type="number" step="0.01" min="0" value={form.measuredTds}
           onChange={(e) => update('measuredTds', e.target.value)} placeholder="1.35" className={fieldClasses} />
-        <p className="text-xs text-bordeaux-dim mt-1.5">
+        <p className="text-xs text-ink-dim mt-1.5">
           Крепость сваренной чашки — не путать с TDS воды ниже. Включает график экстракции на карточке рецепта.
         </p>
       </div>
@@ -270,7 +270,7 @@ export function ProRecipeForm({
       <ComboSelect label="Кофемолка" options={grinderOptions} value={form.grinderModel}
         onChange={(v) => update('grinderModel', v)} />
       <div>
-        <label htmlFor="pr-setting" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="pr-setting" className="block text-xs text-ink-dim mb-1.5">
           Настройка помола (клики / деление / микроны)
         </label>
         <input id="pr-setting" value={form.grinderSetting} onChange={(e) => update('grinderSetting', e.target.value)}
@@ -279,24 +279,24 @@ export function ProRecipeForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="pr-temp" className="block text-xs text-bordeaux-dim mb-1.5">Температура воды, °C</label>
+          <label htmlFor="pr-temp" className="block text-xs text-ink-dim mb-1.5">Температура воды, °C</label>
           <input id="pr-temp" type="number" value={form.waterTempC} onChange={(e) => update('waterTempC', e.target.value)}
             className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="pr-tds" className="block text-xs text-bordeaux-dim mb-1.5">TDS воды, ppm</label>
+          <label htmlFor="pr-tds" className="block text-xs text-ink-dim mb-1.5">TDS воды, ppm</label>
           <input id="pr-tds" type="number" value={form.waterTds} onChange={(e) => update('waterTds', e.target.value)}
             className={fieldClasses} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="pr-waterbrand" className="block text-xs text-bordeaux-dim mb-1.5">Бренд воды</label>
+          <label htmlFor="pr-waterbrand" className="block text-xs text-ink-dim mb-1.5">Бренд воды</label>
           <input id="pr-waterbrand" value={form.waterBrand} onChange={(e) => update('waterBrand', e.target.value)}
             className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="pr-minerals" className="block text-xs text-bordeaux-dim mb-1.5">Ca/Mg рецепт минерализации</label>
+          <label htmlFor="pr-minerals" className="block text-xs text-ink-dim mb-1.5">Ca/Mg рецепт минерализации</label>
           <input id="pr-minerals" value={form.waterCustomMineralization} onChange={(e) => update('waterCustomMineralization', e.target.value)}
             placeholder="Ca 60 / Mg 15 ppm" className={fieldClasses} />
         </div>
@@ -304,23 +304,23 @@ export function ProRecipeForm({
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label htmlFor="pr-bloom" className="block text-xs text-bordeaux-dim mb-1.5">Блум, сек</label>
+          <label htmlFor="pr-bloom" className="block text-xs text-ink-dim mb-1.5">Блум, сек</label>
           <input id="pr-bloom" type="number" value={form.bloomTimeSec} onChange={(e) => update('bloomTimeSec', e.target.value)}
             className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="pr-preinf" className="block text-xs text-bordeaux-dim mb-1.5">Пре-инфузия, сек</label>
+          <label htmlFor="pr-preinf" className="block text-xs text-ink-dim mb-1.5">Пре-инфузия, сек</label>
           <input id="pr-preinf" type="number" value={form.preInfusionSec} onChange={(e) => update('preInfusionSec', e.target.value)}
             className={fieldClasses} />
         </div>
         <div>
-          <label htmlFor="pr-time" className="block text-xs text-bordeaux-dim mb-1.5">Общее время, сек</label>
+          <label htmlFor="pr-time" className="block text-xs text-ink-dim mb-1.5">Общее время, сек</label>
           <input id="pr-time" type="number" value={form.totalTimeSec} onChange={(e) => update('totalTimeSec', e.target.value)}
             className={fieldClasses} />
         </div>
       </div>
       <div>
-        <label htmlFor="pr-flow" className="block text-xs text-bordeaux-dim mb-1.5">Скорость потока, г/сек</label>
+        <label htmlFor="pr-flow" className="block text-xs text-ink-dim mb-1.5">Скорость потока, г/сек</label>
         <input id="pr-flow" type="number" step="0.1" value={form.flowRateGPerSec} onChange={(e) => update('flowRateGPerSec', e.target.value)}
           className={fieldClasses} />
       </div>
@@ -331,7 +331,7 @@ export function ProRecipeForm({
             onChange={(v) => update('equipmentModel', v)} />
         ) : isCustomMethod ? (
           <div>
-            <label htmlFor="pr-custom-device" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="pr-custom-device" className="block text-xs text-ink-dim mb-1.5">
               Свой способ / кастомный девайс
             </label>
             <input id="pr-custom-device" value={form.equipmentModel} onChange={(e) => update('equipmentModel', e.target.value)}
@@ -351,12 +351,12 @@ export function ProRecipeForm({
       {isEspresso && (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="pr-pressure" className="block text-xs text-bordeaux-dim mb-1.5">Давление, bar</label>
+            <label htmlFor="pr-pressure" className="block text-xs text-ink-dim mb-1.5">Давление, bar</label>
             <input id="pr-pressure" type="number" step="0.1" value={form.pressureBar} onChange={(e) => update('pressureBar', e.target.value)}
               className={fieldClasses} />
           </div>
           <div>
-            <label htmlFor="pr-profile" className="block text-xs text-bordeaux-dim mb-1.5">Профиль давления</label>
+            <label htmlFor="pr-profile" className="block text-xs text-ink-dim mb-1.5">Профиль давления</label>
             <input id="pr-profile" value={form.pressureProfile} onChange={(e) => update('pressureProfile', e.target.value)}
               placeholder="Ramp 6→9 bar за 10с" className={fieldClasses} />
           </div>
@@ -373,15 +373,15 @@ export function ProRecipeForm({
         {onCancel && (
           <button type="button" onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-6 py-4
+                       text-ink font-body font-medium text-sm px-6 py-4
                        hover:bg-powder-deep transition-colors">
             Отмена
           </button>
         )}
         <button type="submit" disabled={!canSave}
-          className="flex-1 inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="flex-1 inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4
-                     hover:bg-bordeaux-deep transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                     hover:bg-coral-cta-hover transition-colors disabled:opacity-40 disabled:pointer-events-none">
           {isBarista
             ? isEditing
               ? 'Сохранить изменения'

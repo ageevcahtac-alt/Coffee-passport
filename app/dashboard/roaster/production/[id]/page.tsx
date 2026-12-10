@@ -34,7 +34,7 @@ export default function ProductionJobPage({ params }: { params: { id: string } }
       <div className="max-w-3xl mx-auto w-full">
         <Link
           href="/dashboard/roaster/production"
-          className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+          className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
         >
           ← Производство
         </Link>
@@ -70,8 +70,8 @@ function JobDetail({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3 mt-4 mb-8">
         <div>
-          <h1 className="font-display text-3xl text-bordeaux data-value">{job.production_number}</h1>
-          <p className="text-sm text-bordeaux-dim mt-1">
+          <h1 className="font-display text-3xl text-ink data-value">{job.production_number}</h1>
+          <p className="text-sm text-ink-dim mt-1">
             {describeSource(job)}
             {job.order ? ` · заказ ${job.order.number}` : ''}
           </p>
@@ -97,7 +97,7 @@ function JobDetail({
         <div className="overflow-x-auto rounded-md border border-powder-line bg-surface">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-bordeaux-dim">
+              <tr className="text-left text-xs text-ink-dim">
                 <th className="px-4 py-2 font-normal">Кофе / лот</th>
                 <th className="px-4 py-2 font-normal">Фасовка</th>
                 <th className="px-4 py-2 font-normal text-right">Заказано</th>
@@ -109,29 +109,29 @@ function JobDetail({
               {job.items.map((item, index) => (
                 <tr key={`${item.passport_public_id}-${item.weight_grams}-${index}`}>
                   <td className="px-4 py-3">
-                    <span className="text-bordeaux">{item.product_name}</span>
+                    <span className="text-ink">{item.product_name}</span>
                     {item.passport_public_id ? (
                       <Link
                         href={`/passport/${encodeURIComponent(item.passport_public_id)}`}
-                        className="block text-[11px] text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                        className="block text-[11px] text-ink-dim underline underline-offset-2 hover:text-ink"
                       >
                         {item.passport_public_id}
                       </Link>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3 text-bordeaux">{formatWeight(item.weight_grams)}</td>
+                  <td className="px-4 py-3 text-ink">{formatWeight(item.weight_grams)}</td>
                   <td className="px-4 py-3 text-right data-value">{item.quantity}</td>
                   <td className="px-4 py-3 text-right data-value">{item.from_stock}</td>
-                  <td className="px-4 py-3 text-right data-value text-bordeaux">{item.to_produce}</td>
+                  <td className="px-4 py-3 text-right data-value text-ink">{item.to_produce}</td>
                 </tr>
               ))}
-              <tr className="text-bordeaux-dim">
+              <tr className="text-ink-dim">
                 <td className="px-4 py-3" colSpan={2}>
                   Итого
                 </td>
                 <td className="px-4 py-3 text-right data-value">{totals.quantity}</td>
                 <td className="px-4 py-3 text-right data-value">{totals.fromStock}</td>
-                <td className="px-4 py-3 text-right data-value text-bordeaux">{totals.toProduce}</td>
+                <td className="px-4 py-3 text-right data-value text-ink">{totals.toProduce}</td>
               </tr>
             </tbody>
           </table>
@@ -142,29 +142,29 @@ function JobDetail({
         <p className="section-label mb-4">Для кого и куда</p>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
-            <dt className="text-xs text-bordeaux-dim">Источник</dt>
-            <dd className="text-bordeaux">{describeSource(job)}</dd>
+            <dt className="text-xs text-ink-dim">Источник</dt>
+            <dd className="text-ink">{describeSource(job)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim">Назначение</dt>
-            <dd className="text-bordeaux">{describeDestination(job)}</dd>
+            <dt className="text-xs text-ink-dim">Назначение</dt>
+            <dd className="text-ink">{describeDestination(job)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim">Произведено</dt>
-            <dd className="data-value text-bordeaux">{job.produced_units ?? '—'}</dd>
+            <dt className="text-xs text-ink-dim">Произведено</dt>
+            <dd className="data-value text-ink">{job.produced_units ?? '—'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim">Отгружено</dt>
-            <dd className="data-value text-bordeaux">{job.shipped_units ?? '—'}</dd>
+            <dt className="text-xs text-ink-dim">Отгружено</dt>
+            <dd className="data-value text-ink">{job.shipped_units ?? '—'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim">Площадка</dt>
-            <dd className="text-bordeaux">{job.unit?.name ?? '—'}</dd>
+            <dt className="text-xs text-ink-dim">Площадка</dt>
+            <dd className="text-ink">{job.unit?.name ?? '—'}</dd>
           </div>
           {job.cancellation_reason ? (
             <div>
-              <dt className="text-xs text-bordeaux-dim">Причина отмены</dt>
-              <dd className="text-bordeaux">{job.cancellation_reason}</dd>
+              <dt className="text-xs text-ink-dim">Причина отмены</dt>
+              <dd className="text-ink">{job.cancellation_reason}</dd>
             </div>
           ) : null}
         </dl>
@@ -176,18 +176,18 @@ function JobDetail({
           <ol className="flex flex-col gap-3 border-l border-powder-line pl-4">
             {job.events.map((event, index) => (
               <li key={`${event.event_type}-${event.created_at}-${index}`} className="text-sm">
-                <p className="text-bordeaux">{EVENT_LABELS[event.event_type] ?? event.event_type}</p>
-                <p className="text-xs text-bordeaux-dim">
+                <p className="text-ink">{EVENT_LABELS[event.event_type] ?? event.event_type}</p>
+                <p className="text-xs text-ink-dim">
                   {formatDateTime(event.created_at)} · {ACTOR_LABELS[event.actor_role] ?? event.actor_role}
                   {typeof event.metadata.produced_units === 'number' ? ` · произведено ${event.metadata.produced_units}` : ''}
                   {typeof event.metadata.shipped_units === 'number' ? ` · отгружено ${event.metadata.shipped_units}` : ''}
                 </p>
-                {event.reason ? <p className="text-xs text-bordeaux-dim">{event.reason}</p> : null}
+                {event.reason ? <p className="text-xs text-ink-dim">{event.reason}</p> : null}
               </li>
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-bordeaux-dim">История пока пуста.</p>
+          <p className="text-sm text-ink-dim">История пока пуста.</p>
         )}
       </section>
     </>

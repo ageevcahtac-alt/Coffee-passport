@@ -87,7 +87,7 @@ export function CountdownTimer({
 
   return (
     <span
-      className={`data-value ${isUrgent ? 'text-terracotta font-semibold animate-pulse' : 'text-bordeaux-dim'} ${className}`}
+      className={`data-value ${isUrgent ? 'text-terracotta font-semibold animate-pulse' : 'text-ink-dim'} ${className}`}
     >
       Осталось: {timeText}
     </span>

@@ -33,7 +33,7 @@ export function RoasterSupplyMapWidget({ myLots }: { myLots: Lot[] }) {
     <div className="mb-12">
       <div className="flex items-center justify-between gap-4 mb-4">
         <p className="section-label mb-0">Карта поставок</p>
-        <Link href="/map" className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux">
+        <Link href="/map" className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink">
           Открыть карту →
         </Link>
       </div>
@@ -66,14 +66,14 @@ function ShopSupplyRow({
     <div className="rounded-md border border-powder-line bg-surface px-4 py-3">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-bordeaux">{shop.name}</p>
-          <p className="text-xs text-bordeaux-dim mt-0.5">{shop.city}</p>
+          <p className="text-sm text-ink">{shop.name}</p>
+          <p className="text-xs text-ink-dim mt-0.5">{shop.city}</p>
         </div>
-        <span className="data-value text-xs text-bordeaux shrink-0">
+        <span className="data-value text-xs text-ink shrink-0">
           {activeLotNames.length} {activeLotNames.length === 1 ? 'лот' : 'лотов'}
         </span>
       </div>
-      <p className="text-xs text-bordeaux-dim mt-1.5">{activeLotNames.join(' · ')}</p>
+      <p className="text-xs text-ink-dim mt-1.5">{activeLotNames.join(' · ')}</p>
     </div>
   );
 }

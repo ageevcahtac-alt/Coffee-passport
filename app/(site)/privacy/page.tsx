@@ -100,24 +100,24 @@ export default function PrivacyPage() {
   return (
     <main className="min-h-dvh bg-powder px-6 py-12">
       <div className="mx-auto max-w-3xl">
-        <h1 className="font-display text-3xl text-bordeaux mb-2">
+        <h1 className="font-display text-3xl text-ink mb-2">
           Политика в отношении обработки персональных данных
         </h1>
-        <p className="text-sm text-bordeaux-dim mb-8">
+        <p className="text-sm text-ink-dim mb-8">
           Редакция от {PRIVACY_POLICY_VERSION}. Действует для всех пользователей сервиса Coffee Passport.
         </p>
 
         <div className="flex flex-col gap-8">
           {SECTIONS.map((section) => (
             <section key={section.title}>
-              <h2 className="font-display text-xl text-bordeaux mb-2">{section.title}</h2>
+              <h2 className="font-display text-xl text-ink mb-2">{section.title}</h2>
               {section.paragraphs.map((paragraph, index) => (
-                <p key={index} className="text-sm leading-relaxed text-bordeaux mb-2">
+                <p key={index} className="text-sm leading-relaxed text-ink mb-2">
                   {paragraph}
                 </p>
               ))}
               {section.bullets && (
-                <ul className="list-disc pl-5 flex flex-col gap-1.5 text-sm leading-relaxed text-bordeaux">
+                <ul className="list-disc pl-5 flex flex-col gap-1.5 text-sm leading-relaxed text-ink">
                   {section.bullets.map((bullet, index) => (
                     <li key={index}>{bullet}</li>
                   ))}

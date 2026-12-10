@@ -66,7 +66,7 @@ export function LegacyLotCreator() {
         width: 300,
         margin: 2,
         color: {
-          dark: '#722F37',
+          dark: '#6E5F54',
           light: '#F7EDE8'
         }
       });
@@ -177,7 +177,7 @@ export function LegacyLotCreator() {
           disabled={loading}
           style={{
             padding: '12px',
-            background: loading ? '#C9A79E' : '#C94837',
+            background: loading ? '#C9A79E' : '#E4695E',
             color: '#FFFFFF',
             border: 'none',
             borderRadius: '4px',
@@ -192,9 +192,9 @@ export function LegacyLotCreator() {
       {qrUrl && (
         <div style={{ marginTop: '30px', textAlign: 'center', padding: '20px', border: '1px solid #EAD9D1', borderRadius: '8px' }}>
           <h3>Готовый QR-код:</h3>
-          <img src={qrUrl} alt="QR Code" style={{ border: '1px solid #C94837', padding: '10px', background: '#F7EDE8' }} />
+          <img src={qrUrl} alt="QR Code" style={{ border: '1px solid #E4695E', padding: '10px', background: '#F7EDE8' }} />
           <br />
-          <a href={qrUrl} download={formData.id + '-qr.png'} style={{ display: 'inline-block', marginTop: '15px', color: '#C94837', fontWeight: 'bold' }}>
+          <a href={qrUrl} download={formData.id + '-qr.png'} style={{ display: 'inline-block', marginTop: '15px', color: '#E4695E', fontWeight: 'bold' }}>
             Скачать QR-код (PNG)
           </a>
         </div>

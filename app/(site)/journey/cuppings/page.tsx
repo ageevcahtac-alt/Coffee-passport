@@ -35,9 +35,9 @@ export default function CuppingsPage() {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-md mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">Вы</p>
-        <h1 className="font-display text-2xl text-bordeaux mb-2">Мои каппинги</h1>
-        <p className="text-sm text-bordeaux-dim mb-8">
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">Вы</p>
+        <h1 className="font-display text-2xl text-ink mb-2">Мои каппинги</h1>
+        <p className="text-sm text-ink-dim mb-8">
           Цифровой дневник дегустаций — вместо бумажных записок с каппинг-стола.
         </p>
 
@@ -45,9 +45,9 @@ export default function CuppingsPage() {
           <button
             type="button"
             onClick={() => setFormOpen(true)}
-            className="inline-flex items-center justify-center w-full rounded-md bg-bordeaux
+            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
                        text-surface font-body font-medium text-sm px-6 py-4 mb-10
-                       hover:bg-bordeaux-deep transition-colors"
+                       hover:bg-coral-cta-hover transition-colors"
           >
             + Новая запись о каппинге
           </button>
@@ -61,7 +61,7 @@ export default function CuppingsPage() {
 
         <p className="section-label mb-4">История каппингов</p>
         {records.length === 0 ? (
-          <p className="text-sm text-bordeaux-dim mb-8">Записей пока нет — добавьте первый каппинг выше.</p>
+          <p className="text-sm text-ink-dim mb-8">Записей пока нет — добавьте первый каппинг выше.</p>
         ) : (
           <div className="flex flex-col gap-3 mb-8">
             {records.map((record) => (
@@ -70,7 +70,7 @@ export default function CuppingsPage() {
           </div>
         )}
 
-        <Link href="/journey" className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux">
+        <Link href="/journey" className="text-sm text-ink underline underline-offset-2 hover:text-ink">
           ← Моё кофейное путешествие
         </Link>
       </div>

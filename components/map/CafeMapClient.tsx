@@ -16,7 +16,7 @@ const DEFAULT_CENTER: [number, number] = [55.7558, 37.6173]; // Moscow — a
 // reasonable fallback only shown for the instant before FitAllBounds below
 // re-centers on the shops that actually have coordinates.
 const DEFAULT_ZOOM = 4;
-const FALLBACK_PIN_COLOR = '#8A5A5E';
+const FALLBACK_PIN_COLOR = '#8A7A6C';
 
 export interface FlyTarget {
   center: [number, number];

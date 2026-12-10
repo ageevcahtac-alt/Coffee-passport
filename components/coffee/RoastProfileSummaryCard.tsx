@@ -22,11 +22,11 @@ export function RoastProfileSummaryCard({
     <div className="rounded-md border border-coral/50 bg-surface p-5">
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mb-1">{roaster.name}</p>
-          <h2 className="font-display text-lg text-bordeaux leading-tight">Профиль обжарки</h2>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim mb-1">{roaster.name}</p>
+          <h2 className="font-display text-lg text-ink leading-tight">Профиль обжарки</h2>
         </div>
         <span
-          className="shrink-0 rounded-full border border-coral text-bordeaux text-[11px]
+          className="shrink-0 rounded-full border border-coral text-ink text-[11px]
                      uppercase tracking-widest2 px-2.5 py-1"
         >
           {ROAST_TYPE_LABELS[lot.roastType]}
@@ -46,7 +46,7 @@ export function RoastProfileSummaryCard({
       {profile.agtronNumber !== null && <AgtronGauge value={profile.agtronNumber} />}
 
       {profile.notes && (
-        <p className="text-sm text-bordeaux leading-relaxed mt-5 pt-5 border-t border-powder-line">{profile.notes}</p>
+        <p className="text-sm text-ink leading-relaxed mt-5 pt-5 border-t border-powder-line">{profile.notes}</p>
       )}
     </div>
   );
@@ -55,8 +55,8 @@ export function RoastProfileSummaryCard({
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-bordeaux-dim">{label}</dt>
-      <dd className="data-value text-bordeaux">{value}</dd>
+      <dt className="text-ink-dim">{label}</dt>
+      <dd className="data-value text-ink">{value}</dd>
     </div>
   );
 }
@@ -83,11 +83,11 @@ function AgtronGauge({ value }: { value: number }) {
         aria-valuenow={clamped}
       >
         <span
-          className="absolute top-1/2 w-3.5 h-3.5 rounded-full bg-surface border-2 border-bordeaux shadow"
+          className="absolute top-1/2 w-3.5 h-3.5 rounded-full bg-surface border-2 border-ink shadow"
           style={{ left: `${percent}%`, transform: 'translate(-50%, -50%)' }}
         />
       </div>
-      <div className="flex justify-between text-[11px] text-bordeaux-dim mt-1.5">
+      <div className="flex justify-between text-[11px] text-ink-dim mt-1.5">
         <span>Тёмная</span>
         <span>Светлая</span>
       </div>
@@ -127,18 +127,18 @@ function TargetCurve({ chargeTemp, dropTemp }: { chargeTemp: number; dropTemp: n
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="img" aria-label="Эталонная кривая обжарки">
       <defs>
         <linearGradient id="roast-target-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#C94837" stopOpacity={0.25} />
-          <stop offset="100%" stopColor="#C94837" stopOpacity={0} />
+          <stop offset="0%" stopColor="#E4695E" stopOpacity={0.25} />
+          <stop offset="100%" stopColor="#E4695E" stopOpacity={0} />
         </linearGradient>
       </defs>
       <path d={`${path} L${p3.x},${padY + innerHeight} L${p0.x},${padY + innerHeight} Z`} fill="url(#roast-target-fill)" />
-      <path d={path} fill="none" stroke="#C94837" strokeWidth={2.5} strokeLinecap="round" />
-      <circle cx={p0.x} cy={p0.y} r={3.5} fill="#722F37" />
-      <circle cx={p3.x} cy={p3.y} r={3.5} fill="#722F37" />
-      <text x={p0.x} y={height - 2} fontSize={10} fill="#A67D73">
+      <path d={path} fill="none" stroke="#E4695E" strokeWidth={2.5} strokeLinecap="round" />
+      <circle cx={p0.x} cy={p0.y} r={3.5} fill="#6E5F54" />
+      <circle cx={p3.x} cy={p3.y} r={3.5} fill="#6E5F54" />
+      <text x={p0.x} y={height - 2} fontSize={10} fill="#9C8B7C">
         Charge
       </text>
-      <text x={p3.x} y={height - 2} fontSize={10} fill="#A67D73" textAnchor="end">
+      <text x={p3.x} y={height - 2} fontSize={10} fill="#9C8B7C" textAnchor="end">
         Drop
       </text>
     </svg>

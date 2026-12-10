@@ -55,7 +55,7 @@ export function BarUpdatesPanel() {
         <button
           type="button"
           onClick={() => openNotificationCenter('lots')}
-          className="mt-3 text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="mt-3 text-xs text-ink underline underline-offset-2 hover:text-ink"
         >
           {remaining > 0 ? `Ещё ${remaining} в центре уведомлений →` : 'Все уведомления →'}
         </button>

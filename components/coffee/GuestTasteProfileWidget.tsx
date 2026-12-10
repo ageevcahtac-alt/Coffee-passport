@@ -44,13 +44,13 @@ export function GuestTasteProfileWidget({
         onClick={() => setOpen((prev) => !prev)}
         className="flex items-center justify-between w-full text-left"
       >
-        <span className="text-xs text-bordeaux-dim underline underline-offset-2">
+        <span className="text-xs text-ink-dim underline underline-offset-2">
           Вкусовой профиль гостя
         </span>
         {match !== null && (
           <span
             className={`data-value text-[11px] shrink-0 ml-3 ${
-              match >= 70 ? 'text-bordeaux' : 'text-bordeaux-dim'
+              match >= 70 ? 'text-ink' : 'text-ink-dim'
             }`}
           >
             Совпадение с лотом: {match}%
@@ -61,7 +61,7 @@ export function GuestTasteProfileWidget({
       {open && (
         <div className="mt-3">
           {profile.sampleSize === 0 ? (
-            <p className="text-xs text-bordeaux-dim">
+            <p className="text-xs text-ink-dim">
               Пока недостаточно высоко оценённых дегустаций для профиля.
             </p>
           ) : (
@@ -75,7 +75,7 @@ export function GuestTasteProfileWidget({
                       ? [
                           {
                             label: 'Этот лот',
-                            color: 'var(--color-coral-deep)',
+                            color: 'var(--color-coral-cta)',
                             values: [
                               currentLotProfile.acidity,
                               currentLotProfile.sweetness,
@@ -87,17 +87,17 @@ export function GuestTasteProfileWidget({
                       : []),
                   ]}
                 />
-                <p className="text-[11px] text-bordeaux-dim flex-1">
+                <p className="text-[11px] text-ink-dim flex-1">
                   На основе {profile.sampleSize} высоко оценённых дегустаций
                 </p>
               </div>
 
               {regions.length > 0 && (
                 <div className="mb-2">
-                  <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-1.5">
+                  <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-1.5">
                     Топ регионов
                   </p>
-                  <p className="text-xs text-bordeaux">
+                  <p className="text-xs text-ink">
                     {regions.map((r) => `${r.label} (${r.count})`).join(' · ')}
                   </p>
                 </div>
@@ -105,10 +105,10 @@ export function GuestTasteProfileWidget({
 
               {processes.length > 0 && (
                 <div>
-                  <p className="text-[11px] uppercase tracking-widest2 text-bordeaux-dim mb-1.5">
+                  <p className="text-[11px] uppercase tracking-widest2 text-ink-dim mb-1.5">
                     Любимая обработка
                   </p>
-                  <p className="text-xs text-bordeaux">
+                  <p className="text-xs text-ink">
                     {processes.map((p) => `${p.label} (${p.count})`).join(' · ')}
                   </p>
                 </div>

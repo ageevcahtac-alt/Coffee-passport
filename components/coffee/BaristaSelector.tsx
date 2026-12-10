@@ -22,14 +22,14 @@ export function BaristaSelector({
                         cursor-pointer transition-colors
                         ${checked ? 'border-coral bg-coral-light/10' : 'border-powder-line bg-surface'}`}
           >
-            <span className="text-sm font-medium text-bordeaux">{barista.name}</span>
+            <span className="text-sm font-medium text-ink">{barista.name}</span>
             <input
               type="radio"
               name={name}
               value={barista.id}
               checked={checked}
               onChange={() => onChange(barista.id)}
-              className="h-4 w-4 accent-current text-bordeaux"
+              className="h-4 w-4 accent-current text-ink"
             />
           </label>
         );

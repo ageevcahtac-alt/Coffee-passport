@@ -8,7 +8,7 @@ export type KitchenRecipeFormValues = Omit<KitchenRecipe, 'id' | 'userId' | 'cre
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 function toNumberOrNull(value: string): number | null {
   if (!value.trim()) return null;
@@ -107,9 +107,9 @@ export function KitchenRecipeForm({
           type="checkbox"
           checked={isTop}
           onChange={(e) => setIsTop(e.target.checked)}
-          className="h-4 w-4 accent-current text-bordeaux"
+          className="h-4 w-4 accent-current text-ink"
         />
-        <span className="text-sm text-bordeaux">★ Отметить как «Мой Топ»</span>
+        <span className="text-sm text-ink">★ Отметить как «Мой Топ»</span>
       </label>
 
       <div className="flex gap-3">
@@ -118,7 +118,7 @@ export function KitchenRecipeForm({
             type="button"
             onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-6 py-4 flex-1
+                       text-ink font-body font-medium text-sm px-6 py-4 flex-1
                        hover:bg-powder-deep transition-colors"
           >
             Отмена
@@ -128,16 +128,16 @@ export function KitchenRecipeForm({
           type="button"
           disabled={!canSave}
           onClick={handleSubmit}
-          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4 flex-[2]
-                     hover:bg-bordeaux-deep transition-colors
+                     hover:bg-coral-cta-hover transition-colors
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {initial ? 'Сохранить изменения' : 'Сохранить рецепт'}
         </button>
       </div>
       {!canSave && (
-        <p className="text-xs text-bordeaux-dim -mt-4 text-center">
+        <p className="text-xs text-ink-dim -mt-4 text-center">
           Укажите название и способ заваривания, чтобы сохранить
         </p>
       )}

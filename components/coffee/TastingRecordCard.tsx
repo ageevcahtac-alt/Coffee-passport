@@ -32,36 +32,36 @@ export function TastingRecordCard({
     >
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
-          <h3 className="font-display text-xl text-bordeaux leading-tight">{lot.name}</h3>
-          <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1">{roaster.name}</p>
+          <h3 className="font-display text-xl text-ink leading-tight">{lot.name}</h3>
+          <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">{roaster.name}</p>
         </div>
-        <span className="data-value text-sm text-bordeaux shrink-0">{lot.qGrade.toFixed(1)}</span>
+        <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>
       </div>
 
       {drinkLabel && (
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux mb-1.5">{drinkLabel}</p>
+        <p className="text-xs uppercase tracking-widest2 text-ink mb-1.5">{drinkLabel}</p>
       )}
 
-      <p className="text-sm text-bordeaux mb-1">
+      <p className="text-sm text-ink mb-1">
         {shop.name} · {shop.city}
       </p>
-      <p className="text-sm text-bordeaux-dim mb-3">{brewingMethod?.label ?? record.brewingMethod}</p>
+      <p className="text-sm text-ink-dim mb-3">{brewingMethod?.label ?? record.brewingMethod}</p>
 
       <div className="mb-3">
         <StarRating value={record.rating} />
       </div>
 
-      {summary && <p className="text-sm text-bordeaux mb-2">{summary}</p>}
+      {summary && <p className="text-sm text-ink mb-2">{summary}</p>}
 
       {record.defects.length > 0 && (
-        <p className="text-xs text-bordeaux-dim mb-2">⚠ Дефекты: {record.defects.length}</p>
+        <p className="text-xs text-ink-dim mb-2">⚠ Дефекты: {record.defects.length}</p>
       )}
 
       {lot.descriptors.length > 0 && (
-        <p className="text-xs text-bordeaux-dim mb-3">{lot.descriptors.join(' · ')}</p>
+        <p className="text-xs text-ink-dim mb-3">{lot.descriptors.join(' · ')}</p>
       )}
 
-      <p className="text-xs text-bordeaux-dim">
+      <p className="text-xs text-ink-dim">
         Попробовано {formatTastingDate(record.createdAt)} · урожай {lot.cropYear}
       </p>
     </button>

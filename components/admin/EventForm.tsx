@@ -6,7 +6,7 @@ import type { EventFormValues } from '@/lib/data/events';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Manual add/edit form for /dashboard/admin/events — a new event is saved
 // directly as status='active' (see saveEvent in lib/data/events.ts), an
@@ -45,7 +45,7 @@ export function EventForm({
   return (
     <div className="flex flex-col gap-4 rounded-md border border-powder-line bg-surface p-5">
       <div>
-        <label htmlFor="event-title" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="event-title" className="block text-xs text-ink-dim mb-1.5">
           Название
         </label>
         <input
@@ -59,7 +59,7 @@ export function EventForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="event-start" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="event-start" className="block text-xs text-ink-dim mb-1.5">
             Дата начала
           </label>
           <input
@@ -71,7 +71,7 @@ export function EventForm({
           />
         </div>
         <div>
-          <label htmlFor="event-end" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="event-end" className="block text-xs text-ink-dim mb-1.5">
             Дата окончания
           </label>
           <input
@@ -85,7 +85,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-location" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="event-location" className="block text-xs text-ink-dim mb-1.5">
           Город / площадка
         </label>
         <input
@@ -98,7 +98,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-description" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="event-description" className="block text-xs text-ink-dim mb-1.5">
           Описание
         </label>
         <textarea
@@ -111,7 +111,7 @@ export function EventForm({
       </div>
 
       <div>
-        <label htmlFor="event-link" className="block text-xs text-bordeaux-dim mb-1.5">
+        <label htmlFor="event-link" className="block text-xs text-ink-dim mb-1.5">
           Ссылка на регистрацию / подробнее
         </label>
         <input
@@ -129,7 +129,7 @@ export function EventForm({
             type="button"
             onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-5 py-3 flex-1
+                       text-ink font-body font-medium text-sm px-5 py-3 flex-1
                        hover:bg-powder-deep transition-colors"
           >
             Отмена
@@ -139,9 +139,9 @@ export function EventForm({
           type="button"
           disabled={!canSave}
           onClick={handleSubmit}
-          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-5 py-3 flex-[2]
-                     hover:bg-bordeaux-deep transition-colors
+                     hover:bg-coral-cta-hover transition-colors
                      disabled:opacity-40 disabled:pointer-events-none"
         >
           {initial ? 'Сохранить изменения' : 'Добавить мероприятие'}

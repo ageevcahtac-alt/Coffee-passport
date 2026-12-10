@@ -22,21 +22,21 @@ export function RecipeCompare({ mine, benchmark }: { mine: BrewingRecipe; benchm
 
   const extractionPoints: ExtractionPoint[] = [
     ...(benchmarkResult
-      ? [{ label: `${benchmark.authorName}, ${benchmark.measuredTdsPercent}%`, ...benchmarkResult, color: '#C94837' }]
+      ? [{ label: `${benchmark.authorName}, ${benchmark.measuredTdsPercent}%`, ...benchmarkResult, color: '#E4695E' }]
       : []),
     ...(myResult ? [{ label: `Мой рецепт, ${mine.measuredTdsPercent}%`, ...myResult, color: '#27706A' }] : []),
   ];
 
   return (
     <div className="rounded-md border border-dashed border-coral/60 bg-coral-light/40 p-4 mt-3">
-      <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim mb-3">
+      <p className="text-xs uppercase tracking-widest2 text-ink-dim mb-3">
         Сравнение с бенчмарком · {benchmark.authorName}
       </p>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="text-left text-[11px] text-bordeaux-dim uppercase tracking-widest2">
+            <tr className="text-left text-[11px] text-ink-dim uppercase tracking-widest2">
               <th className="pb-2 pr-3 font-normal">Параметр</th>
               <th className="pb-2 pr-3 font-normal">Обжарщик</th>
               <th className="pb-2 font-normal">Мой</th>
@@ -89,9 +89,9 @@ function CompareRow({ label, a, b }: { label: string; a: string; b: string }) {
   const differs = a !== '—' && b !== '—' && a !== b;
   return (
     <tr className="border-t border-powder-line">
-      <td className="py-2 pr-3 text-bordeaux-dim text-xs">{label}</td>
-      <td className="py-2 pr-3 data-value text-bordeaux">{a}</td>
-      <td className={`py-2 data-value ${differs ? 'text-bordeaux font-medium' : 'text-bordeaux'}`}>{b}</td>
+      <td className="py-2 pr-3 text-ink-dim text-xs">{label}</td>
+      <td className="py-2 pr-3 data-value text-ink">{a}</td>
+      <td className={`py-2 data-value ${differs ? 'text-ink font-medium' : 'text-ink'}`}>{b}</td>
     </tr>
   );
 }

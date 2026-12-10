@@ -39,7 +39,7 @@ export function TasteHistoryPreview({ records, maxVisible = 3 }: { records: Tast
   return (
     <div className="rounded-md border border-powder-line bg-surface p-5">
       <p className="section-label mb-1">История вкуса</p>
-      <p className="text-xs text-bordeaux-dim mb-5">Как этот лот раскрывался для вас в других чашках</p>
+      <p className="text-xs text-ink-dim mb-5">Как этот лот раскрывался для вас в других чашках</p>
 
       <div className="flex flex-col gap-3">
         {visible.map((record) => {
@@ -48,12 +48,12 @@ export function TasteHistoryPreview({ records, maxVisible = 3 }: { records: Tast
           const words = getGuestDescriptorWords(record.sensoryTags, record.subDescriptors);
           return (
             <div key={record.id} className="border-t border-powder-line pt-3 first:border-t-0 first:pt-0">
-              <p className="text-xs text-bordeaux">
+              <p className="text-xs text-ink">
                 {methodLabel ?? 'Способ не указан'}
                 {shop?.name ? ` · ${shop.name}` : ''}
-                <span className="text-bordeaux-dim"> · {formatTastingDate(record.createdAt)}</span>
+                <span className="text-ink-dim"> · {formatTastingDate(record.createdAt)}</span>
               </p>
-              {words.length > 0 && <p className="text-xs text-bordeaux-dim mt-0.5">{words.join(', ')}</p>}
+              {words.length > 0 && <p className="text-xs text-ink-dim mt-0.5">{words.join(', ')}</p>}
             </div>
           );
         })}
@@ -61,7 +61,7 @@ export function TasteHistoryPreview({ records, maxVisible = 3 }: { records: Tast
 
       <Link
         href="/journey"
-        className="mt-4 inline-block text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+        className="mt-4 inline-block text-xs text-ink underline underline-offset-2 hover:text-ink"
       >
         {remaining > 0 ? `Ещё ${remaining} в полной истории →` : 'Открыть полную историю вкуса →'}
       </Link>

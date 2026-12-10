@@ -31,20 +31,20 @@ export function RoastIntentCard({ profile }: { profile: ActiveReferenceRoastProf
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mt-5">
         {profile.machineModel && (
           <div className="col-span-2 flex justify-between">
-            <dt className="text-bordeaux-dim">Машина</dt>
-            <dd className="data-value text-bordeaux">{profile.machineModel}</dd>
+            <dt className="text-ink-dim">Машина</dt>
+            <dd className="data-value text-ink">{profile.machineModel}</dd>
           </div>
         )}
         {profile.agtronTarget !== null && (
           <div className="flex justify-between col-span-2">
-            <dt className="text-bordeaux-dim">Целевая степень обжарки (Agtron)</dt>
-            <dd className="data-value text-bordeaux">{profile.agtronTarget}</dd>
+            <dt className="text-ink-dim">Целевая степень обжарки (Agtron)</dt>
+            <dd className="data-value text-ink">{profile.agtronTarget}</dd>
           </div>
         )}
       </dl>
 
       {profile.notes && (
-        <p className="text-sm text-bordeaux leading-relaxed mt-5 pt-5 border-t border-powder-line">{profile.notes}</p>
+        <p className="text-sm text-ink leading-relaxed mt-5 pt-5 border-t border-powder-line">{profile.notes}</p>
       )}
     </div>
   );

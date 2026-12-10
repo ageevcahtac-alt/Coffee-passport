@@ -6,7 +6,7 @@ const OTHER_VALUE = '__other__';
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Reused across the roasting/extraction forms for every "pick a known model
 // or type your own" field (grinder, roast machine, brewer/espresso machine)
@@ -58,7 +58,7 @@ export function ComboSelect({
   if (customMode) {
     return (
       <div>
-        <label className="block text-xs text-bordeaux-dim mb-1.5">{label}</label>
+        <label className="block text-xs text-ink-dim mb-1.5">{label}</label>
         <div className="flex gap-2">
           <input
             value={value}
@@ -72,7 +72,7 @@ export function ComboSelect({
               setCustomMode(false);
               onChange('');
             }}
-            className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0"
+            className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink shrink-0"
           >
             К списку
           </button>
@@ -83,7 +83,7 @@ export function ComboSelect({
 
   return (
     <div>
-      <label className="block text-xs text-bordeaux-dim mb-1.5">{label}</label>
+      <label className="block text-xs text-ink-dim mb-1.5">{label}</label>
       <select
         value={value}
         onChange={(e) => {

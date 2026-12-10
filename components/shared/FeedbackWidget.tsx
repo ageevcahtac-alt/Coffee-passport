@@ -12,7 +12,7 @@ const FEEDBACK_TYPES: { id: PlatformFeedbackType; label: string }[] = [
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // Floating "Обратная связь" button + a compact modal — mounted once per
 // role via a thin wrapper that resolves userId/role from that role's own
@@ -80,9 +80,9 @@ export function FeedbackWidget({
               'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 ' +
               'inline-flex items-center gap-2 rounded-full border border-powder-line ' +
               'bg-surface/95 backdrop-blur-sm px-4 py-3 text-xs font-body font-medium ' +
-              'text-bordeaux shadow-[0_8px_20px_-8px_rgba(114,47,55,0.35)] ' +
+              'text-ink shadow-[0_8px_20px_-8px_rgba(110,95,84,0.16)] ' +
               'hover:bg-powder-deep transition-colors'
-            : 'inline-flex items-center gap-1.5 text-sm text-bordeaux-dim hover:text-bordeaux transition-colors'
+            : 'inline-flex items-center gap-1.5 text-sm text-ink-dim hover:text-ink transition-colors'
         }
       >
         <span aria-hidden="true">💬</span>
@@ -91,7 +91,7 @@ export function FeedbackWidget({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-bordeaux/40"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40"
           onClick={close}
         >
           <div
@@ -103,12 +103,12 @@ export function FeedbackWidget({
                        bg-surface p-6"
           >
             <div className="flex items-start justify-between gap-4 mb-6">
-              <h2 className="font-display text-xl text-bordeaux">Обратная связь</h2>
+              <h2 className="font-display text-xl text-ink">Обратная связь</h2>
               <button
                 type="button"
                 onClick={close}
                 aria-label="Закрыть"
-                className="text-bordeaux-dim text-2xl leading-none px-1 shrink-0"
+                className="text-ink-dim text-2xl leading-none px-1 shrink-0"
               >
                 ×
               </button>
@@ -119,14 +119,14 @@ export function FeedbackWidget({
                 <p className="text-3xl mb-3" aria-hidden="true">
                   ✓
                 </p>
-                <p className="font-display text-lg text-bordeaux mb-2">Спасибо!</p>
-                <p className="text-sm text-bordeaux-dim mb-5">Сообщение отправлено команде платформы.</p>
+                <p className="font-display text-lg text-ink mb-2">Спасибо!</p>
+                <p className="text-sm text-ink-dim mb-5">Сообщение отправлено команде платформы.</p>
                 <button
                   type="button"
                   onClick={close}
-                  className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                  className="inline-flex items-center justify-center rounded-md bg-coral-cta
                              text-surface font-body font-medium text-sm px-6 py-3
-                             hover:bg-bordeaux-deep transition-colors"
+                             hover:bg-coral-cta-hover transition-colors"
                 >
                   Готово
                 </button>
@@ -147,16 +147,16 @@ export function FeedbackWidget({
                           name="feedback-type"
                           checked={checked}
                           onChange={() => setType(option.id)}
-                          className="h-4 w-4 accent-current text-bordeaux"
+                          className="h-4 w-4 accent-current text-ink"
                         />
-                        <span className="text-sm text-bordeaux">{option.label}</span>
+                        <span className="text-sm text-ink">{option.label}</span>
                       </label>
                     );
                   })}
                 </div>
 
                 <div>
-                  <label htmlFor="feedback-message" className="block text-xs text-bordeaux-dim mb-1.5">
+                  <label htmlFor="feedback-message" className="block text-xs text-ink-dim mb-1.5">
                     Сообщение
                   </label>
                   <textarea
@@ -170,7 +170,7 @@ export function FeedbackWidget({
                 </div>
 
                 {!isAuthenticated && (
-                  <p className="text-xs text-bordeaux-dim">
+                  <p className="text-xs text-ink-dim">
                     Войдите в аккаунт, чтобы отправить сообщение.
                   </p>
                 )}
@@ -182,9 +182,9 @@ export function FeedbackWidget({
                   type="button"
                   onClick={handleSubmit}
                   disabled={!isAuthenticated || !message.trim() || submitting}
-                  className="inline-flex items-center justify-center rounded-md bg-bordeaux
+                  className="inline-flex items-center justify-center rounded-md bg-coral-cta
                              text-surface font-body font-medium text-sm px-6 py-4
-                             hover:bg-bordeaux-deep transition-colors
+                             hover:bg-coral-cta-hover transition-colors
                              disabled:opacity-40 disabled:pointer-events-none"
                 >
                   {submitting ? 'Отправка…' : 'Отправить'}

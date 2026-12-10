@@ -41,7 +41,7 @@ export interface GrindSourceRecipe {
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 // The reusable sensory evaluation engine behind BOTH the catalog-linked
 // blind-cupping flow (/passport/[lotId]/taste) and the fully isolated
@@ -140,7 +140,7 @@ export function TastingForm({
 
       <div>
         <p className="section-label mb-1">Вкусовые впечатления</p>
-        <p className="text-xs text-bordeaux-dim mb-4">
+        <p className="text-xs text-ink-dim mb-4">
           Опишите так, как чувствуете вы — здесь нет правильного ответа.
         </p>
         <SensoryTagPicker
@@ -198,14 +198,14 @@ export function TastingForm({
       {sourceRecipe && (
         <div>
           <p className="section-label mb-1">Ваш помол</p>
-          <p className="text-xs text-bordeaux-dim mb-4">
+          <p className="text-xs text-ink-dim mb-4">
             Рецепт «{sourceRecipe.grinderModel} · {sourceRecipe.grinderSetting}» — укажите, на чём мололи вы.
             Пара «источник → ваша кофемолка» помогает другим переводить настройки помола (необязательно).
           </p>
           <div className="flex flex-col gap-3">
             <ComboSelect label="Кофемолка" options={HOME_GRINDER_MODELS} value={grinderModel} onChange={setGrinderModel} />
             <div>
-              <label htmlFor="grinder-setting" className="block text-xs text-bordeaux-dim mb-1.5">
+              <label htmlFor="grinder-setting" className="block text-xs text-ink-dim mb-1.5">
                 Настройка помола
               </label>
               <input
@@ -226,7 +226,7 @@ export function TastingForm({
             type="button"
             onClick={onCancel}
             className="inline-flex items-center justify-center rounded-md border border-powder-line
-                       text-bordeaux font-body font-medium text-sm px-6 py-4 flex-1
+                       text-ink font-body font-medium text-sm px-6 py-4 flex-1
                        hover:bg-powder-deep transition-colors"
           >
             Отмена
@@ -254,16 +254,16 @@ export function TastingForm({
               grinderSetting: sourceRecipe ? grinderSetting.trim() || null : null,
             })
           }
-          className={`inline-flex items-center justify-center rounded-md bg-bordeaux
+          className={`inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4
-                     hover:bg-bordeaux-deep transition-colors
+                     hover:bg-coral-cta-hover transition-colors
                      disabled:opacity-40 disabled:pointer-events-none ${onCancel ? 'flex-[2]' : 'w-full'}`}
         >
           {submitLabel}
         </button>
       </div>
       {!canSave && (
-        <p className="text-xs text-bordeaux-dim -mt-4 text-center">Поставьте оценку, чтобы сохранить</p>
+        <p className="text-xs text-ink-dim -mt-4 text-center">Поставьте оценку, чтобы сохранить</p>
       )}
     </div>
   );

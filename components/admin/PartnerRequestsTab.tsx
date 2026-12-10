@@ -64,25 +64,25 @@ export function PartnerRequestsTab() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4 mb-6">
-        <p className="text-sm text-bordeaux-dim">
+        <p className="text-sm text-ink-dim">
           {requests ? `${requests.length} заявок всего` : ' '}
         </p>
         <button
           type="button"
           onClick={() => setActivateFor('blank')}
-          className="inline-flex items-center justify-center rounded-md bg-coral-deep
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-4 py-2.5
-                     hover:bg-coral-text transition-colors"
+                     hover:bg-coral-cta-hover transition-colors"
         >
           + Активировать партнёра
         </button>
       </div>
 
-      {error && <p className="text-sm text-bordeaux-dim mb-4">⚠ {error}</p>}
-      {!error && !requests && <p className="text-sm text-bordeaux-dim mb-4">Загрузка заявок…</p>}
+      {error && <p className="text-sm text-ink-dim mb-4">⚠ {error}</p>}
+      {!error && !requests && <p className="text-sm text-ink-dim mb-4">Загрузка заявок…</p>}
 
       {requests && (requests.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim">Пока нет ни одной заявки.</p>
+        <p className="text-sm text-ink-dim">Пока нет ни одной заявки.</p>
       ) : (
         <div className="flex flex-col gap-4">
           {requests.map((req) => {
@@ -92,16 +92,16 @@ export function PartnerRequestsTab() {
               <div key={req.id} className="rounded-md border border-powder-line bg-surface p-5">
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <div>
-                    <h3 className="font-display text-lg text-bordeaux leading-tight">
+                    <h3 className="font-display text-lg text-ink leading-tight">
                       {req.company_name}
                     </h3>
-                    <p className="text-xs text-bordeaux-dim mt-1">
+                    <p className="text-xs text-ink-dim mt-1">
                       {req.role_requested === 'roaster' ? 'Обжарщик' : 'Кофейня'}
                       {req.city ? ` · ${req.city}` : ''}
                     </p>
                   </div>
                   <span
-                    className="rounded-full border border-coral text-bordeaux text-[11px]
+                    className="rounded-full border border-coral text-ink text-[11px]
                                uppercase tracking-widest2 px-2.5 py-1 shrink-0"
                   >
                     {PARTNER_REQUEST_STATUS_LABELS[req.status]}
@@ -110,28 +110,28 @@ export function PartnerRequestsTab() {
 
                 <dl className="grid gap-1 text-sm mb-4">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-bordeaux-dim">Контакт</dt>
-                    <dd className="text-bordeaux text-right">{req.contact_name}</dd>
+                    <dt className="text-ink-dim">Контакт</dt>
+                    <dd className="text-ink text-right">{req.contact_name}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-bordeaux-dim">Email</dt>
-                    <dd className="text-bordeaux text-right">{req.email}</dd>
+                    <dt className="text-ink-dim">Email</dt>
+                    <dd className="text-ink text-right">{req.email}</dd>
                   </div>
                   {req.phone && (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-bordeaux-dim">Телефон</dt>
-                      <dd className="text-bordeaux text-right">{req.phone}</dd>
+                      <dt className="text-ink-dim">Телефон</dt>
+                      <dd className="text-ink text-right">{req.phone}</dd>
                     </div>
                   )}
                 </dl>
 
                 {req.comment && (
-                  <p className="text-sm text-bordeaux mb-4 border-l-2 border-powder-line pl-3">
+                  <p className="text-sm text-ink mb-4 border-l-2 border-powder-line pl-3">
                     {req.comment}
                   </p>
                 )}
 
-                <label htmlFor={`notes-${req.id}`} className="block text-xs text-bordeaux-dim mb-1.5">
+                <label htmlFor={`notes-${req.id}`} className="block text-xs text-ink-dim mb-1.5">
                   Заметки менеджера
                 </label>
                 <textarea
@@ -144,7 +144,7 @@ export function PartnerRequestsTab() {
                   }}
                   placeholder="Договорились на звонок вторник, 15:00…"
                   className="w-full rounded-md border border-powder-line bg-powder px-3 py-2
-                             text-sm text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux mb-4"
+                             text-sm text-ink placeholder:text-ink-dim focus:border-coral-cta mb-4"
                 />
 
                 <div className="flex flex-wrap gap-3">
@@ -153,7 +153,7 @@ export function PartnerRequestsTab() {
                       type="button"
                       disabled={savingId === req.id}
                       onClick={() => patchRequest(req.id, { status: advance })}
-                      className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux
+                      className="text-sm text-ink underline underline-offset-2 hover:text-ink
                                  disabled:opacity-40"
                     >
                       Перевести в «{PARTNER_REQUEST_STATUS_LABELS[advance]}»
@@ -163,7 +163,7 @@ export function PartnerRequestsTab() {
                     <button
                       type="button"
                       onClick={() => setActivateFor(req)}
-                      className="text-sm text-bordeaux underline underline-offset-2 hover:text-umber"
+                      className="text-sm text-ink underline underline-offset-2 hover:text-umber"
                     >
                       Активировать
                     </button>

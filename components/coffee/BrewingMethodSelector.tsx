@@ -5,7 +5,7 @@ import { FILTER_BREWING_METHODS, type BrewingMethodId } from '@/lib/types/coffee
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux focus:border-bordeaux';
+  'text-ink focus:border-coral-cta';
 
 // Two-tier picker: the guest/author first chooses one of the two real-world
 // brewing directions — Espresso or Filter — then, for Filter, a dropdown
@@ -80,7 +80,7 @@ export function BrewingMethodSelector({
 
       {filterActive && (
         <div className="mt-3">
-          <label htmlFor={`${name}-filter-method`} className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor={`${name}-filter-method`} className="block text-xs text-ink-dim mb-1.5">
             Способ фильтра
           </label>
           <select
@@ -120,8 +120,8 @@ function MacroCard({
       className={`flex items-center justify-center text-center rounded-md border
                   px-3 py-4 text-sm cursor-pointer transition-colors
                   ${checked
-                    ? 'border-coral bg-coral-light/10 text-bordeaux font-medium'
-                    : 'border-powder-line bg-surface text-bordeaux'}`}
+                    ? 'border-coral bg-coral-light/10 text-ink font-medium'
+                    : 'border-powder-line bg-surface text-ink'}`}
     >
       <input type="radio" name={name} checked={checked} onChange={onClick} className="sr-only" />
       {label}

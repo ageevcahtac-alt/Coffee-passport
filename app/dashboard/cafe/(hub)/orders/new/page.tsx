@@ -38,7 +38,7 @@ interface CartLine {
 
 const fieldClasses =
   'w-full rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
-  'text-bordeaux placeholder:text-bordeaux-dim focus:border-bordeaux';
+  'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
 export default function NewRoasteryOrderPage() {
   const router = useRouter();
@@ -136,19 +136,19 @@ export default function NewRoasteryOrderPage() {
     <>
       <div className="flex items-start justify-between gap-4 mb-8">
         <p className="section-label flex-1">Новый заказ в ростерию</p>
-        <Link href="/dashboard/cafe/orders" className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux shrink-0">
+        <Link href="/dashboard/cafe/orders" className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink shrink-0">
           ← Все заказы
         </Link>
       </div>
 
       <section aria-label="Каталог" className="mb-10">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-3">1 · Кофе и фасовка</p>
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-3">1 · Кофе и фасовка</p>
         {catalog.status === 'loading' ? <LoadingBlock label="Загружаем каталог XO COFFEE…" /> : null}
         {catalog.status === 'error' ? (
           <ApiErrorBlock error={catalog.error} onRetry={catalog.reload} nextPath="/dashboard/cafe/orders/new" />
         ) : null}
         {catalog.status === 'ready' && catalog.data.length === 0 ? (
-          <p className="text-sm text-bordeaux-dim">Сейчас в каталоге XO COFFEE нет позиций для заказа.</p>
+          <p className="text-sm text-ink-dim">Сейчас в каталоге XO COFFEE нет позиций для заказа.</p>
         ) : null}
         {catalog.status === 'ready' && catalog.data.length > 0 ? (
           <ul className="flex flex-col gap-3">
@@ -160,18 +160,18 @@ export default function NewRoasteryOrderPage() {
       </section>
 
       <section aria-label="Состав заказа" className="mb-10">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-3">2 · Состав заказа</p>
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-3">2 · Состав заказа</p>
         {cart.length === 0 ? (
-          <p className="text-sm text-bordeaux-dim">Пока пусто — добавьте позиции из каталога выше.</p>
+          <p className="text-sm text-ink-dim">Пока пусто — добавьте позиции из каталога выше.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-powder-line rounded-md border border-powder-line bg-surface">
             {cart.map((line) => (
               <li key={line.variantId} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="flex-1 min-w-[10rem]">
-                  <p className="text-sm text-bordeaux">
+                  <p className="text-sm text-ink">
                     {line.productName} · {formatWeight(line.weightGrams)}
                   </p>
-                  <p className="text-xs text-bordeaux-dim">
+                  <p className="text-xs text-ink-dim">
                     {line.passportPublicId ?? '—'} · {formatMoney(line.price)} / уп.
                   </p>
                 </div>
@@ -183,22 +183,22 @@ export default function NewRoasteryOrderPage() {
                 <button
                   type="button"
                   onClick={() => setCart((current) => current.filter((l) => l.variantId !== line.variantId))}
-                  className="text-xs text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+                  className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
                 >
                   Убрать
                 </button>
               </li>
             ))}
             <li className="flex justify-between px-4 py-3 text-sm">
-              <span className="text-bordeaux-dim">Итого: {units} уп.</span>
-              <span className="data-value text-bordeaux">{formatMoney(total)}</span>
+              <span className="text-ink-dim">Итого: {units} уп.</span>
+              <span className="data-value text-ink">{formatMoney(total)}</span>
             </li>
           </ul>
         )}
       </section>
 
       <section aria-label="Получение" className="mb-10">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-3">3 · Получение</p>
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-3">3 · Получение</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4" role="radiogroup" aria-label="Способ получения">
           {(['coffee_shop', 'roastery_pickup'] as const).map((type) => {
             const checked = destinationType === type;
@@ -206,7 +206,7 @@ export default function NewRoasteryOrderPage() {
               <label
                 key={type}
                 className={`flex flex-col rounded-md border px-4 py-3 cursor-pointer transition-colors
-                            ${checked ? 'border-coral bg-surface' : 'border-powder-line hover:border-bordeaux-dim'}`}
+                            ${checked ? 'border-coral bg-surface' : 'border-powder-line hover:border-ink-dim'}`}
               >
                 <input
                   type="radio"
@@ -216,8 +216,8 @@ export default function NewRoasteryOrderPage() {
                   onChange={() => setDestinationType(type)}
                   className="sr-only"
                 />
-                <span className="text-sm text-bordeaux">{DESTINATION_TYPE_LABELS[type]}</span>
-                <span className="text-xs text-bordeaux-dim">
+                <span className="text-sm text-ink">{DESTINATION_TYPE_LABELS[type]}</span>
+                <span className="text-xs text-ink-dim">
                   {type === 'coffee_shop'
                     ? shop
                       ? `${shop.name} · ${shop.city}`
@@ -230,7 +230,7 @@ export default function NewRoasteryOrderPage() {
         </div>
         {destinationType === 'coffee_shop' ? (
           <div className="mb-3">
-            <label htmlFor="order-address" className="block text-xs text-bordeaux-dim mb-1.5">
+            <label htmlFor="order-address" className="block text-xs text-ink-dim mb-1.5">
               Адрес доставки
             </label>
             <input
@@ -244,7 +244,7 @@ export default function NewRoasteryOrderPage() {
           </div>
         ) : null}
         <div>
-          <label htmlFor="order-contact" className="block text-xs text-bordeaux-dim mb-1.5">
+          <label htmlFor="order-contact" className="block text-xs text-ink-dim mb-1.5">
             Контакт для связи (необязательно)
           </label>
           <input
@@ -265,14 +265,14 @@ export default function NewRoasteryOrderPage() {
           setSubmitError(null);
           setReviewOpen(true);
         }}
-        className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-bordeaux
+        className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-coral-cta
                    text-surface font-body font-medium text-sm px-6 py-3
-                   hover:bg-bordeaux-deep transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                   hover:bg-coral-cta-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Проверить заказ
       </button>
       {destinationType === 'coffee_shop' && address.trim() === '' && cart.length > 0 ? (
-        <p className="text-xs text-bordeaux-dim mt-2">Укажите адрес доставки или выберите самовывоз.</p>
+        <p className="text-xs text-ink-dim mt-2">Укажите адрес доставки или выберите самовывоз.</p>
       ) : null}
 
       {reviewOpen ? (
@@ -290,21 +290,21 @@ export default function NewRoasteryOrderPage() {
                 <span>
                   {line.productName} · {formatWeight(line.weightGrams)}
                 </span>
-                <span className="data-value text-bordeaux">× {line.quantity}</span>
+                <span className="data-value text-ink">× {line.quantity}</span>
               </li>
             ))}
           </ul>
           <p>
-            <span className="text-bordeaux-dim">Получение: </span>
+            <span className="text-ink-dim">Получение: </span>
             {DESTINATION_TYPE_LABELS[destinationType]}
             {destinationType === 'coffee_shop' ? ` · ${address}` : ` · ${ROASTERY_PICKUP_LABEL}`}
           </p>
           <p>
-            <span className="text-bordeaux-dim">Ориентировочно: </span>
-            <span className="data-value text-bordeaux">{formatMoney(total)}</span>
-            <span className="block text-xs text-bordeaux-dim">Итоговую сумму фиксирует XO COFFEE по своему прайсу.</span>
+            <span className="text-ink-dim">Ориентировочно: </span>
+            <span className="data-value text-ink">{formatMoney(total)}</span>
+            <span className="block text-xs text-ink-dim">Итоговую сумму фиксирует XO COFFEE по своему прайсу.</span>
           </p>
-          <p className="text-xs text-bordeaux-dim">
+          <p className="text-xs text-ink-dim">
             После отправки XO COFFEE подтвердит заказ, и он попадёт в производство ростерии.
           </p>
         </ConfirmDialog>
@@ -328,17 +328,17 @@ function ProductCard({
   return (
     <li className="rounded-md border border-powder-line bg-surface px-4 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <p className="font-display text-lg text-bordeaux">{product.name}</p>
+        <p className="font-display text-lg text-ink">{product.name}</p>
         {product.passport_public_id ? (
           <Link
             href={`/passport/${encodeURIComponent(product.passport_public_id)}`}
-            className="text-[11px] text-bordeaux-dim underline underline-offset-2 hover:text-bordeaux"
+            className="text-[11px] text-ink-dim underline underline-offset-2 hover:text-ink"
           >
             Паспорт лота {product.passport_public_id}
           </Link>
         ) : null}
       </div>
-      {product.description ? <p className="text-sm text-bordeaux-dim mb-3">{product.description}</p> : null}
+      {product.description ? <p className="text-sm text-ink-dim mb-3">{product.description}</p> : null}
 
       <div className="flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label={`Фасовка: ${product.name}`}>
         {product.variants.map((option) => {
@@ -347,7 +347,7 @@ function ProductCard({
             <label
               key={option.id}
               className={`rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors
-                          ${checked ? 'border-coral bg-surface text-bordeaux' : 'border-powder-line text-bordeaux-dim hover:border-bordeaux-dim'}`}
+                          ${checked ? 'border-coral bg-surface text-ink' : 'border-powder-line text-ink-dim hover:border-ink-dim'}`}
             >
               <input
                 type="radio"
@@ -374,8 +374,8 @@ function ProductCard({
             setAdded(true);
             window.setTimeout(() => setAdded(false), 1500);
           }}
-          className="inline-flex items-center justify-center rounded-md border border-bordeaux px-4 py-2.5
-                     text-sm font-body text-bordeaux hover:bg-bordeaux hover:text-surface transition-colors
+          className="inline-flex items-center justify-center rounded-md border border-coral-cta px-4 py-2.5
+                     text-sm font-body text-ink hover:bg-coral-cta hover:text-surface transition-colors
                      disabled:opacity-40"
         >
           {added ? 'Добавлено ✓' : 'В заказ'}
@@ -393,7 +393,7 @@ function QuantityStepper({ value, onChange, label }: { value: number; onChange: 
         type="button"
         aria-label="Меньше"
         onClick={() => onChange(clamp(value - 1))}
-        className="px-3 text-lg text-bordeaux-dim hover:text-bordeaux"
+        className="px-3 text-lg text-ink-dim hover:text-ink"
       >
         −
       </button>
@@ -405,13 +405,13 @@ function QuantityStepper({ value, onChange, label }: { value: number; onChange: 
         aria-label={label}
         value={value}
         onChange={(event) => onChange(clamp(Number(event.target.value)))}
-        className="w-16 bg-transparent text-center text-sm data-value text-bordeaux py-2"
+        className="w-16 bg-transparent text-center text-sm data-value text-ink py-2"
       />
       <button
         type="button"
         aria-label="Больше"
         onClick={() => onChange(clamp(value + 1))}
-        className="px-3 text-lg text-bordeaux-dim hover:text-bordeaux"
+        className="px-3 text-lg text-ink-dim hover:text-ink"
       >
         +
       </button>

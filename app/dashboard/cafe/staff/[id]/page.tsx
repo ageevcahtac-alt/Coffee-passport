@@ -22,8 +22,8 @@ export default function StaffDetailPage({ params }: { params: { id: string } }) 
     if (!mounted) return null;
     return (
       <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl text-bordeaux mb-2">Сотрудник не найден</h1>
-        <p className="text-bordeaux-dim text-sm">Возможно, карточка была удалена или ссылка неверна.</p>
+        <h1 className="font-display text-2xl text-ink mb-2">Сотрудник не найден</h1>
+        <p className="text-ink-dim text-sm">Возможно, карточка была удалена или ссылка неверна.</p>
       </main>
     );
   }
@@ -34,9 +34,9 @@ export default function StaffDetailPage({ params }: { params: { id: string } }) 
         <div className="flex items-start gap-4 mb-8">
           <StaffAvatar name={member.name} size="lg" />
           <div className="flex-1">
-            <h1 className="font-display text-2xl text-bordeaux leading-tight">{member.name}</h1>
+            <h1 className="font-display text-2xl text-ink leading-tight">{member.name}</h1>
             <span
-              className="inline-block rounded-full border border-coral text-bordeaux text-[11px]
+              className="inline-block rounded-full border border-coral text-ink text-[11px]
                          uppercase tracking-widest2 px-2.5 py-1 mt-2"
             >
               {STAFF_ROLE_LABELS[member.role]}
@@ -47,26 +47,26 @@ export default function StaffDetailPage({ params }: { params: { id: string } }) 
         <p className="section-label mb-4">Личные данные</p>
         <dl className="flex flex-col gap-4 mb-10 text-sm">
           <div>
-            <dt className="text-xs text-bordeaux-dim mb-1">Дата приёма на работу</dt>
-            <dd className="data-value text-bordeaux">
+            <dt className="text-xs text-ink-dim mb-1">Дата приёма на работу</dt>
+            <dd className="data-value text-ink">
               {member.hireDate ? formatDate(member.hireDate) : 'Не указана'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim mb-1">Заслуги / Достижения</dt>
-            <dd className="text-bordeaux">{member.achievements || 'Пока не заполнено.'}</dd>
+            <dt className="text-xs text-ink-dim mb-1">Заслуги / Достижения</dt>
+            <dd className="text-ink">{member.achievements || 'Пока не заполнено.'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim mb-1">Интересы / Хобби</dt>
-            <dd className="text-bordeaux">{member.hobbies || 'Пока не заполнено.'}</dd>
+            <dt className="text-xs text-ink-dim mb-1">Интересы / Хобби</dt>
+            <dd className="text-ink">{member.hobbies || 'Пока не заполнено.'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim mb-1">Лидерские качества</dt>
-            <dd className="text-bordeaux">{member.leadershipQualities || 'Пока не заполнено.'}</dd>
+            <dt className="text-xs text-ink-dim mb-1">Лидерские качества</dt>
+            <dd className="text-ink">{member.leadershipQualities || 'Пока не заполнено.'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-bordeaux-dim mb-1">От руководителя</dt>
-            <dd className="text-bordeaux">{member.managerNote || 'Пока не заполнено.'}</dd>
+            <dt className="text-xs text-ink-dim mb-1">От руководителя</dt>
+            <dd className="text-ink">{member.managerNote || 'Пока не заполнено.'}</dd>
           </div>
         </dl>
 
@@ -75,7 +75,7 @@ export default function StaffDetailPage({ params }: { params: { id: string } }) 
         <div className="flex flex-wrap gap-x-4 gap-y-2 mt-10">
           <Link
             href="/dashboard/cafe/team"
-            className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+            className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             ← Назад к команде
           </Link>

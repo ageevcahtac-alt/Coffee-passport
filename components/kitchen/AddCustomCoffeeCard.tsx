@@ -8,8 +8,8 @@ export function AddCustomCoffeeCard({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className="w-full aspect-[4/3] sm:aspect-auto sm:h-full min-h-[220px] rounded-md border-2 border-dashed
-                 border-bordeaux-mute bg-powder flex flex-col items-center justify-center gap-2
-                 text-bordeaux-dim hover:border-coral hover:text-bordeaux transition-colors"
+                 border-ink-mute bg-powder flex flex-col items-center justify-center gap-2
+                 text-ink-dim hover:border-coral hover:text-ink transition-colors"
     >
       <span className="text-3xl leading-none" aria-hidden="true">
         +

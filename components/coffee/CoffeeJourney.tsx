@@ -24,15 +24,15 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
   if (records.length === 0) {
     return (
       <div className="text-center py-16">
-        <p className="text-bordeaux-dim text-sm mb-6 max-w-xs mx-auto">
+        <p className="text-ink-dim text-sm mb-6 max-w-xs mx-auto">
           Здесь появятся кофе, которые вы попробовали. Отсканируйте первый, чтобы начать
           свой путь.
         </p>
         <Link
           href="/scan"
-          className="inline-flex items-center justify-center rounded-md bg-bordeaux
+          className="inline-flex items-center justify-center rounded-md bg-coral-cta
                      text-surface font-body font-medium text-sm px-6 py-4
-                     hover:bg-bordeaux-deep transition-colors"
+                     hover:bg-coral-cta-hover transition-colors"
         >
           Сканировать кофе
         </Link>
@@ -73,15 +73,15 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                 className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
               >
                 <div>
-                  <h2 className="font-display text-lg text-bordeaux leading-tight">
+                  <h2 className="font-display text-lg text-ink leading-tight">
                     {roaster?.name ?? roasterId}
                   </h2>
-                  <p className="text-xs text-bordeaux-dim mt-0.5">
+                  <p className="text-xs text-ink-dim mt-0.5">
                     {lotIds.length} лотов · {roasterRecords.length} дегустаций
                   </p>
                 </div>
                 <span
-                  className={`text-bordeaux-dim text-lg leading-none transition-transform shrink-0 ${
+                  className={`text-ink-dim text-lg leading-none transition-transform shrink-0 ${
                     isRoasterOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -111,19 +111,19 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                           className="w-full flex items-center justify-between gap-4 px-4 py-3 text-left"
                         >
                           <div>
-                            <p className="text-sm font-medium text-bordeaux leading-tight">{lot.name}</p>
-                            <p className="text-xs text-bordeaux-dim mt-0.5">
+                            <p className="text-sm font-medium text-ink leading-tight">{lot.name}</p>
+                            <p className="text-xs text-ink-dim mt-0.5">
                               {lot.country} · {lot.region}
                             </p>
                           </div>
-                          <span className="data-value text-xs text-bordeaux shrink-0">
+                          <span className="data-value text-xs text-ink shrink-0">
                             {lot.qGrade.toFixed(1)}
                           </span>
                         </button>
 
                         {isLotOpen && (
                           <div className="px-4 pb-4">
-                            <p className="text-xs text-bordeaux-dim mb-2">Кофейни и даты дегустаций</p>
+                            <p className="text-xs text-ink-dim mb-2">Кофейни и даты дегустаций</p>
                             <ul className="flex flex-col gap-1.5 mb-3">
                               {lotRecords.map((record) => {
                                 const shop = getCoffeeShopById(record.coffeeShopId);
@@ -133,13 +133,13 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                                       type="button"
                                       onClick={() => setOpenRecord(record)}
                                       className="w-full flex items-center justify-between gap-3 text-left
-                                                 text-sm text-bordeaux hover:text-bordeaux"
+                                                 text-sm text-ink hover:text-ink"
                                     >
                                       <span>
                                         {shop?.name ?? record.coffeeShopId}
                                         {shop?.city ? ` · ${shop.city}` : ''}
                                       </span>
-                                      <span className="data-value text-xs text-bordeaux-dim shrink-0">
+                                      <span className="data-value text-xs text-ink-dim shrink-0">
                                         {formatTastingDate(record.createdAt)}
                                       </span>
                                     </button>
@@ -150,7 +150,7 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                             <button
                               type="button"
                               onClick={() => setPassportLotId(lot.id)}
-                              className="text-xs text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+                              className="text-xs text-ink underline underline-offset-2 hover:text-ink"
                             >
                               Открыть паспорт лота →
                             </button>

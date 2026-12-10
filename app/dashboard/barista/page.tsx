@@ -35,10 +35,10 @@ export default function BaristaDashboardPage() {
   return (
     <main className="min-h-dvh px-6 py-16">
       <div className="max-w-2xl mx-auto w-full">
-        <p className="text-xs uppercase tracking-widest2 text-bordeaux-dim font-body mb-2">
+        <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
           {shop.name} · {shop.city}
         </p>
-        <h1 className="font-display text-3xl text-bordeaux mb-10">{barista.name}</h1>
+        <h1 className="font-display text-3xl text-ink mb-10">{barista.name}</h1>
 
         <section className="mb-12">
           <p className="section-label mb-4">Мой профиль</p>
@@ -51,7 +51,7 @@ export default function BaristaDashboardPage() {
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
-              className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-3"
+              className="text-sm text-ink underline underline-offset-2 hover:text-ink mt-3"
             >
               Редактировать профиль
             </button>
@@ -64,7 +64,7 @@ export default function BaristaDashboardPage() {
 
         <p className="section-label mb-4">Мои рекомендации по лотам</p>
         {menuLots.length === 0 ? (
-          <p className="text-sm text-bordeaux-dim">
+          <p className="text-sm text-ink-dim">
             В меню кофейни пока нет лотов — рекомендации появятся, когда кофейня добавит зерно в меню.
           </p>
         ) : (
@@ -77,7 +77,7 @@ export default function BaristaDashboardPage() {
 
         <Link
           href="/dashboard/cafe"
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux mt-10 inline-block"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink mt-10 inline-block"
         >
           ← Меню кофейни
         </Link>
@@ -147,12 +147,12 @@ function LotRecipeRow({
 
   return (
     <div className="rounded-md border border-powder-line bg-surface p-5">
-      <h3 className="font-display text-lg text-bordeaux leading-tight mb-3">{lot.name}</h3>
+      <h3 className="font-display text-lg text-ink leading-tight mb-3">{lot.name}</h3>
 
       {actionError && <p className="text-xs text-turquoise-deep mb-3">{actionError}</p>}
 
       {myRecipes.length === 0 ? (
-        <p className="text-sm text-bordeaux-dim mb-3">Рекомендация ещё не опубликована.</p>
+        <p className="text-sm text-ink-dim mb-3">Рекомендация ещё не опубликована.</p>
       ) : (
         <div className="flex flex-col gap-3 mb-3">
           {myRecipes.map((recipe) => (
@@ -197,7 +197,7 @@ function LotRecipeRow({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="text-sm text-bordeaux underline underline-offset-2 hover:text-bordeaux"
+          className="text-sm text-ink underline underline-offset-2 hover:text-ink"
         >
           + Добавить рецепт под другой метод
         </button>
