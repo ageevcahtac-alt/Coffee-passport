@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Inter, IBM_Plex_Mono } from 'next/font/google';
 import { DevRoleSwitcher } from '@/components/dev/DevRoleSwitcher';
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
+import { ChunkReloadGuard } from '@/components/shared/ChunkReloadGuard';
 import './globals.css';
 
 const display = Fraunces({
@@ -54,6 +55,7 @@ export default function RootLayout({
       <body>
         {children}
         {process.env.NEXT_PUBLIC_PILOT_DEMO_ENABLED === 'true' && <DevRoleSwitcher />}
+        <ChunkReloadGuard />
         <ServiceWorkerRegister />
       </body>
     </html>
