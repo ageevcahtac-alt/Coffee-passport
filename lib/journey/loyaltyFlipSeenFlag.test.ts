@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hasSeenLoyaltyFlip, LOYALTY_FLIP_SEEN_EVENT, markLoyaltyFlipSeen } from './loyaltyFlipSeenFlag';
+import { LOYALTY_FLIP_SEEN_EVENT } from './loyaltyFlipSeenFlag';
 
 class MemoryStorage {
   private map = new Map<string, string>();
@@ -14,8 +14,13 @@ class MemoryStorage {
   }
 }
 
+async function loadFlag() {
+  return import('./loyaltyFlipSeenFlag');
+}
+
 describe('loyaltyFlipSeenFlag', () => {
   beforeEach(() => {
+    vi.resetModules();
     (globalThis as unknown as { window: EventTarget & { localStorage: MemoryStorage } }).window =
       Object.assign(new EventTarget(), { localStorage: new MemoryStorage() });
   });
@@ -24,19 +29,22 @@ describe('loyaltyFlipSeenFlag', () => {
     delete (globalThis as { window?: unknown }).window;
   });
 
-  it('по умолчанию переворот не видели, после отметки — видели навсегда', () => {
+  it('по умолчанию переворот не видели, после отметки — видели навсегда', async () => {
+    const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
     expect(hasSeenLoyaltyFlip('user-1')).toBe(false);
     markLoyaltyFlipSeen('user-1');
     expect(hasSeenLoyaltyFlip('user-1')).toBe(true);
     expect(window.localStorage.getItem('coffee-passport:loyalty-flip-seen:user-1')).toBe('1');
   });
 
-  it('разделяет флаг по userId: другой гость на том же устройстве увидит хинт', () => {
+  it('разделяет флаг по userId: другой гость на том же устройстве увидит хинт', async () => {
+    const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
     markLoyaltyFlipSeen('user-1');
     expect(hasSeenLoyaltyFlip('user-2')).toBe(false);
   });
 
-  it('без userId использует гостевой ключ устройства', () => {
+  it('без userId использует гостевой ключ устройства', async () => {
+    const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
     expect(hasSeenLoyaltyFlip(null)).toBe(false);
     markLoyaltyFlipSeen(null);
     expect(hasSeenLoyaltyFlip(null)).toBe(true);
@@ -44,21 +52,27 @@ describe('loyaltyFlipSeenFlag', () => {
     expect(window.localStorage.getItem('coffee-passport:loyalty-flip-seen')).toBe('1');
   });
 
-  it('без window (SSR) не бросает исключение и считает хинт непросмотренным', () => {
+  it('без window (SSR) не бросает исключение и считает хинт непросмотренным', async () => {
+    const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
     delete (globalThis as { window?: unknown }).window;
     expect(hasSeenLoyaltyFlip('user-1')).toBe(false);
     expect(() => markLoyaltyFlipSeen('user-1')).not.toThrow();
   });
 
-  it('при недоступном localStorage не бросает исключение и всё равно уведомляет открытые карты', () => {
-    const listener = vi.fn();
-    window.addEventListener(LOYALTY_FLIP_SEEN_EVENT, listener);
+  it('при заблокированном localStorage скрывает хинт и на других картах в пределах вкладки (Codex r1)', async () => {
+    const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
+    const otherCardListener = vi.fn(() => hasSeenLoyaltyFlip('user-1'));
+    window.addEventListener(LOYALTY_FLIP_SEEN_EVENT, otherCardListener);
     (globalThis as unknown as { window: { localStorage: unknown } }).window.localStorage = {
       getItem() { throw new Error('denied'); },
       setItem() { throw new Error('quota'); },
     };
+
     expect(hasSeenLoyaltyFlip('user-1')).toBe(false);
-    expect(() => markLoyaltyFlipSeen('user-1')).not.toThrow();
-    expect(listener).toHaveBeenCalledTimes(1);
+    markLoyaltyFlipSeen('user-1');
+
+    expect(otherCardListener).toHaveBeenCalledTimes(1);
+    expect(otherCardListener).toHaveReturnedWith(true);
+    expect(hasSeenLoyaltyFlip('user-1')).toBe(true);
   });
 });

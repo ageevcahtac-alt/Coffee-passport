@@ -8,15 +8,22 @@ const KEY_PREFIX = 'coffee-passport:loyalty-flip-seen:';
 const GUEST_KEY = 'coffee-passport:loyalty-flip-seen';
 export const LOYALTY_FLIP_SEEN_EVENT = 'coffee-passport:loyalty-flip-seen-changed';
 
+// Фолбэк на время жизни вкладки, если localStorage заблокирован: иначе событие
+// переворота на одной карте перечитало бы недоступное хранилище на остальных
+// картах как «ещё не видели» и оставило бы на них хинт (Codex r1).
+const seenInMemory = new Set<string>();
+
 function key(userId?: string | null): string {
   return userId ? `${KEY_PREFIX}${userId}` : GUEST_KEY;
 }
 
 export function markLoyaltyFlipSeen(userId?: string | null): void {
+  const storageKey = key(userId);
+  seenInMemory.add(storageKey);
   try {
-    window.localStorage.setItem(key(userId), '1');
+    window.localStorage.setItem(storageKey, '1');
   } catch {
-    // Хранилище недоступно — просто не запоминаем, без сбоя переворота карты.
+    // Хранилище недоступно — запоминаем хотя бы в пределах текущей вкладки.
   }
   // На экране может быть несколько карт кофеен: после первого переворота любой
   // из них подсказка скрывается сразу на всех, а не ждёт перезагрузки страницы.
@@ -26,8 +33,10 @@ export function markLoyaltyFlipSeen(userId?: string | null): void {
 }
 
 export function hasSeenLoyaltyFlip(userId?: string | null): boolean {
+  const storageKey = key(userId);
+  if (seenInMemory.has(storageKey)) return true;
   try {
-    return window.localStorage.getItem(key(userId)) === '1';
+    return window.localStorage.getItem(storageKey) === '1';
   } catch {
     return false;
   }
