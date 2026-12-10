@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { EnthusiastAuthForm } from './EnthusiastAuthForm';
 
 vi.mock('@/app/auth/actions', () => ({
-  signInWithPassword: vi.fn(),
-  signUpWithPassword: vi.fn(),
+  signInWithPassword: async () => '',
+  signUpWithPassword: async () => '',
 }));
 
 describe('EnthusiastAuthForm — восстановление пароля', () => {
@@ -17,5 +17,20 @@ describe('EnthusiastAuthForm — восстановление пароля', () 
   it('в регистрации ссылки «Забыли пароль?» нет', () => {
     const html = renderToStaticMarkup(createElement(EnthusiastAuthForm, { initialMode: 'signup' }));
     expect(html).not.toContain('Забыли пароль?');
+  });
+});
+
+describe('EnthusiastAuthForm — двойной ввод пароля при регистрации', () => {
+  it('в регистрации есть поле «Повторите пароль» с name="confirmation"', () => {
+    const html = renderToStaticMarkup(createElement(EnthusiastAuthForm, { initialMode: 'signup' }));
+    expect(html).toContain('Повторите пароль');
+    expect(html).toContain('id="enthusiast-password-confirmation"');
+    expect(html).toContain('name="confirmation"');
+  });
+
+  it('на входе поля «Повторите пароль» нет', () => {
+    const html = renderToStaticMarkup(createElement(EnthusiastAuthForm, { initialMode: 'login' }));
+    expect(html).not.toContain('Повторите пароль');
+    expect(html).not.toContain('name="confirmation"');
   });
 });

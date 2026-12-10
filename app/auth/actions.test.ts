@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signInWithPassword, signUpWithPassword } from './actions';
 import { CONSENT_PD_REQUIRED_MESSAGE, PRIVACY_POLICY_VERSION } from '@/lib/auth/consent';
+import { PASSWORDS_MISMATCH_MESSAGE } from '@/lib/auth/passwordValidation';
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), redirect: vi.fn(), revalidate: vi.fn(), profile: vi.fn(), signOut: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: {
@@ -39,7 +40,10 @@ describe('password actions return usable contextual errors', () => {
     const fill = (form: FormData) => {
       form.set('email', 'guest@example.test');
       form.set('password', 'invalid');
-      if (action === signUpWithPassword) form.set('consent_pd', 'on');
+      if (action === signUpWithPassword) {
+        form.set('confirmation', 'invalid');
+        form.set('consent_pd', 'on');
+      }
       return form;
     };
     it(`${name} shows error while preserving QR context`, async () => {
@@ -57,7 +61,11 @@ describe('password actions return usable contextual errors', () => {
       mocks.auth.mockResolvedValue({ error: null });
       const form = new FormData();
       form.set('next', '/passport/X');
-      if (action === signUpWithPassword) form.set('consent_pd', 'on');
+      if (action === signUpWithPassword) {
+        form.set('password', 'invalid');
+        form.set('confirmation', 'invalid');
+        form.set('consent_pd', 'on');
+      }
       await expect(action(form)).rejects.toThrow('/passport/X');
       expect(mocks.revalidate).toHaveBeenCalledWith('/', 'layout');
     });
@@ -69,6 +77,7 @@ describe('signup consent on personal data (152-ФЗ)', () => {
     const form = new FormData();
     form.set('email', 'consent@example.test');
     form.set('password', 'fake-password');
+    form.set('confirmation', 'fake-password');
     form.set('next', '/journey');
     for (const [key, value] of Object.entries(overrides)) form.set(key, value);
     return form;
@@ -114,6 +123,49 @@ describe('signup consent on personal data (152-ФЗ)', () => {
       signUpWithPassword(signup({ consent_pd: 'on', consent_notifications: 'on' }))
     ).rejects.toThrow('/loyalty');
     expect(mocks.auth.mock.calls[0][0].options.data.consent_notifications).toBe(true);
+  });
+});
+
+describe('signup password confirmation', () => {
+  beforeEach(() => {
+    mocks.auth.mockReset().mockResolvedValue({ error: null });
+    mocks.redirect.mockReset().mockImplementation((path: string) => { throw new Error(path); });
+    mocks.revalidate.mockReset();
+  });
+
+  const signup = (overrides: Record<string, string> = {}) => {
+    const form = new FormData();
+    form.set('email', 'confirm@example.test');
+    form.set('password', 'fake-password');
+    form.set('confirmation', 'fake-password');
+    form.set('consent_pd', 'on');
+    for (const [key, value] of Object.entries(overrides)) form.set(key, value);
+    return form;
+  };
+
+  it('refuses mismatched passwords before signUp is called', async () => {
+    const errorQuery = new URLSearchParams({ error: PASSWORDS_MISMATCH_MESSAGE }).toString();
+    await expect(signUpWithPassword(signup({ confirmation: 'other-password' }))).rejects.toThrow(
+      `/auth/login?${errorQuery}`
+    );
+    expect(mocks.auth).not.toHaveBeenCalled();
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it('refuses a crafted POST without confirmation', async () => {
+    const form = signup();
+    form.delete('confirmation');
+    await expect(signUpWithPassword(form)).rejects.toThrow(
+      `/auth/login?${new URLSearchParams({ error: PASSWORDS_MISMATCH_MESSAGE }).toString()}`
+    );
+    expect(mocks.auth).not.toHaveBeenCalled();
+  });
+
+  it('keeps the safe error redirect on mismatch', async () => {
+    await expect(
+      signUpWithPassword(signup({ confirmation: 'other', errorRedirect: 'https://evil.example' }))
+    ).rejects.toThrow(`/?${new URLSearchParams({ error: PASSWORDS_MISMATCH_MESSAGE }).toString()}`);
+    expect(mocks.auth).not.toHaveBeenCalled();
   });
 });
 

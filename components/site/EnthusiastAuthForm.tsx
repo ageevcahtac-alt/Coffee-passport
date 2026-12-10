@@ -7,6 +7,7 @@ import {
   PASSWORD_RESET_SENT_MESSAGE,
   requestPasswordReset,
 } from '@/lib/auth/passwordRecovery';
+import { PASSWORDS_MISMATCH_MESSAGE, passwordsMatch } from '@/lib/auth/passwordValidation';
 import { PasswordInput } from '@/components/shared/PasswordInput';
 
 const fieldClasses =
@@ -46,6 +47,9 @@ export function EnthusiastAuthForm({
 }) {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [consentPd, setConsentPd] = useState(false);
   const [consentNotifications, setConsentNotifications] = useState(false);
   const [consentError, setConsentError] = useState(false);
@@ -55,6 +59,7 @@ export function EnthusiastAuthForm({
 
   function switchMode(nextMode: 'login' | 'signup' | 'forgot') {
     setMode(nextMode);
+    setPasswordError('');
     setResetSent(false);
     setResetError('');
   }
@@ -77,18 +82,32 @@ export function EnthusiastAuthForm({
   // submission (Enter в поле ничего не шлёт), поэтому ловим Enter сами —
   // показываем inline-ошибку, до server action дело по-прежнему не доходит.
   function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if (event.key === 'Enter' && mode === 'signup' && !consentPd) {
+    if (event.key !== 'Enter' || mode !== 'signup') return;
+    if (!consentPd) {
       event.preventDefault();
       setConsentError(true);
+      return;
+    }
+    if (!passwordsMatch(password, confirmation)) {
+      event.preventDefault();
+      setPasswordError(PASSWORDS_MISMATCH_MESSAGE);
     }
   }
 
   // Обход кнопки через отправку формы (если браузер всё же решит сабмитить):
-  // без обязательного согласия сабмит обрезаем здесь — signUp не вызывается.
+  // без обязательного согласия или при разных паролях сабмит обрезаем здесь —
+  // signUp не вызывается (серверный action повторяет обе проверки).
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    if (mode !== 'signup' || consentPd) return;
-    event.preventDefault();
-    setConsentError(true);
+    if (mode !== 'signup') return;
+    if (!consentPd) {
+      event.preventDefault();
+      setConsentError(true);
+      return;
+    }
+    if (!passwordsMatch(password, confirmation)) {
+      event.preventDefault();
+      setPasswordError(PASSWORDS_MISMATCH_MESSAGE);
+    }
   }
 
   return (
@@ -210,9 +229,48 @@ export function EnthusiastAuthForm({
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           required
           minLength={6}
+          value={password}
+          onChange={(event) => {
+            const value = event.target.value;
+            setPassword(value);
+            if (passwordError && passwordsMatch(value, confirmation)) setPasswordError('');
+          }}
           placeholder="••••••••"
           className={fieldClasses}
         />
+
+        {mode === 'signup' && (
+          <>
+            <label
+              htmlFor="enthusiast-password-confirmation"
+              className="text-xs uppercase tracking-widest2 text-bordeaux-dim mt-1"
+            >
+              Повторите пароль
+            </label>
+            <PasswordInput
+              id="enthusiast-password-confirmation"
+              name="confirmation"
+              autoComplete="new-password"
+              required
+              minLength={6}
+              value={confirmation}
+              onChange={(event) => {
+                const value = event.target.value;
+                setConfirmation(value);
+                if (passwordError && passwordsMatch(password, value)) setPasswordError('');
+              }}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? 'enthusiast-password-confirmation-error' : undefined}
+              placeholder="••••••••"
+              className={fieldClasses}
+            />
+            {passwordError && (
+              <p id="enthusiast-password-confirmation-error" role="alert" className="text-sm text-error">
+                {passwordError}
+              </p>
+            )}
+          </>
+        )}
 
         {error && <p role="alert" className="text-sm text-turquoise-deep">{error}</p>}
 
