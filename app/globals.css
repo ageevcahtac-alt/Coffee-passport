@@ -11,8 +11,8 @@
      тёплый серо-коричневый #6E5F54 (заголовки/основной текст), #8A7A6C (вторичный текст),
      пудровый лимонный #F5E7C1 + #7A5B1C (чипы кэшбэка и счётчики зёрен),
      фисташка #CCD8BC, эвкалипт #B3C4AC, мягкая бирюза #DCEBE9 (акцент #5FBDB6).
-     Бордо #722F37 — только крошечная печать Q-score (.q-seal) и микробейджи-счётчики;
-     в типографике, кнопках и крупных поверхностях не используется. */
+     Бордо из интерфейса убран полностью (копилка №2): печать Q-score и
+     микробейджи — в какао/коралле, тёмные модули QR — #2B2320. */
   --color-powder: #f7ede8;        /* основной фон приложения */
   --color-powder-deep: #efdcd4;   /* subtle-заливки, трек прогресса (производный) */
   --color-powder-line: #e7d2c8;   /* hairline-разделители/рамки (производный) */
@@ -23,8 +23,6 @@
   --color-ink: #6e5f54;           /* заголовки и основной текст 5.32:1 на пудре / 6.13:1 на белом */
   --color-ink-dim: #8a7a6c;       /* вторичный текст (утверждённый hex владельца) */
   --color-ink-mute: #9c8b7c;      /* слабый текст/декор карт 3.28:1 на белом (производный) */
-
-  --color-bordeaux: #722f37;      /* только печать Q-score (.q-seal) и микробейджи, 9.65:1 на белом */
 
   --color-coral: #ff6f61;         /* фирменный коралл: декор, графика, пины */
   --color-coral-cta: #e4695e;     /* основной CTA-фон + белый текст (решение владельца) */
@@ -142,7 +140,7 @@ select:autofill {
   justify-content: center;
   border-radius: var(--radius-seal);
   border: 1px solid var(--color-coral);
-  color: var(--color-bordeaux);
+  color: var(--color-ink);
   background-color: var(--color-surface);
   width: 7rem;
   height: 7rem;
@@ -258,25 +256,34 @@ select:autofill {
 }
 
 /* Магнит «Купить зерно домой» в шапке (components/shared/Navbar.tsx):
-   акцентная золотая чипса с лёгким переливом. Чистый CSS, без библиотек;
+   акцентная коралловая чипса с лёгким переливом. Чистый CSS, без библиотек;
    анимацию глушит глобальный prefers-reduced-motion блок ниже. */
 /* Пробег блика — первые 24% цикла (~3.4 с, как раньше), затем пауза ~10.6 с:
-   полный период 14 с вместо 3.4 с (в ~4 раза реже, «Копилка №1» п.9). */
+   полный период 14 с вместо 3.4 с (в ~4 раза реже, «Копилка №1» п.9).
+   Градиент втрое шире чипсы и начинается/кончается ровным --color-coral-cta:
+   на краях цикла (background-position 100% → 0%) виден только базовый цвет,
+   блик уходит полностью за края — в паузе чипса однородная, без «парковки»
+   полосы. background-color дублирует базовый оттенок как страховка
+   prefers-reduced-motion и первого кадра. */
 @keyframes chip-shimmer {
-  0% { background-position: 130% 0; }
-  24% { background-position: -130% 0; }
-  100% { background-position: -130% 0; }
+  0% { background-position: 100% 0; }
+  24% { background-position: 0% 0; }
+  100% { background-position: 0% 0; }
 }
 
 .shop-chip {
+  background-color: var(--color-coral-cta);
   background-image: linear-gradient(
     110deg,
-    var(--color-coral-cta) 20%,
-    #f2a299 38%,
-    var(--color-coral-cta) 56%,
-    var(--color-coral-cta-hover) 80%
+    var(--color-coral-cta) 0%,
+    var(--color-coral-cta) 40%,
+    #f2a299 50%,
+    var(--color-coral-cta) 60%,
+    var(--color-coral-cta) 100%
   );
-  background-size: 220% 100%;
+  background-size: 300% 100%;
+  background-position: 0% 0;
+  background-repeat: no-repeat;
   animation: chip-shimmer 14s ease-in-out infinite;
   box-shadow: 0 1px 2px rgba(110, 95, 84, 0.10);
   transition: filter 0.15s ease-out;

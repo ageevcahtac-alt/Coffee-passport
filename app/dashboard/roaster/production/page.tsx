@@ -171,7 +171,7 @@ function JobCard({ job, onSettled }: { job: ProductionJob; onSettled: (message: 
         </div>
         <div className="flex items-center gap-1.5">
           {isNewProductionJob(job) ? (
-            <span className="inline-flex items-center rounded-full bg-bordeaux px-2 py-0.5 text-[10px] font-medium text-surface">
+            <span className="inline-flex items-center rounded-full bg-coral-cta px-2 py-0.5 text-[10px] font-medium text-surface">
               Новый
             </span>
           ) : null}

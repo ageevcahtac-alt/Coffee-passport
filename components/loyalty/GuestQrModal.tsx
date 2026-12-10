@@ -27,7 +27,7 @@ export function GuestQrModal({
     QRCode.toDataURL(buildGuestQrPayload(guestId), {
       width: 360,
       margin: 2,
-      color: { dark: '#6E5F54', light: '#F7EDE8' },
+      color: { dark: '#2B2320', light: '#F7EDE8' },
     }).then((url) => {
       if (!cancelled) setQrUrl(url);
     });

@@ -78,7 +78,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
       {badge && (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-bordeaux
+          className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-coral-cta
                      text-surface text-[10px] leading-4 text-center font-medium"
         >
           {badge}
@@ -108,7 +108,7 @@ function LotNotificationRow({
     >
       <span
         aria-hidden="true"
-        className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-bordeaux'}`}
+        className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${item.read ? 'bg-transparent' : 'bg-coral-cta'}`}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
