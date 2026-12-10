@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signInWithPassword, signUpWithPassword } from './actions';
 import { CONSENT_PD_REQUIRED_MESSAGE, PRIVACY_POLICY_VERSION } from '@/lib/auth/consent';
 import { PASSWORDS_MISMATCH_MESSAGE } from '@/lib/auth/passwordValidation';
+import { RATE_LIMIT_MESSAGE } from '@/lib/auth/authError';
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), redirect: vi.fn(), revalidate: vi.fn(), profile: vi.fn(), signOut: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: {
@@ -50,6 +51,13 @@ describe('password actions return usable contextual errors', () => {
       const form = fill(new FormData());
       form.set('errorRedirect', '/auth/login?next=%2Fpassport%2FX');
       await expect(action(form)).rejects.toThrow('/auth/login?next=%2Fpassport%2FX&error=Invalid+credentials');
+      expect(mocks.revalidate).not.toHaveBeenCalled();
+    });
+    it(`${name} maps a Supabase 429 response to the rate-limit message, not invalid credentials`, async () => {
+      mocks.auth.mockResolvedValueOnce({ error: { status: 429, message: 'Too many requests' } });
+      const form = fill(new FormData());
+      const expected = `/auth/login?${new URLSearchParams({ error: RATE_LIMIT_MESSAGE }).toString()}`;
+      await expect(action(form)).rejects.toThrow(expected);
       expect(mocks.revalidate).not.toHaveBeenCalled();
     });
     it(`${name} rejects a crafted external error redirect`, async () => {

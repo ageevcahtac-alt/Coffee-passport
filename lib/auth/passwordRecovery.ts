@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@supabase/supabase-js';
+import { mapAuthErrorMessage } from '@/lib/auth/authError';
 
 export const PASSWORD_RESET_SENT_MESSAGE = 'Письмо со ссылкой отправлено — проверьте почту';
 export const PASSWORD_RESET_FAILED_MESSAGE = 'Не удалось отправить письмо. Попробуйте ещё раз.';
@@ -58,7 +59,7 @@ export async function requestPasswordReset(
     const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
       redirectTo: passwordRecoveryRedirectUrl(origin),
     });
-    if (error) return { ok: false, error: error.message || PASSWORD_RESET_FAILED_MESSAGE };
+    if (error) return { ok: false, error: mapAuthErrorMessage(error, PASSWORD_RESET_FAILED_MESSAGE) };
     return { ok: true };
   } catch {
     return { ok: false, error: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.' };

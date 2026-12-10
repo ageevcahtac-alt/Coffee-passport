@@ -7,6 +7,7 @@ import { PILOT_STAFF_PASSWORD, PILOT_STAFF_ROLES, type PilotStaffRole } from '@/
 import { authErrorPath, safeNextPath } from '@/lib/auth/safeRedirect'
 import { CONSENT_PD_REQUIRED_MESSAGE, consentSignupData } from '@/lib/auth/consent'
 import { PASSWORDS_MISMATCH_MESSAGE, passwordsMatch } from '@/lib/auth/passwordValidation'
+import { mapAuthErrorMessage } from '@/lib/auth/authError'
 import { TEMPORARY_PASSWORD_EXPIRED_MESSAGE, pendingBaristaBinding, temporaryPasswordState } from '@/lib/auth/temporaryPassword'
 import { grantPendingBaristaRights } from '@/lib/auth/grantBaristaRights'
 import { createAdminSupabaseClient } from '@/lib/supabase/adminClient'
@@ -30,7 +31,7 @@ export async function signInWithPassword(formData: FormData) {
   })
 
   if (error) {
-    redirect(authErrorPath(errorRedirect, error.message))
+    redirect(authErrorPath(errorRedirect, mapAuthErrorMessage(error)))
   }
 
   // A temporary password the cafe issued: 72 hours, then refused (the cafe
@@ -111,7 +112,7 @@ export async function signUpWithPassword(formData: FormData) {
   })
 
   if (error) {
-    redirect(authErrorPath(errorRedirect, error.message))
+    redirect(authErrorPath(errorRedirect, mapAuthErrorMessage(error)))
   }
 
   // Дефолтные лендинги формы (та же пара, что у входа) ведут энтузиаста сразу
