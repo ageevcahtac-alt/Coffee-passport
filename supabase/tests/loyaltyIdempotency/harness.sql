@@ -29,6 +29,7 @@ create table public.profiles (
   role text not null default 'enthusiast',
   cafe_id text,
   barista_id text,
+  display_name text,
   email text
 );
 
