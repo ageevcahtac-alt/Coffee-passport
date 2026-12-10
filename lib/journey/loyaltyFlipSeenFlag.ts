@@ -18,6 +18,7 @@ function key(userId?: string | null): string {
 }
 
 export function markLoyaltyFlipSeen(userId?: string | null): void {
+  if (typeof window === 'undefined') return;
   const storageKey = key(userId);
   seenInMemory.add(storageKey);
   try {
@@ -27,12 +28,11 @@ export function markLoyaltyFlipSeen(userId?: string | null): void {
   }
   // На экране может быть несколько карт кофеен: после первого переворота любой
   // из них подсказка скрывается сразу на всех, а не ждёт перезагрузки страницы.
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(LOYALTY_FLIP_SEEN_EVENT));
-  }
+  window.dispatchEvent(new Event(LOYALTY_FLIP_SEEN_EVENT));
 }
 
 export function hasSeenLoyaltyFlip(userId?: string | null): boolean {
+  if (typeof window === 'undefined') return false;
   const storageKey = key(userId);
   if (seenInMemory.has(storageKey)) return true;
   try {

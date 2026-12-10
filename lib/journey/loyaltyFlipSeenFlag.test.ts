@@ -52,11 +52,12 @@ describe('loyaltyFlipSeenFlag', () => {
     expect(window.localStorage.getItem('coffee-passport:loyalty-flip-seen')).toBe('1');
   });
 
-  it('без window (SSR) не бросает исключение и считает хинт непросмотренным', async () => {
+  it('без window (SSR) не бросает исключение и не пишет в память серверного процесса (Codex r2)', async () => {
     const { hasSeenLoyaltyFlip, markLoyaltyFlipSeen } = await loadFlag();
     delete (globalThis as { window?: unknown }).window;
     expect(hasSeenLoyaltyFlip('user-1')).toBe(false);
     expect(() => markLoyaltyFlipSeen('user-1')).not.toThrow();
+    expect(hasSeenLoyaltyFlip('user-1')).toBe(false);
   });
 
   it('при заблокированном localStorage скрывает хинт и на других картах в пределах вкладки (Codex r1)', async () => {
