@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { signInWithPassword, signUpWithPassword } from '@/app/auth/actions';
 import { CONSENT_PD_REQUIRED_MESSAGE } from '@/lib/auth/consent';
+import { PasswordInput } from '@/components/shared/PasswordInput';
 
 const fieldClasses =
   'rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
@@ -110,10 +111,9 @@ export function EnthusiastAuthForm({
         >
           Пароль
         </label>
-        <input
+        <PasswordInput
           id="enthusiast-password"
           name="password"
-          type="password"
           required
           minLength={6}
           placeholder="••••••••"

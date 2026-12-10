@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { getBrowserSupabaseClient } from '@/lib/supabase/browserClient';
+import { PasswordInput } from '@/components/shared/PasswordInput';
 
 export default function ResetPasswordPage() {
   const started = useRef(false);
@@ -88,16 +89,18 @@ export default function ResetPasswordPage() {
         <p role="status" aria-live="polite" className="mb-5 text-sm text-bordeaux-dim">{message}</p>
         {identity && !complete && (
           <form onSubmit={submit} className="flex flex-col gap-4">
-            <label className="text-sm text-bordeaux">Новый пароль
-              <input type="password" autoComplete="new-password" minLength={12} maxLength={128} required
+            <div className="text-sm text-bordeaux">
+              <label htmlFor="reset-password" className="block">Новый пароль</label>
+              <PasswordInput id="reset-password" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={password} onChange={event => setPassword(event.target.value)} disabled={busy}
                 className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
-            </label>
-            <label className="text-sm text-bordeaux">Повторите пароль
-              <input type="password" autoComplete="new-password" minLength={12} maxLength={128} required
+            </div>
+            <div className="text-sm text-bordeaux">
+              <label htmlFor="reset-password-confirmation" className="block">Повторите пароль</label>
+              <PasswordInput id="reset-password-confirmation" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={confirmation} onChange={event => setConfirmation(event.target.value)} disabled={busy}
                 className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
-            </label>
+            </div>
             <button type="submit" disabled={busy} className="rounded-md bg-bordeaux px-4 py-3 text-surface disabled:opacity-50">
               {busy ? 'Сохраняем…' : 'Сохранить пароль'}
             </button>
