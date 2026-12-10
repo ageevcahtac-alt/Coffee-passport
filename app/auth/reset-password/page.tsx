@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
             </button>
           </form>
         )}
-        {complete && <Link href="/journey" className="text-sm underline">Открыть Coffee Passport</Link>}
+        {complete && <Link href="/loyalty" className="text-sm underline">Открыть Coffee Passport</Link>}
         {!identity && <Link href="/auth/login" className="text-sm underline">Перейти ко входу</Link>}
       </div>
     </main>
