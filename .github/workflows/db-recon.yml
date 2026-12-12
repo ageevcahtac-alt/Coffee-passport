@@ -1,0 +1,106 @@
+name: db-recon
+# Предзапусковая разведка боевой БД перед будущей чисткой (0057). ТОЛЬКО ЧТЕНИЕ.
+# Запуск строго вручную владельцем; подключение и секреты — те же, что у db-migrate
+# (DEPLOY_SSH_KEY + DEPLOY_KNOWN_HOSTS → ssh prod → docker exec supabase-db psql).
+# Отчёт печатается в лог задачи и сохраняется артефактом ТОЛЬКО после redact.mjs.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: db-recon
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  recon:
+    if: github.ref == 'refs/heads/fix/pre-pilot-shortlist' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate read-only SQL
+        run: |
+          set -euo pipefail
+          SQL_FILE="supabase/recon/db-recon.sql"
+          [ -f "$SQL_FILE" ] || { echo '::error::Файл supabase/recon/db-recon.sql не найден'; exit 1; }
+          head -n 1 "$SQL_FILE" | grep -qxF 'SET default_transaction_read_only = on;' \
+            || { echo '::error::Первая строка db-recon.sql должна быть SET default_transaction_read_only = on;'; exit 1; }
+          if tail -n +2 "$SQL_FILE" | grep -inE '^[[:space:]]*(insert|update|delete|merge|create|alter|drop|truncate|grant|revoke|comment|do|call|execute|copy|lock|begin|start|commit|rollback|savepoint|prepare|deallocate|listen|notify|unlisten|cluster|vacuum|reindex|refresh|set|reset|discard|load|security|owner)\b|\\'; then
+            echo '::error::В db-recon.sql найдена команда изменения данных/схемы или psql-метакоманда'
+            exit 1
+          fi
+          echo 'OK: первая строка read-only, команд записи/DDL и psql-метакоманд нет'
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: run read-only recon
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/db-recon"
+          RAW="$RUNNER_TEMP/db-recon.raw.log"
+          REPORT="$RUNNER_TEMP/db-recon/db-recon-report.txt"
+
+          # Без -1 (общей транзакции) и с ON_ERROR_STOP=0: отсутствующая
+          # необязательная таблица фиксируется как ERROR одной выборки, а отчёт
+          # идёт дальше. PGOPTIONS дублирует read-only на уровне подключения.
+          set +e
+          {
+            printf '=== db-recon: %s UTC, ref %s, commit %s ===\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$GITHUB_REF_NAME" "$GITHUB_SHA"
+            ssh prod "docker exec -i -e PGOPTIONS=-cdefault_transaction_read_only=on supabase-db psql -U postgres -d postgres -X -v ON_ERROR_STOP=0 -P pager=off -f -" < supabase/recon/db-recon.sql 2>&1
+            printf 'RECON_EXIT_CODE=%s\n' "$?"
+          } > "$RAW"
+          set -e
+
+          # Сырой вывод не печатаем и не загружаем: в лог и артефакт идёт только
+          # прошедший redact.mjs текст (секреты, полные email, телефоны, JWT).
+          # При сбое redact.mjs set -e прерывает шаг до печати, а .tmp не mv'шится —
+          # частичный/нефильтрованный отчёт не попадёт ни в лог, ни в артефакт.
+          node scripts/ops/redact.mjs < "$RAW" > "$REPORT.tmp"
+          mv "$REPORT.tmp" "$REPORT"
+          rm -f "$RAW"
+          cat "$REPORT"
+
+          rc="$(sed -n 's/^RECON_EXIT_CODE=//p' "$REPORT" | tail -n 1)"
+          if [ "$rc" != "0" ]; then
+            echo "::error::Подключение к боевой БД или psql завершилось с кодом ${rc:-unknown}"
+            exit "${rc:-1}"
+          fi
+          if ! grep -qF '=== КОНЕЦ РАЗВЕДКИ (данные не изменялись) ===' "$REPORT"; then
+            echo '::error::Отчёт разведки не дошёл до конца — см. лог выше'
+            exit 1
+          fi
+          if grep -q 'ERROR:' "$REPORT"; then
+            echo '::warning::Часть необязательных выборок пропущена (нет таблицы/колонки) — список ERROR ниже и в отчёте'
+            grep 'ERROR:' "$REPORT" || true
+          fi
+      - name: job summary
+        if: always()
+        run: |
+          REPORT="$RUNNER_TEMP/db-recon/db-recon-report.txt"
+          {
+            echo '## DB Recon — read-only разведка боевой БД'
+            echo
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo '- Режим: только чтение (`default_transaction_read_only = on` + `PGOPTIONS`), данные не изменялись.'
+            echo '- Полный отчёт: лог шага **run read-only recon** и артефакт **db-recon-report** этого запуска.'
+            echo
+            if [ -f "$REPORT" ]; then
+              echo '### Пропущенные выборки / замечания схемы'
+              echo '```text'
+              grep -E 'ERROR:|ТАБЛИЦА НЕ НАЙДЕНА|КОЛОНКА НЕ НАЙДЕНА|СТОП:' "$REPORT" || echo 'Нет ошибок и пропущенных объектов.'
+              echo '```'
+            else
+              echo 'Отчёт не сформирован — см. лог задачи.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-recon-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/db-recon/db-recon-report.txt
+          if-no-files-found: warn
+          retention-days: 14
