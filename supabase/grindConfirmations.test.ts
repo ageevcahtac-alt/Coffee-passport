@@ -39,10 +39,13 @@ describe('grind confirmations migration (0038)', () => {
     // партнёров (счета на участие, RPC invoice_*, view просрочки); 0055 —
     // зеркалирование согласий на обработку ПДн (152-ФЗ) из
     // raw_user_meta_data в profiles (тело 0051 + consent_*); 0056 —
-    // идемпотентность loyalty_consume / loyalty_purchase_card по ключу.
+    // идемпотентность loyalty_consume / loyalty_purchase_card по ключу;
+    // 0057 — предзапусковая чистка данных (A–E: сиротские чекины двух
+    // кофеен, пастельные цвета рангов пилота, тестовые лоты TEST FLOW с
+    // записями меню, 9 тестовых гостевых учёток, brand_color пилота).
     // Страж следит за последовательностью без разрывов и коллизий.
     expect(numbers).toContain(39);
-    expect(numbers[numbers.length - 1]).toBe(56);
+    expect(numbers[numbers.length - 1]).toBe(57);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
