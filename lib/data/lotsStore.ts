@@ -179,6 +179,38 @@ export function rowToLot(row: LotWithRefs, fallback: Lot | undefined): Lot {
 // Omitted (as every other caller — dashboards, /scan's arbitrary-code
 // validation — still does) it fetches and overlays the full catalog,
 // unchanged from before.
+// П.3 живого прогона (feat/cupping-journey-fixes): sync used to swallow
+// every failure in a bare `catch {}` — on a flaky connection a refresh
+// silently left the local cache without the non-seed lots, and every
+// journey surface that joins records to lots dropped the guest's own
+// tastings until some later navigation happened to re-sync. Failures are
+// now logged (same `[lots]` prefix convention as `[checkins]`) and retried
+// ONCE, shortly after, in case the connection was just waking up.
+//
+// Дедуп — один слот на publicId (Codex-ревью, раунд 2): слот резервируется
+// в момент планирования и освобождается, только когда повторная попытка
+// завершилась (каким бы ни был результат). Поэтому параллельно упавшие
+// разные лоты ретраятся независимо по своим ключам, сбой, пришедший во
+// время выполнения повтора, второй таймер не ставит, а сам упавший повтор
+// следующий не планирует — слот ещё занят, когда его неудача дойдёт до
+// scheduleSyncRetry. Полный каталог (publicId undefined) — отдельный ключ.
+const SYNC_RETRY_DELAY_MS = 3000;
+const pendingSyncRetries = new Map<string | undefined, ReturnType<typeof setTimeout>>();
+
+function scheduleSyncRetry(publicId: string | undefined): void {
+  if (pendingSyncRetries.has(publicId)) return;
+  const timer = setTimeout(() => {
+    void (async () => {
+      try {
+        await syncLotsFromSupabase(publicId);
+      } finally {
+        pendingSyncRetries.delete(publicId);
+      }
+    })();
+  }, SYNC_RETRY_DELAY_MS);
+  pendingSyncRetries.set(publicId, timer);
+}
+
 export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
   try {
     const supabase = getBrowserSupabaseClient();
@@ -190,7 +222,11 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
       );
     if (publicId) query = query.eq('public_id', publicId);
     const { data, error } = await query;
-    if (error || !data) return;
+    if (error || !data) {
+      console.warn('[lots] Supabase sync failed, local cache stands:', error?.message ?? 'empty response');
+      scheduleSyncRetry(publicId);
+      return;
+    }
 
     const current = computeAll();
     const byId = new Map(current.map((lot) => [lot.id, lot]));
@@ -208,9 +244,12 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
     const canonicalOnly = merged.filter((lot) => !overrideIds.has(lot.id));
     cache = [...overrides, ...canonicalOnly];
     listeners.forEach((listener) => listener());
-  } catch {
+  } catch (err) {
     // Offline / migrations not applied yet in this environment — local
-    // cache (seed + localStorage) stands, exactly as before this change.
+    // cache (seed + localStorage) stands, exactly as before this change,
+    // but no longer silently: see the comment above syncLotsFromSupabase.
+    console.warn('[lots] Supabase sync threw, local cache stands:', err);
+    scheduleSyncRetry(publicId);
   }
 }
 

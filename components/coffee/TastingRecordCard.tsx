@@ -21,7 +21,12 @@ export function TastingRecordCard({
   const summary = summarizeTasting(record);
   const drinkLabel = describeDrinkType(record);
 
-  if (!lot || !roaster || !shop) return null;
+  // П.3 живого прогона: a missing Lot must not hide the guest's own record
+  // either — the card degrades to the lot's public id and drops the
+  // lot-derived details (qGrade, crop year, descriptors) until the catalog
+  // sync catches up. Roaster/shop cards are seed data; without them the
+  // card has nothing honest to show, so the old drop stays for those.
+  if (!roaster || !shop) return null;
 
   return (
     <button
@@ -32,10 +37,10 @@ export function TastingRecordCard({
     >
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
-          <h3 className="font-display text-xl text-ink leading-tight">{lot.name}</h3>
+          <h3 className="font-display text-xl text-ink leading-tight">{lot?.name ?? record.lotId}</h3>
           <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">{roaster.name}</p>
         </div>
-        <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>
+        {lot && <span className="data-value text-sm text-ink shrink-0">{lot.qGrade.toFixed(1)}</span>}
       </div>
 
       {drinkLabel && (
@@ -57,12 +62,13 @@ export function TastingRecordCard({
         <p className="text-xs text-ink-dim mb-2">⚠ Дефекты: {record.defects.length}</p>
       )}
 
-      {lot.descriptors.length > 0 && (
+      {lot && lot.descriptors.length > 0 && (
         <p className="text-xs text-ink-dim mb-3">{lot.descriptors.join(' · ')}</p>
       )}
 
       <p className="text-xs text-ink-dim">
-        Попробовано {formatTastingDate(record.createdAt)} · урожай {lot.cropYear}
+        Попробовано {formatTastingDate(record.createdAt)}
+        {lot ? ` · урожай ${lot.cropYear}` : ''}
       </p>
     </button>
   );

@@ -87,6 +87,35 @@ export function TasteComparison({
         <StarRating value={tasting.rating} label={`Ваша оценка ${tasting.rating} из 5`} />
       </div>
 
+      {/* Live-cupping finding (feat/cupping-journey-fixes): the radar is the
+          whole point of the «Сравнить» tab — owner decision: "паутину
+          возвращаем, не прячем". Shown immediately, before any descriptor
+          words, not behind the «Подробнее о восприятии» toggle. Only the
+          numeric per-axis table stays in that toggle below. Series data is
+          untouched (same guestValues/roasterValues, same resolver). */}
+      <div className="mb-5">
+        <p className="text-xs text-ink-dim mb-2">Паутина вкуса</p>
+        <FlavorRadar
+          series={[
+            { label: 'Вы', color: 'var(--color-turquoise-deep)', values: guestValues },
+            { label: 'Обжарщик', color: 'var(--color-coral-cta)', values: roasterValues },
+          ]}
+        />
+        <div className="flex items-center justify-center gap-4 mt-2 text-xs text-ink-dim">
+          <span className="flex items-center gap-1.5">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: 'var(--color-turquoise-deep)' }}
+            />
+            Вы
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-coral-cta shrink-0" />
+            Обжарщик
+          </span>
+        </div>
+      </div>
+
       {hasAnyDescriptors ? (
         <div className="mb-2">
           {/* My perception comes first and reads more prominently than the
@@ -184,27 +213,6 @@ export function TasteComparison({
 
         {detailsExpanded && (
           <div className="mt-4">
-            <FlavorRadar
-              series={[
-                { label: 'Вы', color: 'var(--color-turquoise-deep)', values: guestValues },
-                { label: 'Обжарщик', color: 'var(--color-coral-cta)', values: roasterValues },
-              ]}
-            />
-
-            <div className="flex items-center justify-center gap-4 mt-2 mb-5 text-xs text-ink-dim">
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: 'var(--color-turquoise-deep)' }}
-                />
-                Вы
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-coral-cta shrink-0" />
-                Обжарщик
-              </span>
-            </div>
-
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>

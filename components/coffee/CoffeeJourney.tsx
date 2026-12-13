@@ -94,7 +94,6 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                 <div className="flex flex-col gap-3 px-5 pb-5">
                   {lotIds.map((lotId) => {
                     const lot = getMergedLotById(lotId);
-                    if (!lot) return null;
                     const lotRecords = roasterRecords
                       .filter((record) => record.lotId === lotId)
                       .sort(
@@ -102,6 +101,11 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                       );
                     const isLotOpen = openLotId === lotId;
 
+                    // П.3 живого прогона: the lot row must never disappear
+                    // just because the lot's metadata hasn't synced yet
+                    // (a non-seed lot on a flaky connection) — the tasting
+                    // itself is right here in the record. Fall back to the
+                    // lot's public id and keep the dates clickable.
                     return (
                       <div key={lotId} className="rounded-md border border-powder-line bg-powder">
                         <button
@@ -111,14 +115,20 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                           className="w-full flex items-center justify-between gap-4 px-4 py-3 text-left"
                         >
                           <div>
-                            <p className="text-sm font-medium text-ink leading-tight">{lot.name}</p>
+                            <p className="text-sm font-medium text-ink leading-tight">
+                              {lot?.name ?? lotId}
+                            </p>
                             <p className="text-xs text-ink-dim mt-0.5">
-                              {lot.country} · {lot.region}
+                              {lot
+                                ? `${lot.country} · ${lot.region}`
+                                : 'Карточка лота ещё загружается — дегустация сохранена.'}
                             </p>
                           </div>
-                          <span className="data-value text-xs text-ink shrink-0">
-                            {lot.qGrade.toFixed(1)}
-                          </span>
+                          {lot && (
+                            <span className="data-value text-xs text-ink shrink-0">
+                              {lot.qGrade.toFixed(1)}
+                            </span>
+                          )}
                         </button>
 
                         {isLotOpen && (
@@ -147,13 +157,15 @@ export function CoffeeJourney({ records }: { records: TastingRecord[] }) {
                                 );
                               })}
                             </ul>
-                            <button
-                              type="button"
-                              onClick={() => setPassportLotId(lot.id)}
-                              className="text-xs text-ink underline underline-offset-2 hover:text-ink"
-                            >
-                              Открыть паспорт лота →
-                            </button>
+                            {lot && (
+                              <button
+                                type="button"
+                                onClick={() => setPassportLotId(lot.id)}
+                                className="text-xs text-ink underline underline-offset-2 hover:text-ink"
+                              >
+                                Открыть паспорт лота →
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>

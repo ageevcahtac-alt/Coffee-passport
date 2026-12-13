@@ -187,6 +187,26 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
   // The journey's "Пройти каппинг" preselects the blind path with ?entry=cafe.
   const [entry, setEntry] = useState<PassportEntry | null>(() => parsePassportEntry(searchParams.get('entry')));
 
+  // П.3 живого прогона — a guest re-opening a lot they already tasted (plain
+  // page refresh, arrival from «Моё путешествие» instead of a QR scan) used
+  // to land on the entry choice / «pick a shop» / «start a new tasting»
+  // screens even though their own saved tasting — with its coffeeShopId —
+  // was sitting right there in the journey. The reveal is per (lot, guest),
+  // not per visit: preselect the shop from this guest's own latest record of
+  // this lot so the comparison shows immediately, and only a guest with no
+  // record at all (or one who explicitly clears the pick below) ever sees
+  // the manual shop step again. Scoped to entry === null so the QR flows
+  // (?entry=cafe|shop) and the taste flow's own markPendingShop handback
+  // behave exactly as before.
+  const [shopPickCleared, setShopPickCleared] = useState(false);
+  const ownLotRecords = lot
+    ? journey
+        .filter((record) => record.lotId === lot.id && record.userId === currentUserId)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    : [];
+  const presetShopId = entry === null && !shopPickCleared ? (ownLotRecords[0]?.coffeeShopId ?? null) : null;
+  const effectiveShopId = selectedShopId ?? presetShopId;
+
   // Community Layer (docs/reports/COMMUNITY_LAYER_PRODUCT_AUDIT.md) — anonymized, opt-in
   // shared tastings for this exact Lot, keyed by its public_id (the same id
   // `journey`/`checkins.lot_id` already use — no Canonical Lot lookup
@@ -200,7 +220,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
   // to post-reveal. The fetch itself must be gated on the same condition
   // as the render: a saved tasting already exists for this exact
   // (lot, shop, user) triple — i.e. the guest has already revealed.
-  const hasRevealedTastingHere = hasRevealedTasting(journey, lot?.id, selectedShopId, currentUserId);
+  const hasRevealedTastingHere = hasRevealedTasting(journey, lot?.id, effectiveShopId, currentUserId);
   const [communityTastings, setCommunityTastings] = useState<CommunityTasting[]>([]);
   useEffect(() => {
     if (!lot || !hasRevealedTastingHere) {
@@ -292,7 +312,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
   const view = resolvePassportView({
     isPreview,
     entry,
-    shopId: selectedShopId,
+    shopId: effectiveShopId,
     hasTastingHere: hasRevealedTastingHere,
     canonicalStatus,
   });
@@ -311,8 +331,8 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
   // Warms the cafe-menu cache for LotRemovalCountdown below — nothing else
   // on this page reads it yet.
   useEffect(() => {
-    if (selectedShopId) void syncCafeMenuFromSupabase(selectedShopId);
-  }, [selectedShopId]);
+    if (effectiveShopId) void syncCafeMenuFromSupabase(effectiveShopId);
+  }, [effectiveShopId]);
 
   // Landing here right after saving a tasting (FarmerPinningModal's × or
   // the taste flow's own navigation) already knows which shop/roaster the
@@ -501,7 +521,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     );
   }
 
-  if (!selectedShopId) {
+  if (!effectiveShopId) {
     return (
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full">
@@ -515,8 +535,11 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
             lot={lot}
             coffeeShops={coffeeShops}
             roasters={roasters}
-            shopId={selectedShopId}
-            onShopChange={setSelectedShopId}
+            shopId={effectiveShopId}
+            onShopChange={(shopId) => {
+              setShopPickCleared(false);
+              setSelectedShopId(shopId);
+            }}
             roasterId={selectedRoasterId ?? lot.roasterId}
             onRoasterChange={setSelectedRoasterId}
           />
@@ -525,7 +548,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
     );
   }
 
-  const shop = getCoffeeShopById(selectedShopId);
+  const shop = getCoffeeShopById(effectiveShopId);
 
   // Scenario A vs. B is per (lot, coffee shop) — the same lot already
   // tasted at a different shop still starts a clean session here, matching
@@ -533,7 +556,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
   const shopTastings = journey
     .filter(
       (record) =>
-        record.lotId === lot.id && record.coffeeShopId === selectedShopId && record.userId === currentUserId
+        record.lotId === lot.id && record.coffeeShopId === effectiveShopId && record.userId === currentUserId
     )
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const latestTasting = shopTastings[0] ?? null;
@@ -553,7 +576,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
         <main className="min-h-dvh flex flex-col px-6 py-16">
           <div className="max-w-md mx-auto w-full">
             <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
-              {roaster.name} · {shop?.name ?? selectedShopId}
+              {roaster.name} · {shop?.name ?? effectiveShopId}
             </p>
             <h1 className="font-display text-3xl leading-[1.1] text-ink mb-8">{lot.name}</h1>
             <p className="rounded-md border border-dashed border-ink-mute bg-surface p-4 text-sm text-ink-dim">
@@ -568,13 +591,13 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
       <main className="min-h-dvh flex flex-col px-6 py-16">
         <div className="max-w-md mx-auto w-full">
           <p className="text-xs uppercase tracking-widest2 text-ink-dim font-body mb-2">
-            {roaster.name} · {shop?.name ?? selectedShopId}
+            {roaster.name} · {shop?.name ?? effectiveShopId}
           </p>
           <h1 className="font-display text-3xl leading-[1.1] text-ink mb-8">{lot.name}</h1>
           <BlindTastingLock
             lot={displayLot}
             onStartTasting={() => {
-              markPendingShop(lot.id, selectedShopId);
+              markPendingShop(lot.id, effectiveShopId);
               markPendingRoaster(lot.id, selectedRoasterId ?? lot.roasterId);
             }}
           />
@@ -612,7 +635,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
       </div>
 
       <div className="max-w-md mx-auto w-full mt-4">
-        <LotRemovalCountdown shopId={selectedShopId} lotId={lot.id} variant="notice" />
+        <LotRemovalCountdown shopId={effectiveShopId} lotId={lot.id} variant="notice" />
       </div>
 
       {lotTastingHistory.length > 1 && (
@@ -630,7 +653,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
       <div className="max-w-md mx-auto w-full mt-6 rounded-md border border-powder-line bg-surface p-5">
         <p className="section-label mb-3">Ваша дегустация</p>
         <p className="text-sm text-ink">
-          {shop?.name ?? selectedShopId}
+          {shop?.name ?? effectiveShopId}
           {shop?.city ? ` · ${shop.city}` : ''}
         </p>
         <p className="text-xs text-ink-dim mt-1">
@@ -668,7 +691,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
         <RoasterCafeRecommendations
           lot={lot}
           roaster={roaster}
-          shopId={selectedShopId}
+          shopId={effectiveShopId}
           baristaId={latestTasting.baristaId !== UNSPECIFIED_BARISTA_ID ? latestTasting.baristaId : null}
           brewingMethodId={latestTasting.brewingMethod}
           currentUserId={currentUserId}
@@ -682,7 +705,7 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
           lot={lot}
           currentUserId={currentUserId}
           currentUserName="Вы"
-          coffeeShopId={selectedShopId}
+          coffeeShopId={effectiveShopId}
         />
       </div>
 
@@ -691,7 +714,10 @@ function LotPassportView({ params }: { params: { lotId: string } }) {
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <button
             type="button"
-            onClick={() => setSelectedShopId(null)}
+            onClick={() => {
+              setShopPickCleared(true);
+              setSelectedShopId(null);
+            }}
             className="text-sm text-ink underline underline-offset-2 hover:text-ink"
           >
             Выбрать кофейню заново
