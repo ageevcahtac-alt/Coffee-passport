@@ -185,19 +185,19 @@ export function rowToLot(row: LotWithRefs, fallback: Lot | undefined): Lot {
 // journey surface that joins records to lots dropped the guest's own
 // tastings until some later navigation happened to re-sync. Failures are
 // now logged (same `[lots]` prefix convention as `[checkins]`) and retried
-// once, shortly after, in case the connection was just waking up.
+// ONCE, shortly after, in case the connection was just waking up. Exactly
+// one retry per failure burst: the retry task carries no timer of its own
+// and new failures while it is pending are deduped, so a permanently
+// unavailable Supabase can't turn this into an unbounded 3-second polling
+// loop. The retry keeps the original call's publicId, so a scoped refresh
+// never degrades into a full-catalog fetch either.
 const SYNC_RETRY_DELAY_MS = 3000;
 let syncRetryTimer: ReturnType<typeof setTimeout> | null = null;
-
-function scheduleSyncRetry(): void {
-  if (syncRetryTimer) return;
-  syncRetryTimer = setTimeout(() => {
-    syncRetryTimer = null;
-    void syncLotsFromSupabase();
-  }, SYNC_RETRY_DELAY_MS);
-}
+let syncRetryInFlight = false;
 
 export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
+  const isRetry = syncRetryInFlight;
+  syncRetryInFlight = false;
   try {
     const supabase = getBrowserSupabaseClient();
     let query = supabase
@@ -210,7 +210,7 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
     const { data, error } = await query;
     if (error || !data) {
       console.warn('[lots] Supabase sync failed, local cache stands:', error?.message ?? 'empty response');
-      scheduleSyncRetry();
+      scheduleSyncRetry(publicId, isRetry);
       return;
     }
 
@@ -233,10 +233,22 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
   } catch (err) {
     // Offline / migrations not applied yet in this environment — local
     // cache (seed + localStorage) stands, exactly as before this change,
-    // but no longer silently: see the comment above scheduleSyncRetry.
+    // but no longer silently: see the comment above syncLotsFromSupabase.
     console.warn('[lots] Supabase sync threw, local cache stands:', err);
-    scheduleSyncRetry();
+    scheduleSyncRetry(publicId, isRetry);
   }
+}
+
+function scheduleSyncRetry(publicId: string | undefined, isRetry: boolean): void {
+  // Ровно одна повторная попытка на серию сбоев (см. комментарий у
+  // SYNC_RETRY_DELAY_MS): сам ретрай себя не планирует, а новые сбои,
+  // пришедшие, пока таймер ждёт, дедупятся.
+  if (isRetry || syncRetryTimer) return;
+  syncRetryTimer = setTimeout(() => {
+    syncRetryTimer = null;
+    syncRetryInFlight = true;
+    void syncLotsFromSupabase(publicId);
+  }, SYNC_RETRY_DELAY_MS);
 }
 
 // Lot CREATE/EDIT still writes to localStorage only, not Supabase, in this

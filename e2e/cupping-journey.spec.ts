@@ -141,16 +141,31 @@ async function seedJourney(page: Page): Promise<void> {
   await page.addInitScript(
     ({ anonId, record }) => {
       window.localStorage.setItem('coffee-passport:anon-id', anonId);
-      window.localStorage.setItem('coffee-passport:journey', JSON.stringify([record]));
+      // Сидим запись ОДИН раз, до первой навигации: addInitScript отрабатывает
+      // и на page.reload(), и если пересиживать запись каждый раз, тест не
+      // заметил бы потерю записи самим приложением после refresh.
+      if (!window.localStorage.getItem('coffee-passport:e2e-seeded')) {
+        window.localStorage.setItem('coffee-passport:e2e-seeded', '1');
+        window.localStorage.setItem('coffee-passport:journey', JSON.stringify([record]));
+      }
     },
     { anonId: ANON_ID, record: TASTING_RECORD }
   );
 }
 
-// Локальный mock-Supabase: каталог лотов и чекины отвечаем сами,
-// остальное (green_lots/coffees/auth) дохнет на своём обычном best-effort
-// пути — приложение это переваривает.
+// Локальный mock-Supabase: каталог лотов и чекины отвечаем сами, прочие
+// ресурсы public-схемы (coffee_shops, roasters, recipes, green_lots…) —
+// пустым списком, чтобы сценарий не зависел от доступности внешнего
+// сервиса и не ходил в настроенный проект. Catch-all зарегистрирован
+// ПЕРВЫМ — Playwright проверяет маршруты в обратном порядке регистрации,
+// поэтому конкретные lots/checkins хендлеры отрабатывают раньше него.
 async function mockSupabase(page: Page, options: { lotsAvailable: boolean }): Promise<void> {
+  await page.route('**/rest/v1/**', (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 200, headers: CORS, body: '' });
+    }
+    return route.fulfill({ status: 200, headers: CORS, json: [] });
+  });
   await page.route('**/rest/v1/lots**', (route) => {
     if (route.request().method() === 'OPTIONS') {
       return route.fulfill({ status: 200, headers: CORS, body: '' });
