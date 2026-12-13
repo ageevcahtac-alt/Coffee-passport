@@ -179,6 +179,24 @@ export function rowToLot(row: LotWithRefs, fallback: Lot | undefined): Lot {
 // Omitted (as every other caller — dashboards, /scan's arbitrary-code
 // validation — still does) it fetches and overlays the full catalog,
 // unchanged from before.
+// П.3 живого прогона (feat/cupping-journey-fixes): sync used to swallow
+// every failure in a bare `catch {}` — on a flaky connection a refresh
+// silently left the local cache without the non-seed lots, and every
+// journey surface that joins records to lots dropped the guest's own
+// tastings until some later navigation happened to re-sync. Failures are
+// now logged (same `[lots]` prefix convention as `[checkins]`) and retried
+// once, shortly after, in case the connection was just waking up.
+const SYNC_RETRY_DELAY_MS = 3000;
+let syncRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSyncRetry(): void {
+  if (syncRetryTimer) return;
+  syncRetryTimer = setTimeout(() => {
+    syncRetryTimer = null;
+    void syncLotsFromSupabase();
+  }, SYNC_RETRY_DELAY_MS);
+}
+
 export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
   try {
     const supabase = getBrowserSupabaseClient();
@@ -190,7 +208,11 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
       );
     if (publicId) query = query.eq('public_id', publicId);
     const { data, error } = await query;
-    if (error || !data) return;
+    if (error || !data) {
+      console.warn('[lots] Supabase sync failed, local cache stands:', error?.message ?? 'empty response');
+      scheduleSyncRetry();
+      return;
+    }
 
     const current = computeAll();
     const byId = new Map(current.map((lot) => [lot.id, lot]));
@@ -208,9 +230,12 @@ export async function syncLotsFromSupabase(publicId?: string): Promise<void> {
     const canonicalOnly = merged.filter((lot) => !overrideIds.has(lot.id));
     cache = [...overrides, ...canonicalOnly];
     listeners.forEach((listener) => listener());
-  } catch {
+  } catch (err) {
     // Offline / migrations not applied yet in this environment — local
-    // cache (seed + localStorage) stands, exactly as before this change.
+    // cache (seed + localStorage) stands, exactly as before this change,
+    // but no longer silently: see the comment above scheduleSyncRetry.
+    console.warn('[lots] Supabase sync threw, local cache stands:', err);
+    scheduleSyncRetry();
   }
 }
 

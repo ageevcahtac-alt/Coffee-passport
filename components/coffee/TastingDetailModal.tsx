@@ -33,7 +33,12 @@ export function TastingDetailModal({
   const lot = getMergedLotById(record.lotId);
   const roaster = getRoasterById(record.roasterId);
 
-  if (!lot || !roaster) return null;
+  // П.3 живого прогона: the record itself is always renderable — it never
+  // depends on lot metadata. Only the lot/roaster add-on sections are
+  // gated, so a tasting stays readable even while the catalog sync is
+  // catching up (the modal used to vanish entirely on a missing lot).
+  const lotName = lot?.name ?? record.lotId;
+  const roasterName = roaster?.name ?? record.roasterId;
 
   return (
     <div
@@ -43,15 +48,15 @@ export function TastingDetailModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`${lot.name} — детали дегустации`}
+        aria-label={`${lotName} — детали дегустации`}
         onClick={(event) => event.stopPropagation()}
         className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-md sm:rounded-md
                    bg-surface p-6"
       >
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <h2 className="font-display text-2xl text-ink leading-tight">{lot.name}</h2>
-            <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">{roaster.name}</p>
+            <h2 className="font-display text-2xl text-ink leading-tight">{lotName}</h2>
+            <p className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">{roasterName}</p>
           </div>
           <button
             type="button"
@@ -65,23 +70,27 @@ export function TastingDetailModal({
 
         <TastingRecordDetails record={record} />
 
-        <div className="mt-6">
-          <p className="section-label mb-3">Рецепт для этого способа</p>
-          <RoasterCafeRecommendations
-            lot={lot}
-            roaster={roaster}
-            shopId={record.coffeeShopId}
-            baristaId={record.baristaId !== UNSPECIFIED_BARISTA_ID ? record.baristaId : null}
-            brewingMethodId={record.brewingMethod}
-            currentUserId={currentUserId}
-            currentUserName="Вы"
-          />
-        </div>
+        {lot && roaster && (
+          <>
+            <div className="mt-6">
+              <p className="section-label mb-3">Рецепт для этого способа</p>
+              <RoasterCafeRecommendations
+                lot={lot}
+                roaster={roaster}
+                shopId={record.coffeeShopId}
+                baristaId={record.baristaId !== UNSPECIFIED_BARISTA_ID ? record.baristaId : null}
+                brewingMethodId={record.brewingMethod}
+                currentUserId={currentUserId}
+                currentUserName="Вы"
+              />
+            </div>
 
-        <div className="mt-6">
-          <p className="section-label mb-3">Происхождение и обжарка</p>
-          <ProducerRoasterCard lot={lot} />
-        </div>
+            <div className="mt-6">
+              <p className="section-label mb-3">Происхождение и обжарка</p>
+              <ProducerRoasterCard lot={lot} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

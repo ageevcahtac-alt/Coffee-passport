@@ -3,7 +3,7 @@
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import { geoEqualEarth } from 'd3-geo';
 import worldTopology from '@/lib/data/worldAtlas110m.json';
-import { COFFEE_BELT_COORDINATES } from '@/lib/data/coffeeBelt';
+import { getCoffeeBeltCoordinate } from '@/lib/data/coffeeBelt';
 import { getCoffeeShopById } from '@/lib/data/coffeeShops';
 
 // A real world atlas (Natural Earth 110m via the world-atlas package,
@@ -151,7 +151,12 @@ export function CoffeeBeltMap({
         <CompassRose cx={WIDTH - 40} cy={40} />
 
         {Array.from(byCountry.entries()).map(([country, group]) => {
-          const base = COFFEE_BELT_COORDINATES[country];
+          // Capitals from the dictionary, atlas-centroid fallback for any
+          // other country a roaster typed into Lot.country — a missing pin
+          // for an opened country is exactly what this must never do again
+          // (live finding: Laos had its silhouette but no pin). Only a
+          // country absent from the atlas itself stays pinless.
+          const base = getCoffeeBeltCoordinate(country);
           if (!base) return null;
 
           return group.map((pin, i) => {
