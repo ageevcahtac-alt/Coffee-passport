@@ -62,24 +62,24 @@ export function GuestQrModal({
             // eslint-disable-next-line @next/next/no-img-element -- small client-generated data URL, not a Next-optimizable asset
             <img src={qrUrl} alt="QR-код для сканирования бариста" className="w-full h-full object-contain p-4" />
           ) : (
-            <p className="text-xs text-ink-dim">Готовим код…</p>
+            <p className="text-sm text-ink-dim">Готовим код…</p>
           )}
         </div>
         {guestCode ? (
           <div className="mb-5">
-            <p className="text-[11px] text-ink-dim mb-1">Ваш код для бариста</p>
+            <p className="text-sm text-ink-dim mb-1">Ваш код для бариста</p>
             <p className="data-value text-3xl tracking-[0.3em] text-ink select-all">{guestCode}</p>
           </div>
         ) : (
-          <p className="text-[11px] text-ink-dim mb-5">
+          <p className="text-sm text-ink-dim mb-5">
             Персональный код не выдан — покажите QR или обратитесь к нам через «Обратная связь».
           </p>
         )}
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
-                     text-surface font-body font-medium text-sm px-6 py-3.5
+          className="inline-flex items-center justify-center w-full min-h-11 rounded-md bg-coral-cta
+                     text-surface font-body font-medium text-base px-6 py-3.5
                      hover:bg-coral-cta-hover transition-colors"
         >
           Готово

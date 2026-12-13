@@ -56,7 +56,7 @@ test('без обязательной галочки: кнопка disabled, Ent
   await expect(page).toHaveURL(/mode=signup/);
 });
 
-test('с обязательной галочкой регистрация проходит и ведёт в /loyalty', async ({ page }) => {
+test('с обязательной галочкой регистрация проходит и ведёт в /auth/check-email или /loyalty', async ({ page }) => {
   test.skip(
     !HAS_LIVE_SUPABASE,
     'нет живого Supabase (ни .env.local, ни E2E_BASE_URL/NEXT_PUBLIC_SUPABASE_URL) — регистрация реального пользователя невозможна'
@@ -69,13 +69,20 @@ test('с обязательной галочкой регистрация про
   await page.getByRole('checkbox', { name: /обработки персональных данных/ }).check();
   await expect(page.getByRole('button', { name: SUBMIT })).toBeEnabled();
 
-  await page.locator('#enthusiast-email').fill(`consent-e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`);
+  const email = `consent-e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await page.locator('#enthusiast-email').fill(email);
   await page.locator('#enthusiast-password').fill('e2e-consent-password');
+  await page.locator('#enthusiast-password-confirmation').fill('e2e-consent-password');
   // Уведомления по умолчанию выключены — проверяем дефолт формы как есть.
   await page.getByRole('button', { name: SUBMIT }).click();
 
-  // Дефолтный лендинг формы регистрации (app/auth/actions.ts): '/' или
-  // '/journey' → '/loyalty'. Подтверждение email может быть включено —
-  // редирект происходит в любом случае.
-  await expect(page).toHaveURL(/\/loyalty/, { timeout: 90_000 });
+  // Копилка №3 (П.1): при AUTOCONFIRM=false signUp не выдаёт сессию — гость
+  // уходит на /auth/check-email?email=…; при autoconfirm (dev) — сразу в /loyalty.
+  await page.waitForURL(/\/(auth\/check-email|loyalty)/, { timeout: 90_000 });
+  if (new URL(page.url()).pathname === '/auth/check-email') {
+    expect(new URL(page.url()).searchParams.get('email')).toBe(email);
+    await expect(page.getByRole('heading', { name: 'Проверь почту!' })).toBeVisible();
+  } else {
+    expect(new URL(page.url()).pathname).toBe('/loyalty');
+  }
 });

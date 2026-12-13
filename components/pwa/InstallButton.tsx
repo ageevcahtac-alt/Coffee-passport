@@ -36,7 +36,7 @@ export function InstallButton() {
         onClick={onClick}
         title="Установить приложение на телефон"
         className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-powder-line
-                   bg-powder px-3 py-1.5 text-[11px] sm:text-xs font-body font-medium
+                   bg-powder px-3.5 min-h-11 text-xs sm:text-sm font-body font-medium
                    text-ink whitespace-nowrap hover:bg-powder-deep transition-colors"
       >
         {/* Знак приложения: кольцо-печать цвета ink + коралловое зерно (токены @theme) */}

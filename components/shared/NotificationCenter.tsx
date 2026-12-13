@@ -71,10 +71,10 @@ export function NotificationBell({ className = '' }: { className?: string }) {
       aria-controls="notification-center-panel"
       aria-expanded={isOpen}
       aria-label={badge ? `Уведомления, непрочитанных: ${badge}` : 'Уведомления'}
-      className={`relative inline-flex items-center justify-center w-9 h-9 rounded-md text-ink-dim
+      className={`relative inline-flex items-center justify-center w-11 h-11 rounded-md text-ink-dim
                   hover:text-ink hover:bg-powder-deep transition-colors shrink-0 ${className}`}
     >
-      <BellIcon className="w-5 h-5" />
+      <BellIcon className="w-6 h-6" />
       {badge && (
         <span
           aria-hidden="true"

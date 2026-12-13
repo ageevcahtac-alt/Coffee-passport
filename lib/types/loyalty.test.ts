@@ -21,6 +21,7 @@ import {
   INITIAL_FLIP_SIDE,
   toggleFlipSide,
   buildConsumeReceipt,
+  buildStarterHallCard,
   pluralizeBeans,
   type Consumption,
   type ShopRank,
@@ -61,6 +62,39 @@ describe('nextRankAbove — прогресс по тратам за 30 дней'
   it('сортировка по rank_order, а не по порогу', () => {
     const shuffled = [rank('r4', 3, 3000), rank('r2', 1, 1000), rank('r3', 2, 2000)];
     expect(nextRankAbove(shuffled, 500)?.id).toBe('r2');
+  });
+});
+
+describe('buildStarterHallCard — карта нового гостя до первой покупки', () => {
+  it('из живых shop_ranks: 0 зёрен, ранг rank_order 0 и следующий ранг', () => {
+    const card = buildStarterHallCard('shop-xo-vsevolozhsk', [LADDER[2], LADDER[0], LADDER[1]]);
+    expect(card.beansBalance).toBe(0);
+    expect(card.spend30d).toBe(0);
+    expect(card.status).toBeNull();
+    expect(card.card).toBeNull();
+    expect(card.effectiveRank?.rankOrder).toBe(0);
+    expect(card.effectiveRank?.id).toBe('r1');
+    expect(card.nextRank?.id).toBe('r2');
+    expect(card.ranks.map((r) => r.rankOrder)).toEqual([0, 1, 2]);
+  });
+
+  it('без shop_ranks (офлайн/сбой чтения) собирает лестницу из DEFAULT_HALL_RANKS', () => {
+    const card = buildStarterHallCard('shop-xo-vsevolozhsk');
+    expect(card.effectiveRank?.rankName).toBe('Первый глоток');
+    expect(card.effectiveRank?.beansPercent).toBe(2);
+    expect(card.effectiveRank?.requiredSpend30d).toBe(0);
+    expect(card.nextRank?.rankName).toBe('Любитель');
+    expect(card.ranks).toHaveLength(DEFAULT_HALL_RANKS.length);
+  });
+
+  it('если в справочнике кофейни нет нулевого ранга, не назначает повышенный ранг и не дублирует nextRank (Codex r1)', () => {
+    const card = buildStarterHallCard('shop-xo-vsevolozhsk', [rank('custom-1', 1, 1000)]);
+    expect(card.effectiveRank?.rankName).toBe('Первый глоток');
+    expect(card.effectiveRank?.beansPercent).toBe(2);
+    expect(card.effectiveRank?.requiredSpend30d).toBe(0);
+    expect(card.nextRank?.id).toBe('custom-1');
+    expect(card.nextRank?.id).not.toBe(card.effectiveRank?.id);
+    expect(card.ranks.map((r) => r.rankOrder)).toEqual([0, 1]);
   });
 });
 

@@ -105,7 +105,7 @@ export async function signUpWithPassword(formData: FormData) {
     redirect(authErrorPath(errorRedirect, PASSWORDS_MISMATCH_MESSAGE))
   }
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: { data: consentSignupData(formData) },
@@ -113,6 +113,13 @@ export async function signUpWithPassword(formData: FormData) {
 
   if (error) {
     redirect(authErrorPath(errorRedirect, mapAuthErrorMessage(error)))
+  }
+
+  // При включённом подтверждении email (AUTOCONFIRM=false на проде) signUp
+  // создаёт аккаунт без сессии: на /loyalty гостя ждёт баунс. Отправляем на
+  // «Проверь почту»; при autoconfirm (dev) сессия есть — входим как раньше.
+  if (!data.session) {
+    redirect(`/auth/check-email?email=${encodeURIComponent(email.trim())}`)
   }
 
   // Дефолтные лендинги формы (та же пара, что у входа) ведут энтузиаста сразу

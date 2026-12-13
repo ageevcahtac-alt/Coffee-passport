@@ -82,7 +82,7 @@ export function FeedbackWidget({
               'bg-surface/95 backdrop-blur-sm px-4 py-3 text-xs font-body font-medium ' +
               'text-ink shadow-[0_8px_20px_-8px_rgba(110,95,84,0.16)] ' +
               'hover:bg-powder-deep transition-colors'
-            : 'inline-flex items-center gap-1.5 text-sm text-ink-dim hover:text-ink transition-colors'
+            : 'inline-flex items-center gap-2 min-h-11 px-2 text-base text-ink-dim hover:text-ink transition-colors'
         }
       >
         <span aria-hidden="true">💬</span>

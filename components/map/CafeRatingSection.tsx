@@ -220,8 +220,8 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
       {auth === 'loading' ? null : auth === 'anon' ? (
         <Link
           href={LOGIN_HREF}
-          className="inline-flex items-center justify-center rounded-md border border-coral-cta px-4 py-2
-                     text-sm font-medium text-ink hover:bg-coral-cta hover:text-surface transition-colors"
+          className="inline-flex items-center justify-center min-h-11 rounded-md border border-coral-cta px-5 py-2
+                     text-base font-medium text-ink hover:bg-coral-cta hover:text-surface transition-colors"
         >
           Оценить
         </Link>
@@ -234,7 +234,7 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
                 type="button"
                 onClick={handleDelete}
                 disabled={busy}
-                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink disabled:opacity-50"
+                className="inline-flex items-center min-h-11 px-2 text-sm text-ink-dim underline underline-offset-2 hover:text-ink disabled:opacity-50"
               >
                 {confirmDelete ? 'Точно удалить?' : 'Удалить оценку'}
               </button>
@@ -267,7 +267,7 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={busy || draftScore === 0}
-                className="inline-flex items-center justify-center rounded-md bg-coral-cta px-4 py-2 text-sm font-medium
+                className="inline-flex items-center justify-center min-h-11 rounded-md bg-coral-cta px-5 py-2 text-base font-medium
                            text-surface hover:bg-coral-cta-hover transition-colors disabled:opacity-50"
               >
                 {busy ? 'Отправка…' : 'Отправить оценку'}
@@ -279,7 +279,7 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
                   setError(null);
                 }}
                 disabled={busy}
-                className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink disabled:opacity-50"
+                className="inline-flex items-center min-h-11 px-2 text-sm text-ink-dim underline underline-offset-2 hover:text-ink disabled:opacity-50"
               >
                 Отмена
               </button>
@@ -293,7 +293,7 @@ export function CafeRatingSection({ shopId }: { shopId: string }) {
               setFormOpen(true);
               setNotice(null);
             }}
-            className="inline-flex items-center justify-center rounded-md bg-coral-cta px-4 py-2 text-sm font-medium
+            className="inline-flex items-center justify-center min-h-11 rounded-md bg-coral-cta px-5 py-2 text-base font-medium
                        text-surface hover:bg-coral-cta-hover transition-colors"
           >
             Оценить

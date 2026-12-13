@@ -52,5 +52,12 @@ export function navItemsFor(session: { role: ProfileRole } | null, currentPath: 
         { kind: 'link', href: '/coffee-kitchen', label: '🍳 Coffee Kitchen' },
         { kind: 'link', href: '/loyalty', label: '💳 Лояльность' },
       ];
-  return [...SHARED, ...own, { kind: 'signOut', label: 'Выйти' }];
+  // Явный выход на титульную из кабинета: текстовый логотип в шапке читался
+  // как заголовок, а не как ссылка домой (живой пилот, П.6).
+  return [
+    { kind: 'link', href: '/', label: '🏠 На главную' },
+    ...SHARED,
+    ...own,
+    { kind: 'signOut', label: 'Выйти' },
+  ];
 }

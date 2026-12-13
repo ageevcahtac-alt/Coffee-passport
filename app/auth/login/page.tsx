@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { EnthusiastAuthForm } from '@/components/site/EnthusiastAuthForm';
 
 // GAP 1 (docs/reports/IDENTITY_SESSION_CONTINUITY_IMPLEMENTATION.md) — this page used to
@@ -23,11 +24,15 @@ export default function LoginPage({
   return (
     <main className="min-h-dvh flex flex-col justify-center px-6 bg-powder">
       <div className="max-w-sm mx-auto w-full">
-        <span className="text-xs uppercase tracking-widest2 text-ink-dim font-body">
-          Coffee Passport
-        </span>
+        <Link
+          href="/"
+          className="inline-flex items-center min-h-11 text-sm uppercase tracking-widest2 text-ink-dim font-body
+                     hover:text-ink transition-colors"
+        >
+          ← Coffee Passport
+        </Link>
         <h1 className="font-display text-3xl text-ink mt-3 mb-2">Войти или создать аккаунт</h1>
-        <p className="text-ink-dim text-sm mb-8">
+        <p className="text-ink-dim text-base mb-8">
           Одна и та же форма для входа в уже существующий аккаунт или для регистрации нового.
         </p>
 

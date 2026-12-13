@@ -87,22 +87,26 @@ export default function MapPage() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-powder-line bg-surface z-[1000]">
-        <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" className="text-xs uppercase tracking-widest2 text-ink-dim font-body shrink-0">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-powder-line bg-surface z-[1000]">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <Link
+            href="/"
+            className="inline-flex items-center min-h-11 min-w-11 text-sm uppercase tracking-widest2
+                       text-ink-dim font-body shrink-0 hover:text-ink transition-colors"
+          >
             ← Coffee Passport
           </Link>
           <h1 className="font-display text-lg text-ink truncate">
             {view === 'map' ? 'Карта кофеен-партнёров' : 'Ближайшие мероприятия'}
           </h1>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center rounded-md border border-powder-line overflow-hidden text-xs">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:gap-3">
+          <div className="flex items-center rounded-md border border-powder-line overflow-hidden text-sm">
             <button
               type="button"
               onClick={() => setView('map')}
               aria-pressed={view === 'map'}
-              className={`px-3 py-2 transition-colors ${
+              className={`inline-flex items-center justify-center min-h-11 px-3.5 transition-colors ${
                 view === 'map' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
               }`}
             >
@@ -112,7 +116,7 @@ export default function MapPage() {
               type="button"
               onClick={() => setView('events')}
               aria-pressed={view === 'events'}
-              className={`px-3 py-2 transition-colors ${
+              className={`inline-flex items-center justify-center min-h-11 px-3.5 transition-colors ${
                 view === 'events' ? 'bg-coral-cta text-surface' : 'bg-surface text-ink'
               }`}
             >
@@ -120,12 +124,12 @@ export default function MapPage() {
             </button>
           </div>
           {view === 'map' && (
-            <label className="flex items-center gap-2 text-xs text-ink-dim shrink-0">
+            <label className="flex w-full min-w-0 items-center gap-2 text-sm text-ink-dim sm:w-auto sm:flex-none">
               Город
               <select
                 value={selectedCity}
                 onChange={(event) => setSelectedCity(event.target.value)}
-                className="rounded-md border border-powder-line bg-powder px-3 py-2 text-sm text-ink"
+                className="min-h-11 min-w-0 flex-1 rounded-md border border-powder-line bg-powder px-3 text-base text-ink sm:w-auto sm:flex-none"
               >
                 <option value="all">Все города ({shops.length})</option>
                 {cityCounts.map(([city, count]) => (
