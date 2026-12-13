@@ -29,10 +29,21 @@ class MemoryStorage {
 type SelectResult = { data: unknown[] | null; error: { message: string } | null };
 let nextSelectResult: SelectResult = { data: [], error: null };
 
+const h = vi.hoisted(() => ({ selectCalls: 0 }));
+
 vi.mock('@/lib/supabase/browserClient', () => ({
   getBrowserSupabaseClient: () => ({
     from: () => ({
-      select: () => Promise.resolve(nextSelectResult),
+      select: () => {
+        h.selectCalls += 1;
+        // Цепочка PostgREST: scoped-запрос зовёт .eq(...) на результате
+        // select — вешаем его на промис, чтобы работали оба пути (await
+        // напрямую и через .eq).
+        const promise = Promise.resolve(nextSelectResult);
+        (promise as Promise<SelectResult> & { eq: () => Promise<SelectResult> }).eq = () =>
+          Promise.resolve(nextSelectResult);
+        return promise;
+      },
     }),
   }),
 }));
@@ -262,6 +273,70 @@ describe('lib/data/lotsStore — Coffee/Green Lot provenance sync', () => {
       };
       await syncLotsFromSupabase();
       expect(getMergedLotById('LOT-XO-EDITED-001')?.region).toBe('Hambela');
+    });
+  });
+
+  // П.3 живого прогона + Codex-ревью (раунды 1–2): сбой синка логируется
+  // и ретраится ровно один раз на серию сбоев, слот дедупа — на publicId.
+  describe('syncLotsFromSupabase — failure logging and single retry', () => {
+    it('logs the failure, retries exactly once and never schedules a follow-up retry', async () => {
+      vi.useFakeTimers();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      h.selectCalls = 0;
+      nextSelectResult = { data: null, error: { message: 'network down' } };
+      const { syncLotsFromSupabase } = await import('./lotsStore');
+
+      await syncLotsFromSupabase();
+      expect(h.selectCalls).toBe(1);
+      expect(warn).toHaveBeenCalledWith(
+        '[lots] Supabase sync failed, local cache stands:',
+        'network down'
+      );
+
+      await vi.advanceTimersByTimeAsync(2999);
+      expect(h.selectCalls).toBe(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(h.selectCalls).toBe(2); // ровно один повтор
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(h.selectCalls).toBe(2); // упавший повтор следующий не планирует
+      warn.mockRestore();
+      vi.useRealTimers();
+    });
+
+    it('retries different failed lots independently (one dedup slot per publicId)', async () => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      h.selectCalls = 0;
+      nextSelectResult = { data: null, error: { message: 'network down' } };
+      const { syncLotsFromSupabase } = await import('./lotsStore');
+
+      await syncLotsFromSupabase('LOT-A');
+      await syncLotsFromSupabase('LOT-B');
+      expect(h.selectCalls).toBe(2);
+
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(h.selectCalls).toBe(4); // у каждого лота — свой повтор
+      vi.useRealTimers();
+    });
+
+    it('after a failed retry a fresh failure starts a new single-retry series', async () => {
+      vi.useFakeTimers();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      h.selectCalls = 0;
+      nextSelectResult = { data: null, error: { message: 'network down' } };
+      const { syncLotsFromSupabase } = await import('./lotsStore');
+
+      await syncLotsFromSupabase('LOT-A');
+      await vi.advanceTimersByTimeAsync(3000); // повтор A тоже падает, слот освобождается
+      expect(h.selectCalls).toBe(2);
+
+      await syncLotsFromSupabase('LOT-A'); // новая серия сбоев
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(h.selectCalls).toBe(4); // и у неё — ровно один повтор
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(h.selectCalls).toBe(4);
+      vi.useRealTimers();
     });
   });
 });
