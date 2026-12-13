@@ -11,10 +11,10 @@ import { PASSWORDS_MISMATCH_MESSAGE, passwordsMatch } from '@/lib/auth/passwordV
 import { PasswordInput } from '@/components/shared/PasswordInput';
 
 const fieldClasses =
-  'rounded-md border border-powder-line bg-surface px-4 py-3 text-sm ' +
+  'rounded-md border border-powder-line bg-surface px-4 py-3 text-base ' +
   'text-ink placeholder:text-ink-dim focus:border-coral-cta';
 
-const checkboxClasses = 'mt-0.5 h-4 w-4 shrink-0 accent-coral-cta';
+const checkboxClasses = 'mt-0.5 h-5 w-5 shrink-0 accent-coral-cta';
 
 // Default entry point on the landing page — Кофейный энтузиаст only (see
 // app/(site)/page.tsx). Coffee shop / roaster accounts are onboarded
@@ -117,7 +117,7 @@ export function EnthusiastAuthForm({
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
+            className={`flex-1 rounded-md py-2.5 min-h-11 text-base font-body font-medium transition-colors
                         ${mode === 'login' ? 'bg-coral-cta text-surface' : 'text-ink-dim'}`}
           >
             Войти
@@ -125,7 +125,7 @@ export function EnthusiastAuthForm({
           <button
             type="button"
             onClick={() => switchMode('signup')}
-            className={`flex-1 rounded-md py-2 text-sm font-body font-medium transition-colors
+            className={`flex-1 rounded-md py-2.5 min-h-11 text-base font-body font-medium transition-colors
                         ${mode === 'signup' ? 'bg-coral-cta text-surface' : 'text-ink-dim'}`}
           >
             Регистрация
@@ -136,10 +136,10 @@ export function EnthusiastAuthForm({
       {mode === 'forgot' ? (
         <form onSubmit={handleForgotSubmit} className="flex flex-col gap-3">
           <p className="font-display text-lg text-ink">Восстановление пароля</p>
-          <p className="text-sm text-ink-dim">
+          <p className="text-base text-ink-dim">
             Введите email от аккаунта — пришлём ссылку, чтобы задать новый пароль.
           </p>
-          <label htmlFor="enthusiast-reset-email" className="text-xs uppercase tracking-widest2 text-ink-dim mt-1">
+          <label htmlFor="enthusiast-reset-email" className="text-sm uppercase tracking-widest2 text-ink-dim mt-1">
             Email
           </label>
           <input
@@ -167,8 +167,8 @@ export function EnthusiastAuthForm({
           <button
             type="submit"
             disabled={resetBusy || resetSent || !email.trim()}
-            className="mt-2 inline-flex items-center justify-center rounded-md bg-coral-cta
-                       text-surface font-body font-medium text-sm px-6 py-4
+            className="mt-2 inline-flex items-center justify-center min-h-11 rounded-md bg-coral-cta
+                       text-surface font-body font-medium text-base px-6 py-4
                        transition-colors hover:bg-coral-cta-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {resetBusy ? 'Отправляем…' : resetSent ? 'Письмо отправлено' : 'Отправить ссылку'}
@@ -176,7 +176,7 @@ export function EnthusiastAuthForm({
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className="text-sm text-ink-dim underline underline-offset-2 hover:text-ink self-center mt-1"
+            className="inline-flex items-center justify-center min-h-11 px-2 text-base text-ink-dim underline underline-offset-2 hover:text-ink self-center mt-1"
           >
             ← Назад ко входу
           </button>
@@ -191,7 +191,7 @@ export function EnthusiastAuthForm({
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="errorRedirect" value={errorRedirect} />
 
-        <label htmlFor="enthusiast-email" className="text-xs uppercase tracking-widest2 text-ink-dim">
+        <label htmlFor="enthusiast-email" className="text-sm uppercase tracking-widest2 text-ink-dim">
           Email
         </label>
         <input
@@ -209,7 +209,7 @@ export function EnthusiastAuthForm({
         <div className="flex items-baseline justify-between gap-2 mt-1">
           <label
             htmlFor="enthusiast-password"
-            className="text-xs uppercase tracking-widest2 text-ink-dim"
+            className="text-sm uppercase tracking-widest2 text-ink-dim"
           >
             Пароль
           </label>
@@ -217,7 +217,7 @@ export function EnthusiastAuthForm({
             <button
               type="button"
               onClick={() => switchMode('forgot')}
-              className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink"
+              className="inline-flex items-center min-h-11 -my-3 px-1 text-sm text-ink-dim underline underline-offset-2 hover:text-ink"
             >
               Забыли пароль?
             </button>
@@ -243,7 +243,7 @@ export function EnthusiastAuthForm({
           <>
             <label
               htmlFor="enthusiast-password-confirmation"
-              className="text-xs uppercase tracking-widest2 text-ink-dim mt-1"
+              className="text-sm uppercase tracking-widest2 text-ink-dim mt-1"
             >
               Повторите пароль
             </label>
@@ -296,7 +296,7 @@ export function EnthusiastAuthForm({
                   href="/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-ink"
+                  className="inline-block py-1 underline underline-offset-2 hover:text-ink"
                 >
                   условиями обработки персональных данных
                 </a>
@@ -318,7 +318,7 @@ export function EnthusiastAuthForm({
               />
               <span>Хочу получать уведомления о заказах, бонусах и акциях на email</span>
             </label>
-            <p className="text-xs text-ink-dim -mt-0.5 pl-6">
+            <p className="text-sm text-ink-dim -mt-0.5 pl-7">
               Если снять галочку, вы можете пропустить важную информацию о начислении
               зёрен, статусах заказов и акциях
             </p>
@@ -328,8 +328,8 @@ export function EnthusiastAuthForm({
         <button
           type="submit"
           disabled={mode === 'signup' && !consentPd}
-          className={`mt-3 inline-flex items-center justify-center rounded-md bg-coral-cta
-                     text-surface font-body font-medium text-sm px-6 py-4
+          className={`mt-3 inline-flex items-center justify-center min-h-11 rounded-md bg-coral-cta
+                     text-surface font-body font-medium text-base px-6 py-4
                      transition-colors
                      ${mode === 'signup' && !consentPd ? 'opacity-50 cursor-not-allowed' : 'hover:bg-coral-cta-hover'}`}
         >

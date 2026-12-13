@@ -18,7 +18,14 @@ import type {
   LoyaltyHistoryItem,
   ShopRank,
 } from '@/lib/types/loyalty';
-import { ANOMALY_FETCH_LIMIT, HALL_CIRCUIT, HISTORY_WINDOW_MONTHS, nextRankAbove } from '@/lib/types/loyalty';
+import {
+  ANOMALY_FETCH_LIMIT,
+  buildStarterHallCard,
+  HALL_CIRCUIT,
+  HISTORY_WINDOW_MONTHS,
+  nextRankAbove,
+  PILOT_LOYALTY_SHOP_ID,
+} from '@/lib/types/loyalty';
 import { getBrowserSupabaseClient } from '@/lib/supabase/browserClient';
 import { generateId } from '@/lib/utils/id';
 
@@ -616,6 +623,13 @@ export async function fetchGuestHallCards(guestId: string): Promise<GuestHallCar
   } catch {
     return [];
   }
+}
+
+// Стартовая карта нового гостя до первого визита: живая лестница shop_ranks
+// пилотной кофейни (при сбое чтения — DEFAULT_HALL_RANKS внутри buildStarterHallCard).
+export async function fetchStarterHallCard(shopId: string = PILOT_LOYALTY_SHOP_ID): Promise<GuestHallCard> {
+  const ranks = await fetchShopRanks(shopId);
+  return buildStarterHallCard(shopId, ranks);
 }
 
 // История операций гостя для ЛК: чеки + движения зёрен + движения карты,

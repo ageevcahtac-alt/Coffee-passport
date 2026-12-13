@@ -1,9 +1,9 @@
-// Запоминает, что на этом устройстве гость уже переворачивал карту лояльности,
-// поэтому анимированная подсказка «Нажми на карту — условия и ранги» больше
-// не показывается. localStorage, а не sessionStorage, как в profileSeenFlag.ts:
-// однажды открытые условия остаются открытыми и при возвращении днями позже.
-// У вошедшего ключ в разрезе userId (на одном устройстве могут входить разные
-// гости, как в lib/auth/firstLogin.ts), у гостя без userId — ключ устройства.
+// Запоминает, что на этом устройстве гость уже переворачивал карту лояльности.
+// Флаг по-прежнему пишется при перевороте для совместимости со старыми клиентами,
+// но показ подсказки «Нажми на карту — условия и ранги» в LoyaltyCardView от
+// него больше не зависит (подсказка показывается при каждом входе на /loyalty).
+// localStorage, а не sessionStorage, как в profileSeenFlag.ts. У вошедшего ключ
+// в разрезе userId, у гостя без userId — ключ устройства.
 const KEY_PREFIX = 'coffee-passport:loyalty-flip-seen:';
 const GUEST_KEY = 'coffee-passport:loyalty-flip-seen';
 export const LOYALTY_FLIP_SEEN_EVENT = 'coffee-passport:loyalty-flip-seen-changed';

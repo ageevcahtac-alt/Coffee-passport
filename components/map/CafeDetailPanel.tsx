@@ -128,14 +128,15 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             </span>
             <div className="min-w-0">
               <h2 className="font-display text-xl text-ink leading-tight truncate">{name}</h2>
-              {city && <p className="text-xs text-ink-dim mt-0.5">{city}</p>}
+              {city && <p className="text-sm text-ink-dim mt-0.5">{city}</p>}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрыть"
-            className="text-ink-dim text-2xl leading-none px-1 shrink-0"
+            className="-mr-2 -mt-2 inline-flex w-11 h-11 items-center justify-center rounded-md
+                       text-ink-dim text-3xl leading-none shrink-0 hover:bg-powder-deep transition-colors"
           >
             ×
           </button>
@@ -147,41 +148,41 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
         {isCoffeeShopInDatabase(shop.id) && <CafeRatingSection shopId={shop.id} />}
 
         {address ? (
-          <div className="flex items-center justify-between gap-3 mb-2 text-sm">
+          <div className="flex items-center justify-between gap-3 mb-2 text-base">
             <p className="text-ink">{address}</p>
             <button
               type="button"
               onClick={handleCopyAddress}
-              className="text-xs text-ink-dim underline underline-offset-2 hover:text-ink shrink-0"
+              className="inline-flex items-center min-h-11 px-2 text-sm text-ink-dim underline underline-offset-2 hover:text-ink shrink-0"
             >
               {copied ? 'Скопировано!' : 'Скопировать'}
             </button>
           </div>
         ) : (
-          <p className="text-xs text-ink-dim mb-2">Адрес пока не указан</p>
+          <p className="text-sm text-ink-dim mb-2">Адрес пока не указан</p>
         )}
 
-        {workingHours && <p className="text-xs text-ink-dim mb-4">🕐 {workingHours}</p>}
+        {workingHours && <p className="text-sm text-ink-dim mb-4">🕐 {workingHours}</p>}
 
         {phone ? (
-          <p className="text-sm mb-4">
-            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-ink hover:text-ink">
+          <p className="text-base mb-4">
+            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="inline-flex items-center min-h-11 text-ink hover:text-ink">
               📞 {phone}
             </a>
           </p>
         ) : (
-          <p className="text-xs text-ink-dim mb-4">Телефон пока не указан</p>
+          <p className="text-sm text-ink-dim mb-4">Телефон пока не указан</p>
         )}
 
         {socialLinks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-6 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 mb-6 text-base">
             {socialLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-ink underline underline-offset-2 hover:text-ink"
+                className="inline-flex items-center min-h-11 text-ink underline underline-offset-2 hover:text-ink"
               >
                 {link.label}
               </a>
@@ -208,10 +209,10 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             ))}
           </div>
         ) : (
-          <p className="text-xs text-ink-dim mb-6">Фото пока не добавлены</p>
+          <p className="text-sm text-ink-dim mb-6">Фото пока не добавлены</p>
         )}
 
-        <p className="text-sm text-ink leading-relaxed mb-6">
+        <p className="text-base text-ink leading-relaxed mb-6">
           {description || 'Описание кофейни пока не заполнено.'}
         </p>
 
@@ -220,7 +221,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
           {SUPPLY_LABELS.map((label) => (
             <li
               key={label}
-              className={`rounded-full border px-2.5 py-1 text-[11px] ${
+              className={`rounded-full border px-3 py-1 text-sm ${
                 label === 'Архив'
                   ? 'border-dashed border-ink-mute bg-powder text-ink-dim'
                   : 'border-turquoise/50 bg-turquoise-soft/70 text-ink'
@@ -230,7 +231,7 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             </li>
           ))}
         </ul>
-        <p className="text-xs text-ink-dim mb-6">
+        <p className="text-sm text-ink-dim mb-6">
           {activeLotNames.length > 0 ? activeLotNames.join(' · ') : 'Меню кофейни пока не заполнено.'}
         </p>
 
@@ -239,14 +240,14 @@ export function CafeDetailPanel({ shop, onClose }: { shop: CoffeeShop; onClose: 
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center w-full rounded-md bg-coral-cta
-                       text-surface font-body font-medium text-sm px-6 py-4
+            className="inline-flex items-center justify-center w-full min-h-11 rounded-md bg-coral-cta
+                       text-surface font-body font-medium text-base px-6 py-4
                        hover:bg-coral-cta-hover transition-colors"
           >
             Маршрут →
           </a>
         ) : (
-          <p className="text-xs text-ink-dim text-center">Координаты пока не установлены</p>
+          <p className="text-sm text-ink-dim text-center">Координаты пока не установлены</p>
         )}
       </div>
     </div>

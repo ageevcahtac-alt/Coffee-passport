@@ -71,7 +71,9 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
         <div className="flex items-center gap-4 md:gap-3 min-w-0">
           <Link
             href="/"
-            className="text-xs uppercase tracking-widest2 text-ink-dim font-body shrink-0 leading-[1.35]"
+            title="На главную"
+            className="inline-flex items-center min-h-11 text-xs sm:text-sm uppercase tracking-widest2
+                       text-ink-dim font-body shrink-0 leading-[1.35] hover:text-ink transition-colors"
           >
             Coffee
             <br />
@@ -85,8 +87,8 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             href="https://xocoffee.ru"
             target="_blank"
             rel="noopener noreferrer"
-            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5
-                       text-[11px] sm:text-xs font-body font-medium text-surface whitespace-nowrap"
+            className="shop-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 min-h-11
+                       text-xs sm:text-sm font-body font-medium text-surface whitespace-nowrap"
           >
             🛍 Купить зерно домой
           </a>
@@ -113,12 +115,12 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             aria-haspopup="true"
             aria-controls="site-nav-menu"
             aria-expanded={menuOpen}
-            className="flex flex-col justify-center gap-1.5 w-9 h-9 items-center rounded-md
+            className="flex flex-col justify-center gap-1.5 w-11 h-11 items-center rounded-md
                        hover:bg-powder-deep transition-colors"
           >
-            <span className="block w-5 h-px bg-ink" />
-            <span className="block w-5 h-px bg-ink" />
-            <span className="block w-5 h-px bg-ink" />
+            <span className="block w-6 h-0.5 bg-ink" />
+            <span className="block w-6 h-0.5 bg-ink" />
+            <span className="block w-6 h-0.5 bg-ink" />
           </button>
         </div>
       </div>
@@ -149,23 +151,23 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
                        rounded-md border border-powder-line bg-surface py-2
                        shadow-[0_8px_24px_-8px_rgba(110,95,84,0.16)] reveal-fade"
           >
-            <nav className="flex flex-col text-sm text-ink" aria-label="Навигация по сайту">
+            <nav className="flex flex-col text-base text-ink" aria-label="Навигация по сайту">
               {links.map((item) => (
                 <NavEntry
                   key={item.label}
                   item={item}
                   onNavigate={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-ink transition-colors"
+                  className="flex items-center min-h-11 px-4 py-2.5 hover:bg-powder-deep hover:text-ink transition-colors"
                 />
               ))}
               {/* Обратная связь — перед «Выйти», как в прежней шапке. */}
-              <div className="px-4 py-2.5 hover:bg-powder-deep transition-colors">
+              <div className="px-2 hover:bg-powder-deep transition-colors">
                 <EnthusiastFeedbackWidget />
               </div>
               {signOutItem && (
                 <NavEntry
                   item={signOutItem}
-                  className="block px-4 py-2.5 hover:bg-powder-deep hover:text-ink transition-colors"
+                  className="flex items-center w-full min-h-11 px-4 py-2.5 text-left hover:bg-powder-deep hover:text-ink transition-colors"
                 />
               )}
             </nav>

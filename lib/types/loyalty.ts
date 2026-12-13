@@ -7,6 +7,10 @@
 
 export const HALL_CIRCUIT = 'hall';
 
+// Пилотная кофейня контура «Зал»: её стартовую карту (0 зёрен, ранг с порога 0)
+// видит новый гость до первого визита.
+export const PILOT_LOYALTY_SHOP_ID = 'shop-xo-vsevolozhsk';
+
 // Покупка/пополнение карты-депозита — фиксированные номиналы кофейни.
 export const CARD_NOMINALS = [1000, 1500, 3000, 5000] as const;
 
@@ -161,6 +165,39 @@ export function nextRankAbove(ranks: ShopRank[], spend30d: number): ShopRank | n
 export function spendToNextRank(nextRank: ShopRank | null, spend30d: number): number {
   if (!nextRank) return 0;
   return Math.max(0, nextRank.requiredSpend30d - spend30d);
+}
+
+// Пред-покупочная карта нового гостя: 0 зёрен, 0 ₽ трат за 30 дней, ранг с
+// rank_order 0 («Первый глоток», 2%). Если справочник shop_ranks недоступен,
+// лестница собирается из DEFAULT_HALL_RANKS, чтобы карта и оборот работали сразу.
+export function buildStarterHallCard(shopId: string, ranks: ShopRank[] = []): GuestHallCard {
+  const fallbackLadder: ShopRank[] = DEFAULT_HALL_RANKS.map((rank) => ({
+    ...rank,
+    id: `default-hall-${rank.rankOrder}`,
+    shopId,
+    circuit: HALL_CIRCUIT,
+  }));
+  const sorted = [...ranks].sort((a, b) => a.rankOrder - b.rankOrder);
+  // Стартовый ранг — только нулевой порог (rank_order 0, 0 ₽). Если кофейня
+  // удалила нулевой ранг, подставляем канонический «Первый глоток», чтобы он
+  // не совпадал с nextRank и не дарил новичку повышенный статус (Codex r1).
+  const dbStarter = sorted.find((rank) => rank.rankOrder === 0 && rank.requiredSpend30d <= 0);
+  const starter = dbStarter ?? fallbackLadder[0];
+  const upper = sorted.length > 0 ? sorted.filter((rank) => rank.rankOrder > 0) : fallbackLadder.slice(1);
+  const ladder: ShopRank[] = [starter, ...upper];
+  return {
+    shopId,
+    status: null,
+    effectiveRank: starter,
+    ordenRank: null,
+    isOrden: false,
+    ranks: ladder,
+    nextRank: nextRankAbove(ladder, 0),
+    spend30d: 0,
+    beansBalance: 0,
+    beansExpireAt: null,
+    card: null,
+  };
 }
 
 // Обратный отсчёт до сгорания зёрен (последняя покупка + 90 дней). Null —

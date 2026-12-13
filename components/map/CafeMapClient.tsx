@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, useMap, AttributionControl } from 'react-leaflet';
-import MarkerClusterGroup from 'react-leaflet-cluster';
+import { MapContainer, TileLayer, useMap, AttributionControl } from 'react-leaflet';
 import L, { type LeafletEventHandlerFnMap } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { TILE_ATTRIBUTION, TILE_URL } from './tiles';
 import type { CoffeeShop } from '@/lib/types/coffee';
 
@@ -67,6 +69,53 @@ function FitAllBounds({ shops }: { shops: CoffeeShop[] }) {
   return null;
 }
 
+// Императивный слой кластеров поверх useMap() вместо react-leaflet-cluster:
+// обёртка MarkerClusterGroup из react-leaflet-cluster@2 вызывает useEffect внутри
+// фабрики createElement, которую @react-leaflet/core дергает только на первом
+// рендере. При повторном рендере (открытие/закрытие карточки кофейни, догрузка
+// coffee_shops из Supabase) порядок хуков съезжает, список эффектов React
+// повреждается, и при размонтировании карта падает в ErrorBoundary
+// («Cannot read properties of undefined (reading 'destroy')»).
+function ShopMarkers({
+  shops,
+  icons,
+  handlersById,
+}: {
+  shops: CoffeeShop[];
+  icons: Map<string, L.DivIcon>;
+  handlersById: Map<string, LeafletEventHandlerFnMap>;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    // animate:false глушит spiderfy/zoom DOM-анимации leaflet.markercluster.
+    const clusterGroup = L.markerClusterGroup({
+      chunkedLoading: true,
+      showCoverageOnHover: false,
+      animate: false,
+    });
+    const markers = shops.map((shop) => {
+      const marker = L.marker([shop.lat as number, shop.lng as number], {
+        icon: icons.get(shop.id),
+        title: shop.name,
+        alt: shop.name,
+      });
+      const handlers = handlersById.get(shop.id);
+      if (handlers) marker.on(handlers);
+      return marker;
+    });
+    clusterGroup.addLayers(markers);
+    map.addLayer(clusterGroup);
+
+    return () => {
+      map.removeLayer(clusterGroup);
+      clusterGroup.clearLayers();
+    };
+  }, [map, shops, icons, handlersById]);
+
+  return null;
+}
+
 export function CafeMapClient({
   shops,
   flyTarget,
@@ -113,22 +162,7 @@ export function CafeMapClient({
       <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} />
       <FitAllBounds shops={shops} />
       <FlyTo target={flyTarget} />
-      {/* animate:false sidesteps a known leaflet.markercluster + React
-          instability where the library's own spiderfy/zoom DOM animation
-          can race a React re-render and try to touch a node React has
-          already reconciled away. */}
-      <MarkerClusterGroup chunkedLoading showCoverageOnHover={false} animate={false}>
-        {shops.map((shop) => (
-          <Marker
-            key={shop.id}
-            position={[shop.lat as number, shop.lng as number]}
-            icon={icons.get(shop.id)}
-            title={shop.name}
-            alt={shop.name}
-            eventHandlers={handlersById.get(shop.id)}
-          />
-        ))}
-      </MarkerClusterGroup>
+      <ShopMarkers shops={shops} icons={icons} handlersById={handlersById} />
     </MapContainer>
   );
 }

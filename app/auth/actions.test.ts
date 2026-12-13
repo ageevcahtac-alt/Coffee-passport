@@ -66,7 +66,10 @@ describe('password actions return usable contextual errors', () => {
       await expect(action(form)).rejects.toThrow('/?error=Invalid+credentials');
     });
     it(`${name} still returns to the selected coffee on success`, async () => {
-      mocks.auth.mockResolvedValue({ error: null });
+      mocks.auth.mockResolvedValue({
+        data: { user: { id: 'u1' }, session: { access_token: 'token' } },
+        error: null,
+      });
       const form = new FormData();
       form.set('next', '/passport/X');
       if (action === signUpWithPassword) {
@@ -92,7 +95,10 @@ describe('signup consent on personal data (152-ФЗ)', () => {
   };
 
   beforeEach(() => {
-    mocks.auth.mockReset().mockResolvedValue({ error: null });
+    mocks.auth.mockReset().mockResolvedValue({
+      data: { user: { id: 'u1' }, session: { access_token: 'token' } },
+      error: null,
+    });
     mocks.redirect.mockReset().mockImplementation((path: string) => { throw new Error(path); });
     mocks.revalidate.mockReset();
   });
@@ -136,7 +142,10 @@ describe('signup consent on personal data (152-ФЗ)', () => {
 
 describe('signup password confirmation', () => {
   beforeEach(() => {
-    mocks.auth.mockReset().mockResolvedValue({ error: null });
+    mocks.auth.mockReset().mockResolvedValue({
+      data: { user: { id: 'u1' }, session: { access_token: 'token' } },
+      error: null,
+    });
     mocks.redirect.mockReset().mockImplementation((path: string) => { throw new Error(path); });
     mocks.revalidate.mockReset();
   });
@@ -174,6 +183,56 @@ describe('signup password confirmation', () => {
       signUpWithPassword(signup({ confirmation: 'other', errorRedirect: 'https://evil.example' }))
     ).rejects.toThrow(`/?${new URLSearchParams({ error: PASSWORDS_MISMATCH_MESSAGE }).toString()}`);
     expect(mocks.auth).not.toHaveBeenCalled();
+  });
+});
+
+describe('signup email confirmation branch', () => {
+  beforeEach(() => {
+    mocks.auth.mockReset();
+    mocks.redirect.mockReset().mockImplementation((path: string) => { throw new Error(path); });
+    mocks.revalidate.mockReset();
+  });
+
+  const signup = (overrides: Record<string, string> = {}) => {
+    const form = new FormData();
+    form.set('email', 'New.Guest+tag@Example.test');
+    form.set('password', 'fake-password');
+    form.set('confirmation', 'fake-password');
+    form.set('consent_pd', 'on');
+    for (const [key, value] of Object.entries(overrides)) form.set(key, value);
+    return form;
+  };
+
+  it('without a session (AUTOCONFIRM=false) redirects to /auth/check-email with the trimmed email and skips revalidate', async () => {
+    mocks.auth.mockResolvedValue({ data: { user: { id: 'u1' }, session: null }, error: null });
+    const query = new URLSearchParams({ email: 'New.Guest+tag@Example.test' }).toString();
+    await expect(signUpWithPassword(signup())).rejects.toThrow(`/auth/check-email?${query}`);
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it('without a session ignores explicit next — the guest has no session yet', async () => {
+    mocks.auth.mockResolvedValue({ data: { user: { id: 'u1' }, session: null }, error: null });
+    const query = new URLSearchParams({ email: 'New.Guest+tag@Example.test' }).toString();
+    await expect(signUpWithPassword(signup({ next: '/passport/X' }))).rejects.toThrow(
+      `/auth/check-email?${query}`
+    );
+  });
+
+  it('with a session (autoconfirm/dev) keeps the old /loyalty landing', async () => {
+    mocks.auth.mockResolvedValue({
+      data: { user: { id: 'u1' }, session: { access_token: 'token' } },
+      error: null,
+    });
+    await expect(signUpWithPassword(signup())).rejects.toThrow(/^\/loyalty$/);
+    expect(mocks.revalidate).toHaveBeenCalledWith('/', 'layout');
+  });
+
+  it('with a session keeps an explicit next', async () => {
+    mocks.auth.mockResolvedValue({
+      data: { user: { id: 'u1' }, session: { access_token: 'token' } },
+      error: null,
+    });
+    await expect(signUpWithPassword(signup({ next: '/passport/X' }))).rejects.toThrow(/^\/passport\/X$/);
   });
 });
 

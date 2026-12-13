@@ -1,12 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { getCoffeeShopById } from '@/lib/data/coffeeShops';
-import {
-  hasSeenLoyaltyFlip,
-  LOYALTY_FLIP_SEEN_EVENT,
-  markLoyaltyFlipSeen,
-} from '@/lib/journey/loyaltyFlipSeenFlag';
+import { markLoyaltyFlipSeen } from '@/lib/journey/loyaltyFlipSeenFlag';
 import {
   beansCountdown,
   BEANS_EXPIRY_DAYS,
@@ -28,9 +24,6 @@ const fmt = (value: number) => value.toLocaleString('ru-RU');
 
 export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?: string | null }) {
   const [side, setSide] = useState(INITIAL_FLIP_SIDE);
-  // Читаем localStorage только после монтирования: SSR/первый кадр без хинта,
-  // поэтому нет ни расхождения гидрации, ни вспышки хинта у вернувшегося гостя.
-  const [showTapHint, setShowTapHint] = useState(false);
   const flipped = side === 'back';
   const shop = getCoffeeShopById(card.shopId);
   const rank = card.effectiveRank;
@@ -41,17 +34,11 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
   const countdownWarn = Boolean(countdown && !countdown.expired && countdown.days <= BEANS_COUNTDOWN_WARN_DAYS);
   const ladder = card.ranks.length > 0 ? card.ranks : DEFAULT_HALL_RANKS;
 
-  useEffect(() => {
-    const syncHint = () => setShowTapHint(!hasSeenLoyaltyFlip(userId));
-    syncHint();
-    window.addEventListener(LOYALTY_FLIP_SEEN_EVENT, syncHint);
-    return () => window.removeEventListener(LOYALTY_FLIP_SEEN_EVENT, syncHint);
-  }, [userId]);
-
   function handleFlip() {
     if (!flipped) {
+      // Флаг записи остаётся для совместимости, но показ хинта от него не зависит:
+      // по решению владельца темпер-подсказка видна при каждом входе на /loyalty.
       markLoyaltyFlipSeen(userId);
-      setShowTapHint(false);
     }
     setSide((current) => toggleFlipSide(current));
   }
@@ -85,18 +72,18 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
             </span>
             <div className="min-w-0">
               <h3 className="font-display text-lg text-ink leading-tight truncate">{shop?.name ?? card.shopId}</h3>
-              {shop?.city && <p className="text-xs text-ink-dim">{shop.city}</p>}
+              {shop?.city && <p className="text-sm text-ink-dim">{shop.city}</p>}
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
-              <p className="text-xs text-ink-dim mb-1">Ваш статус</p>
+              <p className="text-sm text-ink-dim mb-1">Ваш статус</p>
               {rank ? (
                 <p className="font-display text-lg leading-tight" style={{ color: rankColor }}>
                   {rank.rankName}
                   {card.isOrden && (
-                    <span className="ml-2 text-xs align-middle rounded-full border border-eucalyptus bg-pistachio-light text-ink px-2 py-0.5">
+                    <span className="ml-2 text-sm align-middle rounded-full border border-eucalyptus bg-pistachio-light text-ink px-2 py-0.5">
                       🎖 орден
                     </span>
                   )}
@@ -106,21 +93,21 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
               )}
             </div>
             {rank && rank.beansPercent > 0 && (
-              <span className="rounded-full bg-lemon text-lemon-ink text-xs font-medium px-3 py-1.5 shrink-0">
+              <span className="rounded-full bg-lemon text-lemon-ink text-sm font-medium px-3 py-1.5 shrink-0">
                 кэшбэк {rank.beansPercent}%
               </span>
             )}
           </div>
 
           {card.isOrden ? (
-            <p className="mb-4 rounded-md border border-pistachio bg-pistachio-light px-3 py-2 text-xs text-ink">
+            <p className="mb-4 rounded-md border border-pistachio bg-pistachio-light px-3 py-2 text-sm text-ink">
               Ранг закреплён орденом 🎖 — не скользит по тратам за 30 дней
             </p>
           ) : next ? (
             <div className="mb-4">
-              <div className="flex items-baseline justify-between mb-1.5 text-xs">
+              <div className="flex items-baseline justify-between gap-2 mb-1.5 text-sm">
                 <span className="text-ink-dim">До статуса «{next.rankName}» осталось</span>
-                <span className="data-value text-ink">{fmt(remain)} ₽</span>
+                <span className="data-value text-ink shrink-0">{fmt(remain)} ₽</span>
               </div>
               <div className="h-1.5 rounded-full bg-turquoise-soft">
                 <div
@@ -131,56 +118,54 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
                   }}
                 />
               </div>
-              <p className="text-[11px] text-ink-dim mt-1.5">
+              <p className="text-sm text-ink-dim mt-1.5">
                 Траты за 30 дней: {fmt(card.spend30d)} ₽ из {fmt(next.requiredSpend30d)} ₽
               </p>
             </div>
           ) : rank ? (
-            <p className="text-xs text-ink-dim mb-4">Максимальный ранг 🏆</p>
+            <p className="text-sm text-ink-dim mb-4">Максимальный ранг 🏆</p>
           ) : null}
 
           <div className="pt-3 border-t border-powder-line grid grid-cols-2 gap-2">
             <div className="rounded-md bg-lemon px-3 py-2.5">
-              <p className="text-[11px] text-lemon-ink mb-0.5">Зёрна</p>
+              <p className="text-sm text-lemon-ink mb-0.5">Зёрна</p>
               <p className="data-value text-lemon-ink">
                 {fmt(card.beansBalance)}
                 {countdown && !countdown.expired && (
-                  <span className={`block text-[11px] text-right ${countdownWarn ? 'text-umber font-medium' : 'text-lemon-ink'}`}>
+                  <span className={`block text-sm text-right ${countdownWarn ? 'text-umber font-medium' : 'text-lemon-ink'}`}>
                     {countdownWarn && '⏳ '}сгорят через {countdown.days} {pluralizeDays(countdown.days)}
                   </span>
                 )}
-                {countdown?.expired && <span className="block text-[11px] text-lemon-ink">зёрна сгорели</span>}
+                {countdown?.expired && <span className="block text-sm text-lemon-ink">зёрна сгорели</span>}
               </p>
             </div>
             {card.card && (
               <div className="rounded-md border border-turquoise/60 bg-turquoise-soft/60 px-3 py-2.5">
-                <p className="text-[11px] text-turquoise-deep mb-0.5">💳 Баланс карты</p>
+                <p className="text-sm text-turquoise-deep mb-0.5">💳 Баланс карты</p>
                 <p className="data-value text-ink">{fmt(card.card.balance)} ₽</p>
-                <p className="text-[10px] text-ink mt-0.5 leading-tight">не сгорает · оплата на кассе по QR</p>
+                <p className="text-sm text-ink mt-0.5 leading-tight">не сгорает · оплата на кассе по QR</p>
               </div>
             )}
           </div>
 
-          {showTapHint && (
-            <div
-              data-testid="loyalty-tap-hint"
-              className="mt-4 flex items-center justify-between gap-3 rounded-md border border-turquoise/50 bg-turquoise-soft/70 px-3.5 py-2.5"
-            >
-              <p className="text-sm font-medium leading-snug text-ink">
-                Нажми на карту — <span className="whitespace-nowrap">условия и ранги</span>
-              </p>
-              <TamperTapHint />
-            </div>
-          )}
+          <div
+            data-testid="loyalty-tap-hint"
+            className="mt-4 flex items-center justify-between gap-3 rounded-md border border-turquoise/50 bg-turquoise-soft/70 px-3.5 py-2.5"
+          >
+            <p className="text-sm font-medium leading-snug text-ink">
+              Нажми на карту — <span className="whitespace-nowrap">условия и ранги</span>
+            </p>
+            <TamperTapHint />
+          </div>
         </div>
 
         <div className="flip-card-face flip-card-back rounded-md bg-turquoise-soft/80 p-5" aria-hidden={!flipped}>
           <div className="flex items-baseline justify-between gap-2 mb-3">
             <h3 className="font-display text-lg text-ink leading-tight">Условия лояльности</h3>
-            <span className="text-[11px] text-ink shrink-0">{shop?.name ?? card.shopId}</span>
+            <span className="text-sm text-ink shrink-0">{shop?.name ?? card.shopId}</span>
           </div>
 
-          <div className="flex flex-col gap-2.5 text-xs text-ink">
+          <div className="flex flex-col gap-2.5 text-sm text-ink">
             <div>
               <p className="font-medium mb-0.5">Как копить зёрна</p>
               <ul className="list-disc pl-4 flex flex-col gap-0.5 text-ink">
@@ -204,12 +189,12 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
               не слипаются на 390px, а названия рангов переносятся в две строки
               вместо обрезки многоточием. Порядок — РАНГ | КЭШБЭК % | ТРАТЫ:
               сначала главное для гостя. */}
-          <table className="w-full table-fixed text-xs text-ink">
+          <table className="w-full table-fixed text-sm text-ink">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wider text-ink border-b border-turquoise/50">
-                <th scope="col" className="w-[46%] pb-1 pr-2 font-normal">Ранг</th>
-                <th scope="col" className="w-16 pb-1 pl-2 font-normal text-right whitespace-nowrap">Кэшбэк</th>
-                <th scope="col" className="pb-1 pl-3 font-normal text-right whitespace-nowrap">Траты</th>
+              <tr className="text-left text-xs uppercase tracking-wider text-ink border-b border-turquoise/50">
+                <th scope="col" className="w-[44%] pb-1 pr-2 font-normal">Ранг</th>
+                <th scope="col" className="w-[4.5rem] pb-1 pl-1 font-normal text-right whitespace-nowrap">Кэшбэк</th>
+                <th scope="col" className="pb-1 pl-2 font-normal text-right whitespace-nowrap">Траты</th>
               </tr>
             </thead>
             <tbody>
@@ -229,18 +214,18 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
                           aria-hidden="true"
                         />
                         <span className="min-w-0 leading-snug break-words">{item.rankName}</span>
-                        {current && <span className="text-[10px] text-ink-dim shrink-0">· ваш</span>}
+                        {current && <span className="text-xs text-ink-dim shrink-0">· ваш</span>}
                       </span>
                     </td>
-                    <td className="py-1 pl-2 text-right data-value whitespace-nowrap">{item.beansPercent}%</td>
-                    <td className="py-1 pl-3 text-right data-value whitespace-nowrap">от {fmt(item.requiredSpend30d)} ₽</td>
+                    <td className="py-1 pl-1 text-right data-value whitespace-nowrap">{item.beansPercent}%</td>
+                    <td className="py-1 pl-2 text-right data-value whitespace-nowrap">от {fmt(item.requiredSpend30d)} ₽</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
 
-          <p className="mt-3 text-center text-[11px] text-ink">Нажмите, чтобы вернуться к балансу ↺</p>
+          <p className="mt-3 text-center text-sm text-ink">Нажмите, чтобы вернуться к балансу ↺</p>
         </div>
       </div>
     </div>

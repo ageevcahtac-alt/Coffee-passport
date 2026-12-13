@@ -84,30 +84,36 @@ export default function ResetPasswordPage() {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-powder px-6">
       <div className="w-full max-w-sm rounded-md border border-powder-line bg-surface p-6">
-        <p className="text-xs uppercase tracking-widest text-ink-dim">Coffee Passport</p>
+        <Link
+          href="/"
+          className="inline-flex items-center min-h-11 text-sm uppercase tracking-widest text-ink-dim
+                     hover:text-ink transition-colors"
+        >
+          ← Coffee Passport
+        </Link>
         <h1 className="mt-3 mb-4 font-display text-3xl text-ink">Новый пароль</h1>
-        <p role="status" aria-live="polite" className="mb-5 text-sm text-ink-dim">{message}</p>
+        <p role="status" aria-live="polite" className="mb-5 text-base text-ink-dim">{message}</p>
         {identity && !complete && (
           <form onSubmit={submit} className="flex flex-col gap-4">
-            <div className="text-sm text-ink">
+            <div className="text-base text-ink">
               <label htmlFor="reset-password" className="block">Новый пароль</label>
               <PasswordInput id="reset-password" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={password} onChange={event => setPassword(event.target.value)} disabled={busy}
-                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
+                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2 text-base" />
             </div>
-            <div className="text-sm text-ink">
+            <div className="text-base text-ink">
               <label htmlFor="reset-password-confirmation" className="block">Повторите пароль</label>
               <PasswordInput id="reset-password-confirmation" autoComplete="new-password" minLength={12} maxLength={128} required
                 value={confirmation} onChange={event => setConfirmation(event.target.value)} disabled={busy}
-                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2" />
+                className="mt-1 w-full rounded-md border border-powder-line px-3 py-2 text-base" />
             </div>
-            <button type="submit" disabled={busy} className="rounded-md bg-coral-cta px-4 py-3 text-surface disabled:opacity-50">
+            <button type="submit" disabled={busy} className="inline-flex items-center justify-center min-h-11 rounded-md bg-coral-cta px-4 py-3 text-base text-surface disabled:opacity-50">
               {busy ? 'Сохраняем…' : 'Сохранить пароль'}
             </button>
           </form>
         )}
-        {complete && <Link href="/loyalty" className="text-sm underline">Открыть Coffee Passport</Link>}
-        {!identity && <Link href="/auth/login" className="text-sm underline">Перейти ко входу</Link>}
+        {complete && <Link href="/loyalty" className="inline-flex items-center min-h-11 text-base underline">Открыть Coffee Passport</Link>}
+        {!identity && <Link href="/auth/login" className="inline-flex items-center min-h-11 text-base underline">Перейти ко входу</Link>}
       </div>
     </main>
   );
