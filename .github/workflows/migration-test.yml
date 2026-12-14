@@ -18,8 +18,9 @@ name: migration-test
 #     raw_user_meta_data в profiles — сработка триггера регистрации (согласие
 #     + guest_code 0051) и идемпотентность повторного наката.
 # SQL-харнесс и проверки — supabase/tests/profilesGuestCode/,
-# supabase/tests/cafeRatings/, supabase/tests/partnerBilling/ и
-# supabase/tests/profileConsent/.
+# supabase/tests/cafeRatings/, supabase/tests/partnerBilling/,
+# supabase/tests/profileConsent/, supabase/tests/loyaltyIdempotency/ и
+# supabase/tests/beansExpiry60d/ (0058).
 on:
   pull_request:
   push:
@@ -256,3 +257,42 @@ jobs:
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0056_loyalty_idempotency.sql
       - name: idempotency check
         run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/loyaltyIdempotency/idempotentCheck.sql
+
+  beans-expiry-60d:
+    # Интеграционный прогон 0058 (сгорание зёрен 60 дней от последнего
+    # начисления) против настоящего Postgres 16: harness (схема 0040 со
+    # старыми функциями 90 дней) → 0058 → сценарии (а)–(д) + границы →
+    # снапшот журнала → повторный накат 0058 → idempotentCheck.sql.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGCONNECT: host=localhost port=5432 user=postgres password=postgres dbname=postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: harness (auth.users + схема 0040 + старые read-time функции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/beansExpiry60d/harness.sql
+      - name: apply 0058 (настоящий файл миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0058_beans_expiry_60d.sql
+      - name: assertions (сценарии а–д и граничные случаи)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/beansExpiry60d/assert.sql
+      - name: snapshot before re-apply
+        run: |
+          psql "$PGCONNECT" -v ON_ERROR_STOP=1 \
+            -c "create table public._beans_expiry_before_reapply as select * from public.beans_ledger"
+      - name: re-apply 0058 (идемпотентность миграции)
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/0058_beans_expiry_60d.sql
+      - name: idempotency check
+        run: psql "$PGCONNECT" -v ON_ERROR_STOP=1 -f supabase/tests/beansExpiry60d/idempotentCheck.sql

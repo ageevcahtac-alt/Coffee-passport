@@ -11,8 +11,11 @@ import { describe, expect, it } from 'vitest';
 // реплеит текст миграции и закрепляет маркеры идемпотентности; сам двойной
 // прогон на чистой и «старая схема 0012» базе — локально (см. отчёт этапа).
 const FILE = path.resolve(__dirname, 'migrations', '0040_loyalty_stage1_hall.sql');
+const EXPIRY_FILE = path.resolve(__dirname, 'migrations', '0058_beans_expiry_60d.sql');
 const raw = fs.readFileSync(FILE, 'utf8');
+const expiryRaw = fs.readFileSync(EXPIRY_FILE, 'utf8');
 const sql = () => raw.replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
+const expirySql = () => expiryRaw.replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
 
 function functionBody(name: string): string {
   const text = sql();
@@ -90,9 +93,12 @@ describe('0040_loyalty_stage1_hall — идемпотентность', () => {
     expect(consume).toMatch(/if v_card\.balance < v_card_pay then\s*v_card_pay := v_card\.balance;\s*end if/);
     expect(consume).toMatch(/then\s*v_welcome := 300;/);
     expect(consume).toContain('loyalty_effective_rank_id(p_guest_id, p_shop_id)');
-    // Скольжение 30 дней и сгорание 90 дней — read-time, без cron.
+    // Скольжение 30 дней — read-time, без cron. Сгорание зёрен в 0040 было
+    // 90 дней от покупки; актуальные 60 дней от последнего начисления — в 0058.
     expect(functionBody('loyalty_spend_30d')).toContain(`interval '30 days'`);
-    expect(functionBody('loyalty_beans_alive')).toContain(`interval '90 days'`);
+    expect(functionBody('loyalty_beans_alive')).toContain('coalesce(sum(bl.delta), 0)::integer');
+    expect(expirySql()).toContain(`interval '60 days'`);
+    expect(expirySql()).not.toMatch(/pg_cron|cron\.schedule/);
     expect(functionBody('loyalty_effective_rank_id')).toMatch(/if v_orden is not null and coalesce\(v_pinned, false\) then\s*return v_orden;/);
     // Покупка карты не трогает ранг/зёрна/чеки.
     const purchase = functionBody('loyalty_purchase_card');

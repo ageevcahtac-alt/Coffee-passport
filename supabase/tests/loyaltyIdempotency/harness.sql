@@ -1,5 +1,5 @@
 -- Харнесс интеграционного прогона 0056 (идемпотентность лояльности) на
--- чистом postgres:16: минимальная схема 0040 + read-time функции 0040,
+-- чистом postgres:16: минимальная схема 0040 + read-time функции (сгорание — 0058),
 -- бариста shop-xo-vsevolozhsk и гость. Дальше workflow накатывает 0046,
 -- затем 0056 дважды (между накатами — assert.sql и снапшот).
 
@@ -123,21 +123,41 @@ $$;
 
 create or replace function public.loyalty_beans_alive(p_guest_id uuid, p_shop_id text)
 returns integer language sql stable as $$
-  select coalesce(sum(bl.delta), 0)::integer
-  from public.beans_ledger bl
-  where bl.guest_id = p_guest_id and bl.shop_id = p_shop_id
-    and bl.created_at >= (
-      select max(c.created_at) - interval '90 days'
-      from public.loyalty_consumptions c
-      where c.guest_id = p_guest_id and c.shop_id = p_shop_id
-    );
+  with accruals as (
+    select
+      bl.created_at,
+      bl.created_at - lag(bl.created_at) over (order by bl.created_at) as gap
+    from public.beans_ledger bl
+    where bl.guest_id = p_guest_id
+      and bl.shop_id = p_shop_id
+      and bl.delta > 0
+  ),
+  chain as (
+    select
+      max(created_at) filter (where gap > interval '60 days') as last_break_at,
+      max(created_at) as last_accrual_at
+    from accruals
+  )
+  select case
+    when c.last_accrual_at is null or now() - c.last_accrual_at > interval '60 days' then 0
+    else coalesce((
+      select sum(bl.delta)
+      from public.beans_ledger bl
+      where bl.guest_id = p_guest_id
+        and bl.shop_id = p_shop_id
+        and (c.last_break_at is null or bl.created_at >= c.last_break_at)
+    ), 0)::integer
+  end
+  from chain c;
 $$;
 
 create or replace function public.loyalty_beans_expire_at(p_guest_id uuid, p_shop_id text)
 returns timestamptz language sql stable as $$
-  select max(created_at) + interval '90 days'
-  from public.loyalty_consumptions
-  where guest_id = p_guest_id and shop_id = p_shop_id;
+  select max(bl.created_at) + interval '60 days'
+  from public.beans_ledger bl
+  where bl.guest_id = p_guest_id
+    and bl.shop_id = p_shop_id
+    and bl.delta > 0;
 $$;
 
 create or replace function public.loyalty_effective_rank_id(p_guest_id uuid, p_shop_id text, p_circuit text default 'hall')
