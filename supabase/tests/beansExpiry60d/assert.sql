@@ -219,4 +219,39 @@ begin
   end if;
 end $$;
 
+\echo '== границы: ровно 60 дней тишины ещё живо; одинаковый created_at у двух начислений =='
+do $$
+declare
+  v_guest uuid := 'f0000000-0000-4000-8000-00000000000f';
+  v_shop text := 'shop-edge-60d';
+  v_last timestamptz := now() - interval '60 days';
+  v_same timestamptz := now() - interval '10 days';
+  v_alive integer;
+  v_expire timestamptz;
+begin
+  -- Внутри одной транзакции now() фиксировано: тишина ровно 60 дней (не > 60).
+  insert into public.beans_ledger (guest_id, shop_id, delta, reason, created_at) values
+    (v_guest, v_shop, 100, 'earn', v_last),
+    (v_guest, v_shop, -30, 'redeem', now() - interval '1 day');
+
+  select public.loyalty_beans_alive(v_guest, v_shop),
+         public.loyalty_beans_expire_at(v_guest, v_shop)
+    into v_alive, v_expire;
+  if v_alive <> 70 or v_expire <> now() then
+    raise exception 'ровно 60 дней тишины: ожидалось alive=70 и expire_at=now(), получено % / %', v_alive, v_expire;
+  end if;
+
+  -- Два начисления с одним created_at: разрыва между ними нет (gap = 0).
+  insert into public.beans_ledger (guest_id, shop_id, delta, reason, created_at) values
+    (v_guest, v_shop, 50, 'earn', v_same),
+    (v_guest, v_shop, 70, 'earn', v_same);
+
+  select public.loyalty_beans_alive(v_guest, v_shop),
+         public.loyalty_beans_expire_at(v_guest, v_shop)
+    into v_alive, v_expire;
+  if v_alive <> 190 or v_expire <> v_same + interval '60 days' then
+    raise exception 'одинаковый created_at: ожидалось alive=190, получено % / %', v_alive, v_expire;
+  end if;
+end $$;
+
 \echo '0058 ASSERT PASSED'
