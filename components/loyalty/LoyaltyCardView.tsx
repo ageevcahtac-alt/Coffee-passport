@@ -173,7 +173,7 @@ export function LoyaltyCardView({ card, userId }: { card: GuestHallCard; userId?
                   Кэшбэк {rank ? `${rank.beansPercent}%` : 'по рангу'} с каждого чека — начисляется на денежную часть чека.
                 </li>
                 <li>+{WELCOME_BEANS} зёрен за первый чек в этой кофейне.</li>
-                <li>Зёрна живут {BEANS_EXPIRY_DAYS} дней с последней покупки.</li>
+                <li>Зёрна живут {BEANS_EXPIRY_DAYS} дней с последнего начисления.</li>
               </ul>
             </div>
             <div>

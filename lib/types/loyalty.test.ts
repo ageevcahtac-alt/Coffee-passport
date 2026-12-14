@@ -28,8 +28,8 @@ import {
 } from '@/lib/types/loyalty';
 
 // Чистые хелперы контура «Зал» (ранг — по тратам за 30 дней, зёрна — 1:1 к ₽,
-// потолок 50% чека, сгорание через 90 дней от последней покупки). Серверная
-// математика живёт в RPC (0039) — здесь только то, что рендерит UI.
+// потолок 50% чека, сгорание через 60 дней от последнего начисления). Серверная
+// математика живёт в RPC (0040 + 0058) — здесь только то, что рендерит UI.
 
 function rank(id: string, rankOrder: number, requiredSpend30d: number): ShopRank {
   return {
@@ -142,9 +142,9 @@ describe('pluralizeDays', () => {
 });
 
 describe('константы правил лояльности — одно место для UI и подписей', () => {
-  it('окна: ранг 30 дней, зёрна 90 дней, история 6 месяцев', () => {
+  it('окна: ранг 30 дней, зёрна 60 дней, история 6 месяцев', () => {
     expect(RANK_WINDOW_DAYS).toBe(30);
-    expect(BEANS_EXPIRY_DAYS).toBe(90);
+    expect(BEANS_EXPIRY_DAYS).toBe(60);
     expect(HISTORY_WINDOW_MONTHS).toBe(6);
     // Окно истории шире окон ранга и зёрен — метрики от него не ломаются.
     expect(HISTORY_WINDOW_MONTHS * 30).toBeGreaterThan(BEANS_EXPIRY_DAYS);

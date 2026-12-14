@@ -13,7 +13,7 @@ const fieldClasses =
 // гостя не скользит по тратам за 30 дней; открепили — обычное скольжение по
 // фактическим тратам. Выбора уровня нет: RPC loyalty_assign_orden принимает
 // только топовый ранг (иное — ошибка, см. миграцию 0043) и только cafe_admin
-// этой кофейни. Зёрна у орденоносца сгорают по общим правилам (90 дней).
+// этой кофейни. Зёрна у орденоносца сгорают по общим правилам (60 дней).
 export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRank[] }) {
   const topRank = ranks.reduce<ShopRank | null>(
     (best, rank) => (best && best.rankOrder >= rank.rankOrder ? best : rank),
@@ -93,7 +93,7 @@ export function ShopOrdenForm({ shopId, ranks }: { shopId: string; ranks: ShopRa
       <div className="rounded-md border border-coral bg-surface px-3 py-2 mb-3 text-xs text-ink-dim">
         Орден крепится только к высшему рангу «Зала» — «{topRank?.rankName ?? 'рангов нет'}»
         {topRank ? ` · кэшбэк ${topRank.beansPercent}%` : ''}. Пока закреплён, ранг гостя не скользит
-        по тратам за 30 дней; зёрна сгорают по общим правилам (90 дней).
+        по тратам за 30 дней; зёрна сгорают по общим правилам (60 дней).
       </div>
       {guestName && (
         <p className={`text-xs mb-3 ${ordenPinned ? 'text-ink' : 'text-ink-dim'}`}>

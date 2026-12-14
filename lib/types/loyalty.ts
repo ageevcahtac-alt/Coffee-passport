@@ -16,7 +16,7 @@ export const CARD_NOMINALS = [1000, 1500, 3000, 5000] as const;
 
 // Правила из брифа владельца — одно место, отсюда читают UI и подписи.
 export const RANK_WINDOW_DAYS = 30;
-export const BEANS_EXPIRY_DAYS = 90;
+export const BEANS_EXPIRY_DAYS = 60;
 export const WELCOME_BEANS = 300;
 export const MAX_BEANS_SHARE_PERCENT = 50;
 
@@ -30,7 +30,7 @@ export function toggleFlipSide(side: FlipSide): FlipSide {
 // История операций в ЛК: на экране — HISTORY_PREVIEW_COUNT последних строк,
 // полный список — по кнопке «Посмотреть все чеки»; показываем операции
 // не старше HISTORY_WINDOW_MONTHS месяцев (данные в базе не удаляются —
-// только выборка; рангу нужны 30 дней, зёрнам 90 — окно безопасно).
+// только выборка; рангу нужны 30 дней, зёрнам 60 — окно безопасно).
 export const HISTORY_PREVIEW_COUNT = 3;
 export const HISTORY_WINDOW_MONTHS = 6;
 
@@ -200,8 +200,8 @@ export function buildStarterHallCard(shopId: string, ranks: ShopRank[] = []): Gu
   };
 }
 
-// Обратный отсчёт до сгорания зёрен (последняя покупка + 90 дней). Null —
-// покупок не было (значит и живых зёрен нет).
+// Обратный отсчёт до сгорания зёрен (последнее начисление + 60 дней). Null —
+// начислений не было (значит и живых зёрен нет).
 export interface BeansCountdown {
   days: number;
   hours: number;

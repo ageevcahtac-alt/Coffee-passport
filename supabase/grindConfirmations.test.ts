@@ -42,10 +42,12 @@ describe('grind confirmations migration (0038)', () => {
     // идемпотентность loyalty_consume / loyalty_purchase_card по ключу;
     // 0057 — предзапусковая чистка данных (A–E: сиротские чекины двух
     // кофеен, пастельные цвета рангов пилота, тестовые лоты TEST FLOW с
-    // записями меню, 9 тестовых гостевых учёток, brand_color пилота).
+    // записями меню, 9 тестовых гостевых учёток, brand_color пилота);
+    // 0058 — сгорание зёрен 60 дней от последнего начисления (read-time
+    // цепочка положительных дельт beans_ledger).
     // Страж следит за последовательностью без разрывов и коллизий.
     expect(numbers).toContain(39);
-    expect(numbers[numbers.length - 1]).toBe(57);
+    expect(numbers[numbers.length - 1]).toBe(58);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 

@@ -4,19 +4,24 @@ import { describe, expect, it } from 'vitest';
 
 // Loyalty stage 1 (0039, контур «Зал») — пересборка модуля 0012: ранг по
 // тратам за скользящие 30 дней, зёрна-кэшбэк (1 зерно = 1 ₽, потолок 50%
-// чека, сгорание read-time через 90 дней от последней покупки), карта-депозит
-// (без сгорания, частичное списание с доплатой), орден (не скользит), welcome
-// 300 при первом чеке. Offline CI не поднимает Postgres — как
-// cronRpcGrants/lotActivationGuard тест реплеит текст миграции и закрепляет
-// её семантику: правильные таблицы/функции, правильные константы, правило
-// живёт в RPC (не в клиенте), старое ядро 0012 удалено.
+// чека, сгорание read-time: в 0039 — 90 дней от покупки, с 0058 — 60 дней
+// от последнего начисления), карта-депозит (без сгорания, частичное списание
+// с доплатой), орден (не скользит), welcome 300 при первом чеке.
+// Offline CI не поднимает Postgres — как cronRpcGrants/lotActivationGuard
+// тест реплеит текст миграции и закрепляет её семантику: правильные
+// таблицы/функции, правильные константы, правило живёт в RPC (не в клиенте),
+// старое ядро 0012 удалено. Актуальное сгорание зёрен проверяется по 0058
+// (исторические 0039/0040 не редактируются).
 const FILE = path.resolve(__dirname, 'migrations', '0039_loyalty_stage1_hall.sql');
+const EXPIRY_FILE = path.resolve(__dirname, 'migrations', '0058_beans_expiry_60d.sql');
 const raw = fs.readFileSync(FILE, 'utf8');
+const expiryRaw = fs.readFileSync(EXPIRY_FILE, 'utf8');
 const sql = () => raw.replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
+const expirySql = () => expiryRaw.replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
 
 // Тело одной функции — чтобы проверки не протекали между функциями.
-function functionBody(name: string): string {
-  const text = sql();
+function functionBody(name: string, source: () => string = sql): string {
+  const text = source();
   const start = text.indexOf(`function public.${name}(`);
   expect(start, `function ${name} exists`).toBeGreaterThanOrEqual(0);
   const tail = text.slice(start);
@@ -89,25 +94,31 @@ describe('0039 — списание зёрен с потолком 50%', () => {
   });
 });
 
-describe('0039 — сгорание зёрен 90 дней (read-time)', () => {
-  it('живые зёрна — всё новее последней покупки минус 90 дней', () => {
-    const body = functionBody('loyalty_beans_alive');
-    expect(body).toContain(`interval '90 days'`);
-    expect(body).toMatch(/select max\(c\.created_at\) - interval '90 days'/);
-    expect(body).toMatch(/from public\.loyalty_consumptions c/);
-    // Без покупок живых зёрен нет (welcome начисляется первой покупкой).
-    expect(body).toContain('coalesce(sum(bl.delta), 0)::integer');
+describe('сгорание зёрен 60 дней от последнего начисления (read-time, 0058)', () => {
+  it('живые зёрна — цепочка положительных дельт beans_ledger без паузы > 60 дней', () => {
+    const body = functionBody('loyalty_beans_alive', expirySql);
+    expect(body).toContain(`interval '60 days'`);
+    expect(body).not.toContain(`interval '90 days'`);
+    expect(body).toContain('bl.delta > 0');
+    expect(body).toMatch(/lag\(bl\.created_at\) over \(order by bl\.created_at\)/);
+    expect(body).toMatch(/max\(created_at\) filter \(where gap > interval '60 days'\)/);
+    expect(body).toMatch(/now\(\) - c\.last_accrual_at > interval '60 days' then 0/);
+    expect(body).toMatch(/coalesce\(\( select sum\(bl\.delta\) from public\.beans_ledger bl[\s\S]*\), 0\)::integer/);
+    expect(body).not.toContain('loyalty_consumptions');
   });
 
   it('сгорание виртуальное: нет cron, нет UPDATE/DELETE по beans_ledger', () => {
-    const text = sql();
-    expect(text).not.toMatch(/pg_cron|cron\.schedule|net\.http/);
-    expect(text).not.toMatch(/update public\.beans_ledger|delete from public\.beans_ledger/);
+    for (const text of [sql(), expirySql()]) {
+      expect(text).not.toMatch(/pg_cron|cron\.schedule|net\.http/);
+      expect(text).not.toMatch(/update public\.beans_ledger|delete from public\.beans_ledger/);
+    }
   });
 
-  it('таймеру сгорания — отдельная read-time функция', () => {
-    const body = functionBody('loyalty_beans_expire_at');
-    expect(body).toContain(`+ interval '90 days'`);
+  it('таймер сгорания — последнее начисление + 60 дней', () => {
+    const body = functionBody('loyalty_beans_expire_at', expirySql);
+    expect(body).toContain(`max(bl.created_at) + interval '60 days'`);
+    expect(body).toContain('bl.delta > 0');
+    expect(body).not.toContain('loyalty_consumptions');
   });
 });
 
