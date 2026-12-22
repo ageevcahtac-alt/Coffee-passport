@@ -3,12 +3,16 @@ name: access-recon
 # сессия, недоставка писем подтверждения, «самопроизвольная» авторизация).
 # ВСЕ шаги — только чтение: хвосты логов nginx/app/auth, статус контейнеров,
 # рестарты/OOM, память/диск. Ни один шаг ничего не меняет, не рестартует и не
-# пересоздаёт. Весь вывод сервера — через scripts/ops/redact.mjs (секреты, JWT,
-# email, телефоны; формат маски — конвенция репо).
-# Серверная сторона неизвестна до запуска: приложение — systemd-сервис
-# coffee-passport (см. server-ops.yml), gotrue — контейнер auth compose-стека
-# в /opt/coffee-passport/supabase (см. deploy/timeweb/auth-smtp.py) — обращения
-# идут по этим путям; если путь отличается, шаг печатает ошибку и идёт дальше.
+# пересоздаёт; даже `nginx -T` не используется (проверка конфига способна
+# создать отсутствующие журналы) — конфиг читается файлами напрямую.
+# Приватность в логах Actions: весь вывод сервера — через scripts/ops/redact.mjs
+# (секреты, JWT, email, телефоны), плюс sed-маскировка IP и одноразовых ?code=
+# из URL (redact.mjs их не знает) ДО redact. Логи gotrue читаются через
+# deploy/timeweb/auth-smtp.py logs — он скраббит значениями ФАКТИЧЕСКИХ секретов
+# контейнера, а не только паттернами (ревью PR #198).
+# Серверная сторона: приложение — systemd-сервис coffee-passport (server-ops.yml),
+# gotrue — контейнер auth compose-стека в /opt/coffee-passport/supabase
+# (auth-smtp.py). Если путь отличается — шаг печатает пометку и идёт дальше.
 # Запуск: gh workflow run access-recon --ref <ветка> [-f hours=24]
 on:
   workflow_dispatch:
@@ -39,28 +43,85 @@ jobs:
           [[ "$HOURS" =~ ^[0-9]+$ ]] && [ "$HOURS" -ge 1 ] && [ "$HOURS" -le 168 ] || { echo "::error::hours: 1–168"; exit 1; }
           echo "since: ${HOURS}h назад"
       - name: nginx 502 в access.log
-        # Только строки с апстрим-ошибкой: статус 502 и/или upstream_status 502.
-        run: ssh prod "grep -hE ' (502) ' /var/log/nginx/access.log* 2>/dev/null | tail -40" 2>&1 | node scripts/ops/redact.mjs
+        # combined-формат: $4 — время [dd/Mon/yyyy:HH:MM:SS, $9 — статус.
+        # Только актуальный access.log (без ротаций): окно задаётся hours.
+        # IP и одноразовые ?code= маскируются до redact.
+        run: |
+          ssh prod "HOURS=$HOURS bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/code=[^ "&]+/code=***/g' | node scripts/ops/redact.mjs
+          f=/var/log/nginx/access.log
+          if [ ! -f "$f" ]; then echo "access-recon: $f отсутствует"; exit 0; fi
+          since=$(date -d "$HOURS hours ago" '+%d/%b/%Y:%H:%M:%S')
+          awk -v since="$since" '$4 >= "[" since && $9 == 502' "$f" | tail -40
+          rc=$?; echo "remote_rc=$rc"
+          REMOTE
       - name: nginx error.log (хвост + upstream-ошибки)
         run: |
-          ssh prod "tail -60 /var/log/nginx/error.log 2>/dev/null; echo '--- upstream/connect: ---'; grep -iE 'upstream|connect\(\)|recv\(\)|sent too big|client intended' /var/log/nginx/error.log* 2>/dev/null | tail -40" 2>&1 | node scripts/ops/redact.mjs
-      - name: контейнеры: статус, рестарты, OOM, exit-коды
+          ssh prod "HOURS=$HOURS bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g' | node scripts/ops/redact.mjs
+          f=/var/log/nginx/error.log
+          if [ ! -f "$f" ]; then echo "access-recon: $f отсутствует"; exit 0; fi
+          tail -60 "$f"
+          since=$(date -d "$HOURS hours ago" '+%Y/%m/%d %H:%M:%S')
+          echo "--- upstream/connect с ${HOURS}h: ---"
+          grep -hE '^[^ ]* \[[^]]*' "$f" | awk -v since="$since" '$0 ~ since' | tail -40
+          echo "remote_rc=$?"
+          REMOTE
+      - name: контейнеры — статус, рестарты, OOM, exit-коды
         run: |
-          ssh prod "docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'; echo '--- restarts/oom: ---'; docker inspect --format '{{.Name}} restart={{.RestartCount}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}} started={{.State.StartedAt}} finished={{.State.FinishedAt}}' \$(docker ps -aq) 2>/dev/null" 2>&1 | node scripts/ops/redact.mjs
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | node scripts/ops/redact.mjs
+          docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' || { echo 'docker ps недоступен'; exit 0; }
+          echo '--- restarts/oom: ---'
+          ids=$(docker ps -aq) && [ -n "$ids" ] && docker inspect --format '{{.Name}} restart={{.RestartCount}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}} started={{.State.StartedAt}} finished={{.State.FinishedAt}}' $ids || echo 'docker inspect недоступен'
+          echo "remote_rc=$?"
+          REMOTE
       - name: память и диск
-        run: ssh prod 'free -m; echo ---; df -h' 2>&1 | node scripts/ops/redact.mjs
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | node scripts/ops/redact.mjs
+          free -m || echo 'free недоступен'
+          echo ---
+          df -h || echo 'df недоступен'
+          echo "remote_rc=$?"
+          REMOTE
       - name: OOM-killer (ядро и journal)
         run: |
-          ssh prod "dmesg -T 2>/dev/null | grep -iE 'out of memory|oom_kill|killed process' | tail -20; echo '--- journal -k: ---'; journalctl -k --since '${HOURS} hours ago' --no-pager 2>/dev/null | grep -iE 'out of memory|oom|killed process' | tail -20" 2>&1 | node scripts/ops/redact.mjs
+          ssh prod "HOURS=$HOURS bash -s" <<'REMOTE' 2>&1 | node scripts/ops/redact.mjs
+          dmesg -T 2>/dev/null | grep -iE 'out of memory|oom_kill|killed process' | tail -20 || echo 'dmesg недоступен (нужны привилегии)'
+          echo "--- journal -k за ${HOURS}h: ---"
+          journalctl -k --since "$HOURS hours ago" --no-pager 2>/dev/null | grep -iE 'out of memory|oom|killed process' | tail -20 || echo 'journal -k недоступен'
+          echo "remote_rc=$?"
+          REMOTE
       - name: логи приложения (systemd coffee-passport)
-        run: ssh prod "journalctl -u coffee-passport --since '${HOURS} hours ago' -n 200 --no-pager" 2>&1 | node scripts/ops/redact.mjs
-      - name: логи auth/gotrue (SMTP/письма/ошибки)
-        # Контейнер auth compose-стека Supabase; grep по mail/smtp/error/signup/confirm.
         run: |
-          ssh prod "cd /opt/coffee-passport/supabase && docker compose -f docker-compose.yml -f docker-compose.local.yml logs --no-color --since '${HOURS}h' auth 2>&1 | grep -iE 'smtp|mail|confirm|signup|error|429|rate' | tail -80" 2>&1 | node scripts/ops/redact.mjs
-      - name: фактические proxy-настройки nginx
-        # Что реально в силе на сервере (не обязательно совпадает с веткой).
-        run: ssh prod "nginx -T 2>/dev/null | grep -nE 'proxy_|client_max_body|keepalive|worker_connections' | head -40" 2>&1 | node scripts/ops/redact.mjs
+          ssh prod "HOURS=$HOURS bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g' | node scripts/ops/redact.mjs
+          journalctl -u coffee-passport --since "$HOURS hours ago" -n 200 --no-pager || echo 'journalctl coffee-passport недоступен'
+          systemctl is-active coffee-passport || true
+          echo "remote_rc=$?"
+          REMOTE
+      - name: upload auth-smtp script (scrub секретов gotrue)
+        # Логи auth читаются ТОЛЬКО через auth-smtp.py: он скраббит значениями
+        # фактических секретов контейнера. Прямой `docker compose logs` здесь
+        # запрещён — свободный секрет в строке SMTP-ошибки прошёл бы в Actions.
+        id: remote
+        run: |
+          remote=$(ssh prod 'mktemp /tmp/access-recon-auth.XXXXXX')
+          echo "path=$remote" >> "$GITHUB_OUTPUT"
+          scp -q deploy/timeweb/auth-smtp.py "prod:$remote"
+      - name: логи auth/gotrue (SMTP, подтверждения, ошибки)
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} logs '${HOURS}h'" 2>&1 | node scripts/ops/redact.mjs
+      - name: cleanup
+        if: always()
+        run: |
+          set +e
+          remote="${{ steps.remote.outputs.path }}"
+          [ -n "$remote" ] && ssh prod "rm -f $remote"
+          exit 0
+      - name: фактические proxy-настройки nginx (чтение конфиг-файлов)
+        # Чтение файлов конфигурации напрямую — строго read-only (в отличие от
+        # nginx -T, который открывает/создаёт журналы из конфига).
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | node scripts/ops/redact.mjs
+          grep -nE 'proxy_|client_max_body|keepalive|worker_connections' /etc/nginx/nginx.conf /etc/nginx/sites-enabled/* /etc/nginx/conf.d/* 2>/dev/null | head -40 || echo 'конфиги nginx недоступны'
+          echo "remote_rc=$?"
+          REMOTE
       - name: внешний срез доступности
         run: |
           for path in / /auth/login /api/health /supabase/auth/v1/health; do
