@@ -1,0 +1,69 @@
+name: access-recon
+# Read-only разведка «вход и доступ» по живым симптомам прода (502, слетающая
+# сессия, недоставка писем подтверждения, «самопроизвольная» авторизация).
+# ВСЕ шаги — только чтение: хвосты логов nginx/app/auth, статус контейнеров,
+# рестарты/OOM, память/диск. Ни один шаг ничего не меняет, не рестартует и не
+# пересоздаёт. Весь вывод сервера — через scripts/ops/redact.mjs (секреты, JWT,
+# email, телефоны; формат маски — конвенция репо).
+# Серверная сторона неизвестна до запуска: приложение — systemd-сервис
+# coffee-passport (см. server-ops.yml), gotrue — контейнер auth compose-стека
+# в /opt/coffee-passport/supabase (см. deploy/timeweb/auth-smtp.py) — обращения
+# идут по этим путям; если путь отличается, шаг печатает ошибку и идёт дальше.
+# Запуск: gh workflow run access-recon --ref <ветка> [-f hours=24]
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Глубина логов, часов (1–168)"
+        default: "24"
+permissions:
+  contents: read
+# bash явно — с pipefail: падение ssh не прячется за успешным redact; весь вывод — через redact
+defaults:
+  run:
+    shell: bash
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOURS: ${{ inputs.hours }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: validate input
+        run: |
+          [[ "$HOURS" =~ ^[0-9]+$ ]] && [ "$HOURS" -ge 1 ] && [ "$HOURS" -le 168 ] || { echo "::error::hours: 1–168"; exit 1; }
+          echo "since: ${HOURS}h назад"
+      - name: nginx 502 в access.log
+        # Только строки с апстрим-ошибкой: статус 502 и/или upstream_status 502.
+        run: ssh prod "grep -hE ' (502) ' /var/log/nginx/access.log* 2>/dev/null | tail -40" 2>&1 | node scripts/ops/redact.mjs
+      - name: nginx error.log (хвост + upstream-ошибки)
+        run: |
+          ssh prod "tail -60 /var/log/nginx/error.log 2>/dev/null; echo '--- upstream/connect: ---'; grep -iE 'upstream|connect\(\)|recv\(\)|sent too big|client intended' /var/log/nginx/error.log* 2>/dev/null | tail -40" 2>&1 | node scripts/ops/redact.mjs
+      - name: контейнеры: статус, рестарты, OOM, exit-коды
+        run: |
+          ssh prod "docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'; echo '--- restarts/oom: ---'; docker inspect --format '{{.Name}} restart={{.RestartCount}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}} started={{.State.StartedAt}} finished={{.State.FinishedAt}}' \$(docker ps -aq) 2>/dev/null" 2>&1 | node scripts/ops/redact.mjs
+      - name: память и диск
+        run: ssh prod 'free -m; echo ---; df -h' 2>&1 | node scripts/ops/redact.mjs
+      - name: OOM-killer (ядро и journal)
+        run: |
+          ssh prod "dmesg -T 2>/dev/null | grep -iE 'out of memory|oom_kill|killed process' | tail -20; echo '--- journal -k: ---'; journalctl -k --since '${HOURS} hours ago' --no-pager 2>/dev/null | grep -iE 'out of memory|oom|killed process' | tail -20" 2>&1 | node scripts/ops/redact.mjs
+      - name: логи приложения (systemd coffee-passport)
+        run: ssh prod "journalctl -u coffee-passport --since '${HOURS} hours ago' -n 200 --no-pager" 2>&1 | node scripts/ops/redact.mjs
+      - name: логи auth/gotrue (SMTP/письма/ошибки)
+        # Контейнер auth compose-стека Supabase; grep по mail/smtp/error/signup/confirm.
+        run: |
+          ssh prod "cd /opt/coffee-passport/supabase && docker compose -f docker-compose.yml -f docker-compose.local.yml logs --no-color --since '${HOURS}h' auth 2>&1 | grep -iE 'smtp|mail|confirm|signup|error|429|rate' | tail -80" 2>&1 | node scripts/ops/redact.mjs
+      - name: фактические proxy-настройки nginx
+        # Что реально в силе на сервере (не обязательно совпадает с веткой).
+        run: ssh prod "nginx -T 2>/dev/null | grep -nE 'proxy_|client_max_body|keepalive|worker_connections' | head -40" 2>&1 | node scripts/ops/redact.mjs
+      - name: внешний срез доступности
+        run: |
+          for path in / /auth/login /api/health /supabase/auth/v1/health; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "https://coffeepassport.ru$path" 2>/dev/null || echo 'curl-failed')
+            echo "$path -> HTTP $code"
+          done
