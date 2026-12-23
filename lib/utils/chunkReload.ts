@@ -15,6 +15,24 @@ export function isChunkLoadError(reason: unknown): boolean {
   return false;
 }
 
+// Version skew серверных экшенов: вкладка со старым бандлом шлёт server action,
+// новый деплой его не знает → Next бросает «Invalid Server Actions request».
+// Лечится тем же одиночным reload, что и ChunkLoadError (флаг — общий).
+// Регистр точный: сообщение Next фиксированное, case-insensitive ловил бы ложные совпадения.
+const SERVER_ACTION_SKEW_PATTERN = /Invalid Server Actions request/;
+
+export function isServerActionSkewError(reason: unknown): boolean {
+  if (!reason) return false;
+  if (typeof reason === 'string') return SERVER_ACTION_SKEW_PATTERN.test(reason);
+  if (typeof reason === 'object') {
+    const candidate = reason as { message?: unknown };
+    if (typeof candidate.message === 'string' && SERVER_ACTION_SKEW_PATTERN.test(candidate.message)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Ошибка загрузки статического чанка Next (<script src="/_next/static/...">
 // или <link href="/_next/static/...">) приходит в capture-фазе window.error
 // с event.target = элемент, без message.

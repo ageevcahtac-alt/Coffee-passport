@@ -4,6 +4,7 @@ import {
   clearChunkReloadFlag,
   isChunkLoadError,
   isChunkResourceError,
+  isServerActionSkewError,
   tryChunkReload,
 } from './chunkReload';
 
@@ -40,6 +41,40 @@ describe('isChunkLoadError', () => {
     expect(isChunkResourceError({ target: { tagName: 'SCRIPT', src: '/sw.js' } })).toBe(false);
   });
 });
+
+describe('isServerActionSkewError (version skew серверных экшенов)', () => {
+  it('распознаёт «Invalid Server Actions request» строкой и объектом ошибки', () => {
+    expect(isServerActionSkewError('Invalid Server Actions request')).toBe(true);
+    expect(isServerActionSkewError('Error: Invalid Server Actions request')).toBe(true);
+    expect(isServerActionSkewError(new Error('Invalid Server Actions request'))).toBe(true);
+    expect(isServerActionSkewError({ message: 'Invalid Server Actions request.' })).toBe(true);
+    expect(isServerActionSkewError({ reason: 'Invalid Server Actions request' })).toBe(false);
+  });
+
+  it('не срабатывает на обычные ошибки и пустые значения', () => {
+    expect(isServerActionSkewError(new Error('Invalid login credentials'))).toBe(false);
+    expect(isServerActionSkewError(new Error('Loading chunk 42 failed.'))).toBe(false);
+    expect(isServerActionSkewError('invalid server actions request')).toBe(false);
+    expect(isServerActionSkewError(null)).toBe(false);
+    expect(isServerActionSkewError(undefined)).toBe(false);
+  });
+
+  it('антицикл: skew-ошибка даёт ровно один reload на вкладку (тот же флаг sessionStorage)', () => {
+    const storage = memoryStorage();
+    const reload = vi.fn();
+    const onSkew = (reason: unknown) => {
+      if (isServerActionSkewError(reason)) tryChunkReload(storage, reload);
+    };
+
+    onSkew(new Error('Invalid Server Actions request'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(storage.map.get(CHUNK_RELOAD_FLAG_KEY)).toBe('1');
+
+    onSkew('Invalid Server Actions request');
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
+
 
 describe('гард от reload-цикла (sessionStorage)', () => {
   it('первый ChunkLoadError вызывает один reload и ставит флаг; повторный reload запрещён', () => {

@@ -6,6 +6,7 @@ import {
   clearChunkReloadFlag,
   isChunkLoadError,
   isChunkResourceError,
+  isServerActionSkewError,
   tryChunkReload,
 } from '@/lib/utils/chunkReload';
 
@@ -28,10 +29,11 @@ export function ChunkReloadGuard() {
     };
 
     const onError = (event: ErrorEvent) => {
-      if (isChunkResourceError(event)) reloadOnce();
+      if (isChunkResourceError(event)) return reloadOnce();
+      if (typeof event.message === 'string' && isServerActionSkewError(event.message)) reloadOnce();
     };
     const onRejection = (event: PromiseRejectionEvent) => {
-      if (isChunkLoadError(event.reason)) reloadOnce();
+      if (isChunkLoadError(event.reason) || isServerActionSkewError(event.reason)) reloadOnce();
     };
 
     window.addEventListener('error', onError, true);
