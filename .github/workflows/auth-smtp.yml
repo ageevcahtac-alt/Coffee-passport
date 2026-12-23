@@ -35,7 +35,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: auth-smtp
+  # Общая группа с auth-mailer-hosts: оба workflow пересоздают контейнер auth по
+  # одному .env — одновременные прогоны потеряли бы изменения друг друга.
+  group: auth-ops
   cancel-in-progress: false
 defaults:
   run:

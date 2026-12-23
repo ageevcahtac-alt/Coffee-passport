@@ -11,7 +11,9 @@ name: auth-mailer-hosts
 #   MAILER/SMTP/SITE_URL-ключи .env не изменились (SMTP-релей DashaMail не трогаем;
 #   значения USER/PASS не печатаются) + recreate ТОЛЬКО контейнера auth
 #   (up -d --no-deps auth) + сверка env контейнера + внешний health шлюза.
-# mode=rollback — восстановить .env из бэкапа (по умолчанию — самый поздний) и recreate auth.
+# mode=rollback — ХИРУРГИЧЕСКИЙ откат: вернуть прежнее состояние ТОЛЬКО управляемого ключа
+#   из mailer-hosts-previous.txt бэкапа (SMTP и прочие ключи .env не трогает; текущий
+#   .env копируется в auth-mailer-hosts-pre-rollback-<UTC>) и recreate auth.
 # Весь вывод сервера — через scripts/ops/redact.mjs.
 # Запуск: gh workflow run auth-mailer-hosts --ref <ветка> -f mode=inspect
 # PR — только синтаксис скриптов, сервер не трогает (так workflow регистрируется для запуска с ветки).
@@ -31,7 +33,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: auth-mailer-hosts
+  # Общая группа с auth-smtp: оба workflow пересоздают контейнер auth по одному .env —
+  # одновременные прогоны потеряли бы изменения друг друга.
+  group: auth-ops
   cancel-in-progress: false
 defaults:
   run:

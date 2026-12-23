@@ -9,10 +9,13 @@
              GOTRUE_MAILER_EXTERNAL_HOSTS=coffeepassport.ru в .env по маппингу compose
              (или именем GOTRUE_* при env_file; иначе — fail с инструкцией) +
              сверка, что прочие SMTP/MAILER/SITE_URL-ключи .env не изменились
-             (значения USER/PASS не печатаются) + recreate ТОЛЬКО контейнера auth
-             (docker compose up -d --no-deps auth) + сверка env контейнера.
-  rollback — восстановить .env из бэкапа /opt/coffee-passport/backups/<argv[2]>/supabase.env
-             (по умолчанию — самый поздний auth-mailer-hosts-*) и recreate ТОЛЬКО auth.
+             (секретные сравниваются по значению в памяти, в печать не попадают) +
+             recreate ТОЛЬКО контейнера auth (docker compose up -d --no-deps auth) +
+             сверка env контейнера. Прежнее состояние ключа сохраняется в бэкап.
+  rollback — ХИРУРГИЧЕСКИЙ: вернуть прежнее состояние ТОЛЬКО управляемого ключа из
+             mailer-hosts-previous.txt бэкапа (SMTP и прочие ключи .env не трогает;
+             текущий .env перед откатом копируется в auth-mailer-hosts-pre-rollback-<UTC>),
+             recreate ТОЛЬКО auth.
 
 Зачем: gotrue логирует «X-Forwarded-Host ... not in GOTRUE_MAILER_EXTERNAL_HOSTS ... will not
 be used» (логи 23.12): ссылки в письмах собираются не с тем хостом. nginx передаёт
@@ -50,11 +53,14 @@ def fail(message):
 
 
 def compose_texts():
+    """Тексты compose-файлов БЕЗ комментариев: иначе закомментированный маппинг
+    (`# GOTRUE_X: ${Y}`) или закомментированный env_file принимались бы за реальные."""
     texts = []
     for name in COMPOSE_FILES:
         path = SUPABASE_DIR / name
         if path.exists():
-            texts.append(path.read_text())
+            texts.append('\n'.join(line for line in path.read_text().splitlines()
+                                   if not line.lstrip().startswith('#')))
     return texts
 
 
@@ -108,13 +114,16 @@ def do_backup():
 
 
 def audit_snapshot():
-    """Состояние почтовых ключей .env: секретные — только факт наличия и длина (для сверки
-    значения — в отчёт не попадает), остальные — значение. Длина не печатается."""
-    snapshot = {}
-    for key, value in read_env_pairs():
-        if AUDIT.search(key):
-            snapshot[key] = ('present' if value else 'empty') if SECRET_NAME.search(key) else value
-    return snapshot
+    """Полные значения почтовых ключей .env — для сверки в памяти. В печать
+    не попадают: секретные выводятся только как «изменён» (fmt_audit)."""
+    return {k: v for k, v in read_env_pairs() if AUDIT.search(k)}
+
+
+def fmt_audit(key, value):
+    """Представление значения для печати: секретные — без значения."""
+    if SECRET_NAME.search(key):
+        return '<изменён, значение не печатается>' if value else '<удалён>'
+    return repr(value) if value else '<удалён/пуст>'
 
 
 def cmd_inspect():
@@ -152,11 +161,20 @@ def cmd_apply():
              'добавьте в compose auth-сервиса: GOTRUE_' + KEY + ': ${' + KEY + '} '
              '(и ключ ' + KEY + '=... в .env) либо env_file, затем повторите apply')
 
+    # Прежнее состояние управляемого ключа (ДО перезаписи) — для хирургического
+    # rollback: откат вернёт ТОЛЬКО этот ключ и не заденет SMTP-правки после apply.
+    managed_names = (name, 'GOTRUE_' + KEY, KEY)
+    previous = [line for line in ENV_FILE.read_text().splitlines()
+                if (lambda p: p[1] and p[0].strip() in managed_names)(line.partition('='))]
+    (backup / 'mailer-hosts-previous.txt').write_text(
+        '\n'.join(previous) + ('\n' if previous else ''))
+    print(f'== прежнее состояние ключа сохранено в бэкап: строк: {len(previous)}')
+
     # Дедупликация: убираем оба варианта имени, пишем один.
     kept = []
     for line in ENV_FILE.read_text().splitlines():
         key, sep, _ = line.partition('=')
-        if sep and key.strip() in (name, 'GOTRUE_' + KEY, KEY):
+        if sep and key.strip() in managed_names:
             continue
         kept.append(line)
     stamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -175,7 +193,7 @@ def cmd_apply():
     print('== сверка почтовых ключей .env до/после (значения USER/PASS не печатаются):')
     print(f'  изменённых ключей: {len(changed)}, неожиданных: {len(unexpected)}')
     for key in sorted(unexpected):
-        print(f'  DIFF: {key}: {before.get(key, "<отсутствовал>")!r} -> {after.get(key, "<удалён>")!r}')
+        print(f'  DIFF: {key}: {fmt_audit(key, before.get(key))} -> {fmt_audit(key, after.get(key))}')
     if unexpected:
         fail('почтовые ключи .env изменились помимо управляемого — откат вручную из ' + str(backup))
 
@@ -205,18 +223,47 @@ def cmd_rollback(backup_name):
     if backup_name:
         if not re.fullmatch(r'auth-mailer-hosts-[0-9T]+Z(-[0-9]+)?', backup_name):
             fail('backup_name: ожидается auth-mailer-hosts-<UTC-метка>')
-        src = BACKUP_ROOT / backup_name / 'supabase.env'
+        backup_dir = BACKUP_ROOT / backup_name
     else:
-        backups = list(BACKUP_ROOT.glob('auth-mailer-hosts-*/supabase.env'))
+        backups = [p.parent for p in BACKUP_ROOT.glob('auth-mailer-hosts-*/supabase.env')]
         if not backups:
             fail('бэкапы auth-mailer-hosts-* не найдены')
-        backups.sort(key=lambda p: (p.parent.stat().st_mtime, p.parent.name))
-        src = backups[-1]  # самый поздний
-    if not src.exists():
-        fail(f'бэкап не найден: {src}')
-    print(f'== rollback из {src.parent}')
-    shutil.copy2(src, ENV_FILE)
-    os.chmod(ENV_FILE, 0o600)
+        backups.sort(key=lambda p: (p.stat().st_mtime, p.name))
+        backup_dir = backups[-1]  # самый поздний
+    previous_file = backup_dir / 'mailer-hosts-previous.txt'
+    if not previous_file.exists():
+        fail(f'{previous_file} не найден — хирургический откат невозможен; '
+             f'верните .env вручную из {backup_dir}/supabase.env')
+    previous = previous_file.read_text().splitlines()
+    print(f'== хирургический rollback из {backup_dir}: '
+          f'возвращаю только управляемый ключ ({len(previous)} строк), SMTP не трогаю')
+
+    # Страховка: текущий .env сохраняем до любых правок.
+    safety = BACKUP_ROOT / ('auth-mailer-hosts-pre-rollback-'
+                            + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
+    safety.mkdir(mode=0o700, parents=True)
+    shutil.copy2(ENV_FILE, safety / 'supabase.env')
+    print(f'== текущий .env сохранён в {safety}')
+
+    managed = {'GOTRUE_' + KEY, KEY}
+    for line in previous:
+        key, sep, _ = line.partition('=')
+        if sep and key.strip():
+            managed.add(key.strip())
+    kept = []
+    for line in ENV_FILE.read_text().splitlines():
+        key, sep, _ = line.partition('=')
+        if sep and key.strip() in managed:
+            continue
+        kept.append(line)
+    kept.extend(previous)
+    tmp = ENV_FILE.with_name('.env.tmp-mailer-hosts')
+    tmp.write_text('\n'.join(kept) + '\n')
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, ENV_FILE)
+    print(f'== .env обновлён: управляемый ключ возвращён к прежнему состоянию '
+          f'({"<удалён>" if not previous else "восстановлен"})')
+
     result = subprocess.run(COMPOSE + ['up', '-d', '--no-deps', 'auth'], cwd=SUPABASE_DIR,
                             capture_output=True, text=True)
     sys.stdout.write(result.stdout)

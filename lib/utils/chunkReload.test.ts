@@ -43,11 +43,13 @@ describe('isChunkLoadError', () => {
 });
 
 describe('isServerActionSkewError (version skew серверных экшенов)', () => {
-  it('распознаёт «Invalid Server Actions request» строкой и объектом ошибки', () => {
+  it('распознаёт сообщения Next о несовпадении деплоев (строка и объект ошибки)', () => {
     expect(isServerActionSkewError('Invalid Server Actions request')).toBe(true);
-    expect(isServerActionSkewError('Error: Invalid Server Actions request')).toBe(true);
+    expect(isServerActionSkewError('Error: Invalid Server Actions request.')).toBe(true);
     expect(isServerActionSkewError(new Error('Invalid Server Actions request'))).toBe(true);
     expect(isServerActionSkewError({ message: 'Invalid Server Actions request.' })).toBe(true);
+    expect(isServerActionSkewError(new Error('Failed to find Server Action. This request might be from an older or newer deployment.'))).toBe(true);
+    expect(isServerActionSkewError('Failed to find Server Action "abc". This request might be from an older or newer deployment.')).toBe(true);
     expect(isServerActionSkewError({ reason: 'Invalid Server Actions request' })).toBe(false);
   });
 

@@ -16,10 +16,11 @@ export function isChunkLoadError(reason: unknown): boolean {
 }
 
 // Version skew серверных экшенов: вкладка со старым бандлом шлёт server action,
-// новый деплой его не знает → Next бросает «Invalid Server Actions request».
-// Лечится тем же одиночным reload, что и ChunkLoadError (флаг — общий).
-// Регистр точный: сообщение Next фиксированное, case-insensitive ловил бы ложные совпадения.
-const SERVER_ACTION_SKEW_PATTERN = /Invalid Server Actions request/;
+// новый деплой его не знает → Next бросает «Failed to find Server Action» (action-handler.js);
+// «Invalid Server Actions request.» — блок Origin/Host mismatch, лечится тем же свежим
+// бандлом. Обе лечатся одиночным reload (флаг — общий с ChunkLoadError).
+// Регистр точный: сообщения Next фиксированные, case-insensitive ловил бы ложные совпадения.
+const SERVER_ACTION_SKEW_PATTERN = /Invalid Server Actions request|Failed to find Server Action/;
 
 export function isServerActionSkewError(reason: unknown): boolean {
   if (!reason) return false;
