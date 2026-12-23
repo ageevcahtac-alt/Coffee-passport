@@ -73,17 +73,16 @@ def compose_texts():
 
 def resolve_name(texts):
     """Имя ключа в .env: маппинг GOTRUE_<KEY> ищется ТОЛЬКО внутри блока auth-сервиса
-    (маппинги других сервисов не считаются), с отрезанными комментариями — и строками
-    целиком, и inline (`... # ...`), иначе закомментированный или чужой маппинг дал бы
-    ложное имя. При env_file у auth — имя GOTRUE_<KEY>."""
-    block_text, env_file = '', False
+    (маппинги других сервисов и тексты многострочных скаляров command:| не считаются),
+    с отрезанными комментариями — и строками целиком, и inline (`... # ...`), иначе
+    закомментированный или чужой маппинг дал бы ложное имя. При env_file у auth —
+    имя GOTRUE_<KEY>."""
+    block_lines, env_file = [], False
     for text in texts:
-        block = re.search(r'(?ms)^  auth:\n(.*?)(?=^  \S|\Z)', text)
-        if block:
-            block_text += '\n' + block.group(1)
-            if re.search(r'(?m)^\s+env_file:', block.group(1)):
-                env_file = True
-    block_clean = '\n'.join(re.sub(r'\s+#.*$', '', line) for line in block_text.splitlines())
+        lines, file_flag = _auth_content_lines(text)
+        block_lines.extend(lines)
+        env_file = env_file or file_flag
+    block_clean = '\n'.join(re.sub(r'\s+#.*$', '', line) for line in block_lines)
     match = re.search(
         r'GOTRUE_' + KEY + r'\s*[:=]\s*\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}', block_clean)
     if match:
@@ -95,50 +94,163 @@ MAPPING_ENV_NAME = 'MAILER_EXTERNAL_HOSTS'
 MAPPING_LINE = f'GOTRUE_{KEY}: ${{{MAPPING_ENV_NAME}}}'
 
 
-def add_mapping_to_compose_text(text):
-    """Чистая функция: добавить маппинг в environment auth-сервиса compose-текста.
+def _split_lines(text):
+    """(lines, newline, trailing): разбиение с сохранением переводов строк исходника."""
+    newline = '\r\n' if '\r\n' in text else '\n'
+    trailing = newline if text.endswith(('\n', '\r')) else ''
+    return text.splitlines(), newline, trailing
 
-    Возвращает (new_text, added_line) если строка добавлена; (text, None) если
-    активный маппинг уже есть; None если блок auth не найден. Закомментированный
-    маппинг НЕ считается существующим (resolve_name его игнорирует) — строка
-    добавляется, комментарий не трогается. Другие сервисы и их комментарии
-    не изменяются. Поддержаны оба стиля environment: map (KEY: value) и list
-    (- KEY=value), включая блок environment, которого ещё нет."""
-    if resolve_name([text]):
-        return text, None
-    lines = text.splitlines()
-    start = next((i for i, l in enumerate(lines) if re.match(r'^  auth:\s*$', l)), None)
+
+def _auth_bounds(lines):
+    """(start, end) блока auth-сервиса; None если нет. Заголовок допускает
+    inline-комментарий (`  auth: # ...`)."""
+    start = next((i for i, l in enumerate(lines)
+                  if re.match(r'^  auth:(\s*#.*)?$', l)), None)
     if start is None:
         return None
     end = next((i for i in range(start + 1, len(lines)) if re.match(r'^  \S', lines[i])),
                len(lines))
-    env_idx = next((i for i in range(start + 1, end)
-                    if re.match(r'^(\s+)environment:\s*$', lines[i])), None)
+    return start, end
+
+
+def _auth_content_lines(text):
+    """Содержательные строки блока auth (без комментариев и без тел многострочных
+    скаляров command:| / entrypoint:>) + флаг env_file у auth. Пустой список, если
+    блока auth нет."""
+    lines = text.splitlines()
+    bounds = _auth_bounds(lines)
+    if bounds is None:
+        return [], False
+    start, end = bounds
+    out, scalar_indent, env_file = [], None, False
+    for i in range(start + 1, end):
+        line = lines[i]
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        indent = len(line) - len(line.lstrip(' '))
+        if scalar_indent is not None:
+            if indent > scalar_indent:
+                continue  # внутри многострочного значения
+            scalar_indent = None
+        if re.search(r':\s*[|>][+-]?\s*(#.*)?$', line):
+            scalar_indent = indent
+            continue
+        if re.match(r'^\s+env_file:', line):
+            env_file = True
+        out.append(line)
+    return out, env_file
+
+
+def _env_line(lines, start, end):
+    """Строка `environment:` среди НЕПОСРЕДСТВЕННЫХ дочерних auth (indent глубже auth,
+    но не глубже предыдущего ключа). Многострочные скаляры (command: | ...) пропускаются.
+    Возвращает (idx, indent, inline_dict). inline_dict — environment задан однострочным
+    словарём (`environment: {A: b}`) — такой вид не правим."""
+    scalar_indent = None
+    for i in range(start + 1, end):
+        line = lines[i]
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        indent = len(line) - len(line.lstrip(' '))
+        if scalar_indent is not None:
+            if indent > scalar_indent:
+                continue  # внутри многострочного значения
+            scalar_indent = None
+        if re.search(r':\s*[|>][+-]?\s*(#.*)?$', line):
+            scalar_indent = indent
+            continue
+        if re.match(r'^\s+environment:\s*\{', line):
+            return i, None, True
+        m = re.match(r'^(\s+)environment:(\s*#.*)?$', line)
+        if m:
+            return i, m.group(1), False
+    return None, None, False
+
+
+def add_mapping_to_compose_text(text):
+    """Чистая функция: добавить маппинг в environment auth-сервиса compose-текста.
+
+    Возвращает (new_text, added_line, created_environment); (text, None, False) если
+    активный маппинг уже есть; None если блок auth не найден или environment задан
+    inline-словарём (не поддерживаем — ensure завершится инструкцией). Закомментированный
+    маппинг НЕ считается существующим (resolve_name его игнорирует) — строка добавляется,
+    комментарий не трогается. Другие сервисы и их комментарии не изменяются. Поддержаны
+    оба стиля environment: map (KEY: value) и list (- KEY=value), в т.ч. блока,
+    которого ещё нет. Переводы строк исходника (LF/CRLF, завершающий) сохраняются."""
+    if resolve_name([text]):
+        return text, None, False
+    lines, newline, trailing = _split_lines(text)
+    bounds = _auth_bounds(lines)
+    if bounds is None:
+        return None
+    start, end = bounds
+    env_idx, env_indent, inline_dict = _env_line(lines, start, end)
+    if inline_dict:
+        return None
     if env_idx is None:
         # environment у auth ещё нет — создаём блок из двух строк после `  auth:`.
+        created_environment = True
         added = f'      {MAPPING_LINE}'
         lines[start + 1:start + 1] = ['    environment:', added]
-        return '\n'.join(lines) + '\n', added
-    env_indent = re.match(r'^(\s+)environment:\s*$', lines[env_idx]).group(1)
-    # Стиль списка (- KEY=val) или map (KEY: value) — по первой непустой строке блока.
-    style_idx = next((i for i in range(env_idx + 1, end)
-                      if lines[i].strip() and not lines[i].lstrip().startswith('#')), None)
-    if style_idx is not None and re.match(r'^\s*-\s', lines[style_idx]):
-        entry_indent = re.match(r'^(\s*)-\s', lines[style_idx]).group(1)
-        added = f'{entry_indent}- GOTRUE_{KEY}=${{{MAPPING_ENV_NAME}}}'
-        lines.insert(style_idx, added)
     else:
-        added = f'{env_indent}  {MAPPING_LINE}'
-        lines.insert(env_idx + 1, added)
-    return '\n'.join(lines) + '\n', added
+        created_environment = False
+        # Стиль списка (- KEY=val) или map (KEY: value) — по первой содержательной строке.
+        style_idx = next((i for i in range(env_idx + 1, end)
+                          if lines[i].strip() and not lines[i].lstrip().startswith('#')),
+                         None)
+        if style_idx is not None and re.match(r'^\s*-\s', lines[style_idx]):
+            entry_indent = re.match(r'^(\s*)-\s', lines[style_idx]).group(1)
+            added = f'{entry_indent}- GOTRUE_{KEY}=${{{MAPPING_ENV_NAME}}}'
+            lines.insert(style_idx, added)
+        else:
+            # Отступ новой строки — как у существующих переменных, иначе шаг +2.
+            if style_idx is not None:
+                entry_indent = re.match(r'^(\s*)\S', lines[style_idx]).group(1)
+            else:
+                entry_indent = env_indent + '  '
+            added = f'{entry_indent}{MAPPING_LINE}'
+            lines.insert(env_idx + 1, added)
+    return newline.join(lines) + trailing, added, created_environment
+
+
+def remove_mapping_from_compose_text(text, added_line, created_environment=False):
+    """Чистая функция для rollback: удалить added_line внутри блока auth (ровно одно
+    вхождение, чужие сервисы не трогаются). Если created_environment и блок environment
+    после удаления пуст — удаляет и его заголовок. Возвращает (new_text, removed)."""
+    lines, newline, trailing = _split_lines(text)
+    bounds = _auth_bounds(lines)
+    if bounds is None:
+        return text, False
+    start, end = bounds
+    removed = False
+    for i in range(start + 1, end):
+        if lines[i] == added_line:
+            del lines[i]
+            end -= 1
+            removed = True
+            break
+    if removed and created_environment:
+        env_idx, env_indent, _ = _env_line(lines, start, end)
+        if env_idx is not None:
+            has_entries = False
+            for i in range(env_idx + 1, end):
+                line = lines[i]
+                if not line.strip() or line.lstrip().startswith('#'):
+                    continue
+                indent = len(line) - len(line.lstrip(' '))
+                has_entries = indent > len(env_indent)
+                break
+            if not has_entries:
+                del lines[env_idx]
+    return newline.join(lines) + trailing, removed
 
 
 def ensure_compose_mapping(backup_dir):
     """Если resolve_name не нашёл маппинг — добавить его в environment auth-сервиса
     (идемпотентно), провалидировать `docker compose config -q`, при ошибке вернуть
     прежний compose из бэкапа. Факт добавления фиксируется в бэкапе
-    (mailer-hosts-compose-added.txt) для хирургического rollback. Возвращает True,
-    если compose был изменён."""
+    (mailer-hosts-compose-added.txt: имя файла, строка, создали ли environment)
+    для хирургического rollback. Возвращает True, если compose был изменён."""
     if resolve_name(compose_texts()):
         return False
     for name in COMPOSE_FILES:
@@ -147,11 +259,12 @@ def ensure_compose_mapping(backup_dir):
             continue
         result = add_mapping_to_compose_text(path.read_text())
         if result is None:
-            continue  # auth-блока в этом файле нет — пробуем следующий compose-файл
-        new_text, added_line = result
+            continue  # auth-блока в этом файле нет (или environment inline-словарь) — следующий
+        new_text, added_line, created_environment = result
         if added_line is None:
             return False  # маппинг уже есть — гонка/правка между проверкой и правкой
-        tmp = path.with_name(path.name + '.tmp-mailer-hosts')
+        # Уникальное имя tmp (pid): два прогона подряд не бьются о один файл.
+        tmp = path.with_name(f'{path.name}.tmp-mailer-hosts-{os.getpid()}')
         tmp.write_text(new_text)
         os.chmod(tmp, 0o600)
         os.replace(tmp, path)
@@ -161,11 +274,13 @@ def ensure_compose_mapping(backup_dir):
             shutil.copy2(backup_dir / name, path)
             fail(f'docker compose config -q не прошёл после правки {name} '
                  f'({check.stderr.strip()[:300]}) — compose возвращён из бэкапа')
-        (backup_dir / 'mailer-hosts-compose-added.txt').write_text(f'{name}\n{added_line}\n')
-        print(f'== compose {name}: добавлена строка `{added_line}`')
+        (backup_dir / 'mailer-hosts-compose-added.txt').write_text(
+            f'{name}\n{added_line}\n{"1" if created_environment else "0"}\n')
+        print(f'== compose {name}: добавлена строка `{added_line}`'
+              + (' (environment создан)' if created_environment else ''))
         return True
-    fail('auth-сервис не найден ни в одном compose-файле — добавьте маппинг вручную: '
-         f'в environment auth: {MAPPING_LINE}')
+    fail('auth-сервис не найден или environment задан inline-словарём — добавьте '
+         f'маппинг вручную: в environment auth: {MAPPING_LINE}')
 
 
 def read_env_pairs():
@@ -222,8 +337,12 @@ def cmd_inspect():
     pairs = read_env_pairs()
     current = {k: v for k, v in pairs if k == name or k == 'GOTRUE_' + KEY} if name else {}
     print('== compose: маппинг GOTRUE_MAILER_EXTERNAL_HOSTS -> .env')
-    print(f'  GOTRUE_{KEY} -> {name or "NOT MAPPED (и env_file нет) — apply сам добавит строку "
-          + MAPPING_LINE + " в environment auth-сервиса и запишет ключ в .env"}')
+    if name:
+        mapping = name
+    else:
+        mapping = ('NOT MAPPED (и env_file нет) — apply сам добавит строку `'
+                   + MAPPING_LINE + '` в environment auth-сервиса и запишет ключ в .env')
+    print(f'  GOTRUE_{KEY} -> {mapping}')
     print('== .env: текущее значение')
     if current:
         for key, value in sorted(current.items()):
@@ -278,7 +397,7 @@ def cmd_apply():
     stamp = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     kept.append(f'# Разрешённые внешние хосты для ссылок мейлера gotrue (auth-mailer-hosts, {stamp})')
     kept.append(f'{name}={EXTERNAL_HOSTS}')
-    tmp = ENV_FILE.with_name('.env.tmp-mailer-hosts')
+    tmp = ENV_FILE.with_name(f'.env.tmp-mailer-hosts-{os.getpid()}')
     tmp.write_text('\n'.join(kept) + '\n')
     os.chmod(tmp, 0o600)
     os.replace(tmp, ENV_FILE)
@@ -365,7 +484,7 @@ def cmd_rollback(backup_name):
             continue
         kept.append(line)
     kept.extend(previous)
-    tmp = ENV_FILE.with_name('.env.tmp-mailer-hosts')
+    tmp = ENV_FILE.with_name(f'.env.tmp-mailer-hosts-{os.getpid()}')
     tmp.write_text('\n'.join(kept) + '\n')
     os.chmod(tmp, 0o600)
     os.replace(tmp, ENV_FILE)
@@ -379,25 +498,26 @@ def cmd_rollback(backup_name):
         added_info = added_file.read_text().splitlines()
         if len(added_info) >= 2:
             compose_name, added_line = added_info[0], added_info[1]
+            created_environment = len(added_info) >= 3 and added_info[2].strip() == '1'
             compose_path = SUPABASE_DIR / compose_name
-            out, removed = [], False
-            for line in compose_path.read_text().splitlines():
-                if not removed and line == added_line:
-                    removed = True
-                    continue
-                out.append(line)
+            # Страховка текущего compose — восстанавливаем из НЕЁ (а не из бэкапа
+            # apply), чтобы не потерять правки, сделанные после apply.
+            shutil.copy2(compose_path, safety / compose_name)
+            new_text, removed = remove_mapping_from_compose_text(
+                compose_path.read_text(), added_line, created_environment)
             if removed:
-                tmp = compose_path.with_name(compose_path.name + '.tmp-mailer-hosts')
-                tmp.write_text('\n'.join(out) + '\n')
+                tmp = compose_path.with_name(f'{compose_path.name}.tmp-mailer-hosts-{os.getpid()}')
+                tmp.write_text(new_text)
                 os.chmod(tmp, 0o600)
                 os.replace(tmp, compose_path)
                 check = subprocess.run(COMPOSE + ['config', '-q'], cwd=SUPABASE_DIR,
                                        capture_output=True, text=True)
                 if check.returncode != 0:
-                    shutil.copy2(backup_dir / compose_name, compose_path)
+                    shutil.copy2(safety / compose_name, compose_path)
                     fail(f'docker compose config -q не прошёл после отката маппинга '
-                         f'({check.stderr.strip()[:300]}) — compose возвращён из бэкапа')
-                print(f'== compose {compose_name}: удалена добавленная apply строка `{added_line}`')
+                         f'({check.stderr.strip()[:300]}) — compose возвращён из страховочной копии')
+                print(f'== compose {compose_name}: удалена добавленная apply строка `{added_line}`'
+                      + (' и пустой заголовок environment' if created_environment else ''))
             else:
                 print(f'== compose {compose_name}: строка `{added_line}` уже отсутствует')
 
