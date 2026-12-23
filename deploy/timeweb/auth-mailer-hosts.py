@@ -6,16 +6,23 @@
   inspect  — только чтение: маппинг GOTRUE_MAILER_EXTERNAL_HOSTS -> .env в compose (или env_file),
              текущее значение ключа в .env и env контейнера auth, статус контейнера.
   apply    — backup (.env + compose в backups/auth-mailer-hosts-<UTC>/) + запись
-             GOTRUE_MAILER_EXTERNAL_HOSTS=coffeepassport.ru в .env по маппингу compose
-             (или именем GOTRUE_* при env_file; иначе — fail с инструкцией) +
-             сверка, что прочие SMTP/MAILER/SITE_URL-ключи .env не изменились
-             (секретные сравниваются по значению в памяти, в печать не попадают) +
-             recreate ТОЛЬКО контейнера auth (docker compose up -d --no-deps auth) +
-             сверка env контейнера. Прежнее состояние ключа сохраняется в бэкап.
+             GOTRUE_MAILER_EXTERNAL_HOSTS=coffeepassport.ru в .env по маппингу compose.
+             Если маппинга нет — apply САМ добавляет строку
+             `GOTRUE_MAILER_EXTERNAL_HOSTS: ${MAILER_EXTERNAL_HOSTS}` в environment
+             auth-сервиса (идемпотентно; отступы как у соседних; другие сервисы и
+             комментарии не трогает), валидирует `docker compose config -q`, при
+             ошибке возвращает compose из бэкапа. Факт добавления фиксируется в
+             бэкапе (mailer-hosts-compose-added.txt). Далее: сверка, что прочие
+             SMTP/MAILER/SITE_URL-ключи .env не изменились (секретные сравниваются
+             по значению в памяти, в печать не попадают) + recreate ТОЛЬКО
+             контейнера auth + сверка env контейнера. Прежнее состояние ключа
+             сохраняется в бэкап.
   rollback — ХИРУРГИЧЕСКИЙ: вернуть прежнее состояние ТОЛЬКО управляемого ключа из
              mailer-hosts-previous.txt бэкапа (SMTP и прочие ключи .env не трогает;
-             текущий .env перед откатом копируется в auth-mailer-hosts-pre-rollback-<UTC>),
-             recreate ТОЛЬКО auth.
+             текущий .env перед откатом копируется в auth-mailer-hosts-pre-rollback-<UTC>).
+             Если маппинг-строку добавлял apply — удаляет именно её из compose
+             (валидация compose config -q, откат из бэкапа при ошибке). Маппинг,
+             существовавший до apply, не трогает. Recreate ТОЛЬКО auth.
 
 Зачем: gotrue логирует «X-Forwarded-Host ... not in GOTRUE_MAILER_EXTERNAL_HOSTS ... will not
 be used» (логи 23.12): ссылки в письмах собираются не с тем хостом. nginx передаёт
@@ -84,6 +91,83 @@ def resolve_name(texts):
     return 'GOTRUE_' + KEY if env_file else None
 
 
+MAPPING_ENV_NAME = 'MAILER_EXTERNAL_HOSTS'
+MAPPING_LINE = f'GOTRUE_{KEY}: ${{{MAPPING_ENV_NAME}}}'
+
+
+def add_mapping_to_compose_text(text):
+    """Чистая функция: добавить маппинг в environment auth-сервиса compose-текста.
+
+    Возвращает (new_text, added_line) если строка добавлена; (text, None) если
+    активный маппинг уже есть; None если блок auth не найден. Закомментированный
+    маппинг НЕ считается существующим (resolve_name его игнорирует) — строка
+    добавляется, комментарий не трогается. Другие сервисы и их комментарии
+    не изменяются. Поддержаны оба стиля environment: map (KEY: value) и list
+    (- KEY=value), включая блок environment, которого ещё нет."""
+    if resolve_name([text]):
+        return text, None
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if re.match(r'^  auth:\s*$', l)), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r'^  \S', lines[i])),
+               len(lines))
+    env_idx = next((i for i in range(start + 1, end)
+                    if re.match(r'^(\s+)environment:\s*$', lines[i])), None)
+    if env_idx is None:
+        # environment у auth ещё нет — создаём блок из двух строк после `  auth:`.
+        added = f'      {MAPPING_LINE}'
+        lines[start + 1:start + 1] = ['    environment:', added]
+        return '\n'.join(lines) + '\n', added
+    env_indent = re.match(r'^(\s+)environment:\s*$', lines[env_idx]).group(1)
+    # Стиль списка (- KEY=val) или map (KEY: value) — по первой непустой строке блока.
+    style_idx = next((i for i in range(env_idx + 1, end)
+                      if lines[i].strip() and not lines[i].lstrip().startswith('#')), None)
+    if style_idx is not None and re.match(r'^\s*-\s', lines[style_idx]):
+        entry_indent = re.match(r'^(\s*)-\s', lines[style_idx]).group(1)
+        added = f'{entry_indent}- GOTRUE_{KEY}=${{{MAPPING_ENV_NAME}}}'
+        lines.insert(style_idx, added)
+    else:
+        added = f'{env_indent}  {MAPPING_LINE}'
+        lines.insert(env_idx + 1, added)
+    return '\n'.join(lines) + '\n', added
+
+
+def ensure_compose_mapping(backup_dir):
+    """Если resolve_name не нашёл маппинг — добавить его в environment auth-сервиса
+    (идемпотентно), провалидировать `docker compose config -q`, при ошибке вернуть
+    прежний compose из бэкапа. Факт добавления фиксируется в бэкапе
+    (mailer-hosts-compose-added.txt) для хирургического rollback. Возвращает True,
+    если compose был изменён."""
+    if resolve_name(compose_texts()):
+        return False
+    for name in COMPOSE_FILES:
+        path = SUPABASE_DIR / name
+        if not path.exists():
+            continue
+        result = add_mapping_to_compose_text(path.read_text())
+        if result is None:
+            continue  # auth-блока в этом файле нет — пробуем следующий compose-файл
+        new_text, added_line = result
+        if added_line is None:
+            return False  # маппинг уже есть — гонка/правка между проверкой и правкой
+        tmp = path.with_name(path.name + '.tmp-mailer-hosts')
+        tmp.write_text(new_text)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+        check = subprocess.run(COMPOSE + ['config', '-q'], cwd=SUPABASE_DIR,
+                               capture_output=True, text=True)
+        if check.returncode != 0:
+            shutil.copy2(backup_dir / name, path)
+            fail(f'docker compose config -q не прошёл после правки {name} '
+                 f'({check.stderr.strip()[:300]}) — compose возвращён из бэкапа')
+        (backup_dir / 'mailer-hosts-compose-added.txt').write_text(f'{name}\n{added_line}\n')
+        print(f'== compose {name}: добавлена строка `{added_line}`')
+        return True
+    fail('auth-сервис не найден ни в одном compose-файле — добавьте маппинг вручную: '
+         f'в environment auth: {MAPPING_LINE}')
+
+
 def read_env_pairs():
     pairs = []
     for line in ENV_FILE.read_text().splitlines():
@@ -138,7 +222,8 @@ def cmd_inspect():
     pairs = read_env_pairs()
     current = {k: v for k, v in pairs if k == name or k == 'GOTRUE_' + KEY} if name else {}
     print('== compose: маппинг GOTRUE_MAILER_EXTERNAL_HOSTS -> .env')
-    print(f'  GOTRUE_{KEY} -> {name or "NOT MAPPED (и env_file нет) — apply добавит в compose"}')
+    print(f'  GOTRUE_{KEY} -> {name or "NOT MAPPED (и env_file нет) — apply сам добавит строку "
+          + MAPPING_LINE + " в environment auth-сервиса и запишет ключ в .env"}')
     print('== .env: текущее значение')
     if current:
         for key, value in sorted(current.items()):
@@ -163,9 +248,13 @@ def cmd_apply():
     texts = compose_texts()
     name = resolve_name(texts)
     if not name:
-        fail('compose не пробрасывает в auth GOTRUE_' + KEY + ' и env_file не подключён — '
-             'добавьте в compose auth-сервиса: GOTRUE_' + KEY + ': ${' + KEY + '} '
-             '(и ключ ' + KEY + '=... в .env) либо env_file, затем повторите apply')
+        # Маппинга нет (факт inspect на проде) — добавляем сами: одну строку в
+        # environment auth-сервиса, с валидацией compose и откатом из бэкапа.
+        print(f'== маппинг GOTRUE_{KEY} не найден — добавляю в compose auth-сервиса')
+        ensure_compose_mapping(backup)
+        name = resolve_name(compose_texts())
+        if not name:
+            fail('маппинг не добавился — см. выше')
 
     # Прежнее состояние управляемого ключа (ДО перезаписи) — для хирургического
     # rollback: откат вернёт ТОЛЬКО этот ключ и не заденет SMTP-правки после apply.
@@ -282,6 +371,35 @@ def cmd_rollback(backup_name):
     os.replace(tmp, ENV_FILE)
     print(f'== .env обновлён: управляемый ключ возвращён к прежнему состоянию '
           f'({"<удалён>" if not previous else "восстановлен"})')
+
+    # Если apply сам добавлял строку маппинга в compose — удаляем именно её
+    # (compose до apply не содержал маппинга). Маппинг, существовавший до apply, не трогаем.
+    added_file = backup_dir / 'mailer-hosts-compose-added.txt'
+    if added_file.exists():
+        added_info = added_file.read_text().splitlines()
+        if len(added_info) >= 2:
+            compose_name, added_line = added_info[0], added_info[1]
+            compose_path = SUPABASE_DIR / compose_name
+            out, removed = [], False
+            for line in compose_path.read_text().splitlines():
+                if not removed and line == added_line:
+                    removed = True
+                    continue
+                out.append(line)
+            if removed:
+                tmp = compose_path.with_name(compose_path.name + '.tmp-mailer-hosts')
+                tmp.write_text('\n'.join(out) + '\n')
+                os.chmod(tmp, 0o600)
+                os.replace(tmp, compose_path)
+                check = subprocess.run(COMPOSE + ['config', '-q'], cwd=SUPABASE_DIR,
+                                       capture_output=True, text=True)
+                if check.returncode != 0:
+                    shutil.copy2(backup_dir / compose_name, compose_path)
+                    fail(f'docker compose config -q не прошёл после отката маппинга '
+                         f'({check.stderr.strip()[:300]}) — compose возвращён из бэкапа')
+                print(f'== compose {compose_name}: удалена добавленная apply строка `{added_line}`')
+            else:
+                print(f'== compose {compose_name}: строка `{added_line}` уже отсутствует')
 
     result = subprocess.run(COMPOSE + ['up', '-d', '--no-deps', 'auth'], cwd=SUPABASE_DIR,
                             capture_output=True, text=True)
