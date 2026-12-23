@@ -42,7 +42,7 @@ COMPOSE = ['docker', 'compose'] + [arg for name in COMPOSE_FILES for arg in ('-f
 
 EXTERNAL_HOSTS = 'coffeepassport.ru'
 KEY = 'MAILER_EXTERNAL_HOSTS'  # логический ключ; имя в .env — по маппингу compose
-SECRET_NAME = re.compile(r'USER|PASS|SECRET|TOKEN|KEY')
+SECRET_NAME = re.compile(r'USER|PASS|SECRET|TOKEN|KEY|CREDENTIAL|PASSPHRASE|URL|URI|DSN')
 # Ключи .env, которые сверяем до/после на идентичность (защита от порчи SMTP-релея).
 AUDIT = re.compile(r'MAILER|SMTP|SITE_URL|EXTERNAL_HOSTS')
 
@@ -65,17 +65,23 @@ def compose_texts():
 
 
 def resolve_name(texts):
-    """Имя ключа в .env: по маппингу compose, при env_file — GOTRUE_<KEY>, иначе None."""
-    blob = '\n'.join(texts)
-    match = re.search(
-        r'GOTRUE_' + KEY + r'\s*[:=]\s*\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}', blob)
-    if match:
-        return match.group(1)
+    """Имя ключа в .env: маппинг GOTRUE_<KEY> ищется ТОЛЬКО внутри блока auth-сервиса
+    (маппинги других сервисов не считаются), с отрезанными комментариями — и строками
+    целиком, и inline (`... # ...`), иначе закомментированный или чужой маппинг дал бы
+    ложное имя. При env_file у auth — имя GOTRUE_<KEY>."""
+    block_text, env_file = '', False
     for text in texts:
         block = re.search(r'(?ms)^  auth:\n(.*?)(?=^  \S|\Z)', text)
-        if block and re.search(r'(?m)^\s+env_file:', block.group(1)):
-            return 'GOTRUE_' + KEY
-    return None
+        if block:
+            block_text += '\n' + block.group(1)
+            if re.search(r'(?m)^\s+env_file:', block.group(1)):
+                env_file = True
+    block_clean = '\n'.join(re.sub(r'\s+#.*$', '', line) for line in block_text.splitlines())
+    match = re.search(
+        r'GOTRUE_' + KEY + r'\s*[:=]\s*\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}', block_clean)
+    if match:
+        return match.group(1)
+    return 'GOTRUE_' + KEY if env_file else None
 
 
 def read_env_pairs():
@@ -136,7 +142,7 @@ def cmd_inspect():
     print('== .env: текущее значение')
     if current:
         for key, value in sorted(current.items()):
-            print(f'  {key}={value or "<empty>"}')
+            print(f'  {key}={fmt_audit(key, value)}')
     else:
         print(f'  <ключа нет>')
     print('== env контейнера auth')
@@ -168,6 +174,9 @@ def cmd_apply():
                 if (lambda p: p[1] and p[0].strip() in managed_names)(line.partition('='))]
     (backup / 'mailer-hosts-previous.txt').write_text(
         '\n'.join(previous) + ('\n' if previous else ''))
+    # Применённое имя ключа — rollback удалит именно его даже при нестандартном
+    # маппинге и при пустом previous (ключа не было до apply).
+    (backup / 'mailer-hosts-name.txt').write_text(name + '\n')
     print(f'== прежнее состояние ключа сохранено в бэкап: строк: {len(previous)}')
 
     # Дедупликация: убираем оба варианта имени, пишем один.
@@ -225,11 +234,14 @@ def cmd_rollback(backup_name):
             fail('backup_name: ожидается auth-mailer-hosts-<UTC-метка>')
         backup_dir = BACKUP_ROOT / backup_name
     else:
-        backups = [p.parent for p in BACKUP_ROOT.glob('auth-mailer-hosts-*/supabase.env')]
+        # Строгий шаблон имени: страховочные каталоги auth-mailer-hosts-pre-rollback-*
+        # (в них нет mailer-hosts-previous.txt) не должны попадать в выбор.
+        backups = [p.parent for p in BACKUP_ROOT.glob('auth-mailer-hosts-*/supabase.env')
+                   if re.fullmatch(r'auth-mailer-hosts-[0-9]{8}T[0-9]{6}Z(-[0-9]+)?', p.parent.name)]
         if not backups:
             fail('бэкапы auth-mailer-hosts-* не найдены')
         backups.sort(key=lambda p: (p.stat().st_mtime, p.name))
-        backup_dir = backups[-1]  # самый поздний
+        backup_dir = backups[-1]  # самый поздний завершённого вида
     previous_file = backup_dir / 'mailer-hosts-previous.txt'
     if not previous_file.exists():
         fail(f'{previous_file} не найден — хирургический откат невозможен; '
@@ -237,6 +249,11 @@ def cmd_rollback(backup_name):
     previous = previous_file.read_text().splitlines()
     print(f'== хирургический rollback из {backup_dir}: '
           f'возвращаю только управляемый ключ ({len(previous)} строк), SMTP не трогаю')
+
+    # Имя, под которым ключ был записан при apply: из бэкапа, иначе — текущий маппинг.
+    name_file = backup_dir / 'mailer-hosts-name.txt'
+    applied_name = name_file.read_text().strip() if name_file.exists() else resolve_name(compose_texts())
+    print(f'== имя управляемого ключа при apply: {applied_name or "<не определено>"}')
 
     # Страховка: текущий .env сохраняем до любых правок.
     safety = BACKUP_ROOT / ('auth-mailer-hosts-pre-rollback-'
@@ -246,6 +263,8 @@ def cmd_rollback(backup_name):
     print(f'== текущий .env сохранён в {safety}')
 
     managed = {'GOTRUE_' + KEY, KEY}
+    if applied_name:
+        managed.add(applied_name)
     for line in previous:
         key, sep, _ = line.partition('=')
         if sep and key.strip():
