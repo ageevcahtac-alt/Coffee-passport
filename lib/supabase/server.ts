@@ -9,6 +9,12 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: {
+        // Сайт целиком на HTTPS (http → 301/308 на домен, см. nginx-domain.conf):
+        // сессионные cookie ставим только по TLS. httpOnly не трогаем — клиент
+        // читает сессию.
+        secure: true,
+      },
       cookies: {
         get(name: string) {
           return cookieStore.get(name)?.value;
