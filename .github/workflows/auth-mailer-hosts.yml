@@ -1,0 +1,101 @@
+name: auth-mailer-hosts
+# GOTRUE_MAILER_EXTERNAL_HOSTS для Supabase Auth (gotrue): разрешить X-Forwarded-Host
+# coffeepassport.ru при сборке ссылок в письмах. Диагноз (логи 23.12): gotrue warning
+# «X-Forwarded-Host ... not in GOTRUE_MAILER_EXTERNAL_HOSTS ... will not be used» —
+# мейлер-ссылки собирались не с тем хостом.
+# mode=inspect — только чтение: маппинг GOTRUE_MAILER_EXTERNAL_HOSTS -> .env, текущие значения
+#   в .env и env контейнера auth, статус контейнера.
+# mode=apply — бэкап (.env + compose в backups/auth-mailer-hosts-<UTC>/) + запись
+#   GOTRUE_MAILER_EXTERNAL_HOSTS=coffeepassport.ru в .env по маппингу compose (или именем
+#   GOTRUE_* при env_file; иначе — честный fail с инструкцией) + сверка, что прочие
+#   MAILER/SMTP/SITE_URL-ключи .env не изменились (SMTP-релей DashaMail не трогаем;
+#   значения USER/PASS не печатаются) + recreate ТОЛЬКО контейнера auth
+#   (up -d --no-deps auth) + сверка env контейнера + внешний health шлюза.
+# mode=rollback — ХИРУРГИЧЕСКИЙ откат: вернуть прежнее состояние ТОЛЬКО управляемого ключа
+#   из mailer-hosts-previous.txt бэкапа (SMTP и прочие ключи .env не трогает; текущий
+#   .env копируется в auth-mailer-hosts-pre-rollback-<UTC>) и recreate auth.
+# Весь вывод сервера — через scripts/ops/redact.mjs.
+# Запуск: gh workflow run auth-mailer-hosts --ref <ветка> -f mode=inspect
+# PR — только синтаксис скриптов, сервер не трогает (так workflow регистрируется для запуска с ветки).
+on:
+  pull_request:
+    paths:
+      - .github/workflows/auth-mailer-hosts.yml
+      - deploy/timeweb/auth-mailer-hosts.py
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect | apply | rollback"
+        default: inspect
+      backup_name:
+        description: "rollback: имя бэкапа auth-mailer-hosts-<UTC> (пусто — самый поздний)"
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  # Общая группа с auth-smtp: оба workflow пересоздают контейнер auth по одному .env —
+  # одновременные прогоны потеряли бы изменения друг друга.
+  group: auth-ops
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  auth-mailer-hosts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MODE: ${{ inputs.mode }}
+      BACKUP_NAME: ${{ inputs.backup_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate input
+        run: |
+          python3 -m py_compile deploy/timeweb/auth-mailer-hosts.py
+          case "$MODE" in ""|inspect|apply|rollback) ;; *) echo "::error::mode: inspect | apply | rollback"; exit 1;; esac
+          [[ "$BACKUP_NAME" =~ ^(auth-mailer-hosts-[0-9T]+Z(-[0-9]+)?)?$ ]] || { echo "::error::backup_name: auth-mailer-hosts-<UTC-метка>"; exit 1; }
+      - uses: ./.github/actions/ssh-setup
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: upload auth-mailer-hosts script
+        if: github.event_name == 'workflow_dispatch'
+        id: remote
+        run: |
+          remote=$(ssh prod 'mktemp /tmp/auth-mailer-hosts.XXXXXX')
+          # Путь — до scp: если загрузка упадёт, cleanup всё равно удалит файл.
+          echo "path=$remote" >> "$GITHUB_OUTPUT"
+          scp -q deploy/timeweb/auth-mailer-hosts.py "prod:$remote"
+      - name: inspect
+        if: inputs.mode == 'inspect'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} inspect" 2>&1 | node scripts/ops/redact.mjs
+      - name: apply
+        if: inputs.mode == 'apply'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} apply" 2>&1 | node scripts/ops/redact.mjs
+      - name: auth health (снаружи)
+        if: inputs.mode == 'apply'
+        run: |
+          end=$((SECONDS + 120)); i=0
+          while [ $SECONDS -lt $end ]; do
+            i=$((i + 1))
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "https://coffeepassport.ru/supabase/auth/v1/health" 2>/dev/null || true)
+            echo "try $i: HTTP $code"
+            # 200 или 401 (Envoy без apikey) — шлюз жив и маршрут до gotrue на месте.
+            if [ "$code" = 200 ] || [ "$code" = 401 ]; then echo "auth gateway ok ($code)"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::auth gateway не отвечает 200/401 за 2 минуты после apply"; exit 1
+      - name: rollback
+        if: inputs.mode == 'rollback'
+        run: ssh prod "python3 ${{ steps.remote.outputs.path }} rollback '$BACKUP_NAME'" 2>&1 | node scripts/ops/redact.mjs
+      - name: cleanup
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          set +e
+          rc=0
+          remote="${{ steps.remote.outputs.path }}"
+          if [ -n "$remote" ]; then
+            ssh prod "rm -f $remote" || rc=1
+          fi
+          exit $rc
