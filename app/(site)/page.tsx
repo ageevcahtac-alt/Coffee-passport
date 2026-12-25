@@ -49,17 +49,19 @@ export default async function LandingPage({
               <Link
                 href="/auth/login"
                 className="inline-flex items-center justify-center min-h-11 rounded-md border border-coral-cta px-8 py-3.5
-                           font-body text-base font-medium text-coral-cta transition-colors hover:bg-coral-light"
+                           font-body text-base font-medium text-ink transition-colors hover:bg-coral-light"
               >
                 Войти
               </Link>
             </div>
             {/* min-h-10: высота подсказки фиксируется под два ряда — без неё
                 font-swap (фолбэк шире Inter) переносил текст на третью строку
-                и сдвигал всё под собой на 20px (CLS, пакет №4). */}
+                и сдвигал всё под собой на 20px (CLS, пакет №4). 300 зёрен —
+                за первую покупку (loyalty_consume, 0056), а не за регистрацию:
+                текст подсказки не обещает несуществующего мгновенного бонуса. */}
             <p className="text-sm text-ink-dim max-w-md min-h-10 flex items-end justify-center">
-              Отсканировали QR-код в кофейне? Зарегистрируйтесь — {WELCOME_BEANS}{' '}
-              приветственных зёрен уже на счёту.
+              Отсканировали QR-код в кофейне? Зарегистрируйтесь — с первой покупки начислим{' '}
+              {WELCOME_BEANS} приветственных зёрен.
             </p>
             <ul className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-2 w-full sm:w-auto mt-1">
               {VALUE_CHIPS.map((chip) => (

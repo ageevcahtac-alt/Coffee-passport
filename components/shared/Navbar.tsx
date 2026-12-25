@@ -99,8 +99,10 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
           {/* Постоянная точка входа установки PWA — в ряду только на десктопе
               (на мобильном живёт во втором ряду ниже). Обёртка-visibility,
               как во втором ряду: место кнопки сохраняется, чтобы шапка не
-              меняла высоту после гидратации (CLS, пакет №4). */}
-          <div className={`hidden md:block min-h-11 ${hideInstallRow ? 'invisible' : ''}`}>
+              меняла высоту после гидратации (CLS, пакет №4); min-w — ширину
+              слота (кнопка ~250px на md+), иначе после installed=true обёртка
+              сжималась бы по горизонтали (codex r1, finding 4). */}
+          <div className={`hidden md:block min-h-11 min-w-[250px] ${hideInstallRow ? 'invisible' : ''}`}>
             <InstallButton />
           </div>
         </div>
