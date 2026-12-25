@@ -29,6 +29,23 @@ const tables: FixtureTables = {
       welcome_granted: 300,
       created_at: '2026-12-20T10:00:00Z',
     },
+    {
+      // Покупка без движения зёрен (оплата картой/наличными при нулевом
+      // кэшбэке): в ленте остаются только название, дата и кофейня —
+      // пустой detail — валидный случай (codex r2, finding 2).
+      id: 'c2',
+      guest_id: 'g1',
+      shop_id: 'shop-1',
+      barista_id: null,
+      rank_id: null,
+      gross_amount: 300,
+      beans_redeemed: 0,
+      card_amount: 0,
+      cash_amount: 300,
+      beans_earned: 0,
+      welcome_granted: 0,
+      created_at: '2026-12-18T12:00:00Z',
+    },
   ],
   beans_ledger: [
     {
@@ -104,8 +121,16 @@ describe('fetchGuestHistory — гостевая лента без сумм че
     expect(card?.detail).toBe('+1 000 ₽');
   });
 
-  it('в ленте ₽ есть только у строк депозитной карты', async () => {
+  it('покупка без движения зёрен — пустой detail, без ₽', async () => {
     const items = await fetchGuestHistory('g1');
+    const empty = items.find((item) => item.kind === 'consumption' && item.id === 'consumption-c2');
+    expect(empty).toBeDefined();
+    expect(empty!.label).toBe('Покупка');
+    expect(empty!.detail).toBe('');
+    expect(empty!.label + empty!.detail).not.toContain('₽');
+  });
+
+  it('в ленте ₽ есть только у строк депозитной карты', async () => {    const items = await fetchGuestHistory('g1');
     for (const item of items) {
       if (item.kind === 'card') continue;
       expect(item.label + item.detail).not.toContain('₽');
