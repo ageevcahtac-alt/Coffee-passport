@@ -72,21 +72,33 @@ test.describe('/auth/check-email', () => {
   });
 });
 
-test('лендинг: заметная CTA «Войти в мой паспорт» на первом экране ведёт на вход', async ({ page }) => {
+test('лендинг: первый экран показывает обе CTA — «Зарегистрироваться» и «Войти»', async ({ page }) => {
+  // Пакет №4: прежняя одиночная CTA «Войти в мой паспорт» заменена двумя
+  // кнопками — основная «Зарегистрироваться» и вторичная «Войти»; обе
+  // обязаны быть видны целиком без скролла (пилот: первое касание с QR).
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const cta = page.getByRole('link', { name: 'Войти в мой паспорт' });
-  await expect(cta).toBeVisible();
-  await expect(cta).toHaveAttribute('href', '/auth/login');
-  await expect(cta).toHaveCSS('background-color', 'rgb(228, 105, 94)');
+  const signup = page.getByRole('link', { name: 'Зарегистрироваться' });
+  await expect(signup).toBeVisible();
+  await expect(signup).toHaveAttribute('href', '/auth/login?mode=signup');
+  await expect(signup).toHaveCSS('background-color', 'rgb(228, 105, 94)');
 
-  const box = await cta.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  const login = page.getByRole('link', { name: 'Войти', exact: true });
+  await expect(login).toBeVisible();
+  await expect(login).toHaveAttribute('href', '/auth/login');
 
-  await cta.click();
-  await expect(page).toHaveURL(/\/auth\/login/);
+  // Обе кнопки целиком в пределах первого экрана.
+  for (const cta of [signup, login]) {
+    const box = await cta.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  }
+
+  // Клик по основной CTA открывает форму сразу в режиме регистрации.
+  await signup.click();
+  await expect(page).toHaveURL(/\/auth\/login\?mode=signup/);
+  await expect(page.getByRole('button', { name: 'Создать аккаунт энтузиаста' })).toBeVisible();
 });
 
 test('зоны нажатия шапки, меню и стрелки «← Coffee Passport» не меньше 44px', async ({ page }) => {
