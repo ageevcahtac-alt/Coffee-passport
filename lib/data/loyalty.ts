@@ -635,7 +635,9 @@ export async function fetchStarterHallCard(shopId: string = PILOT_LOYALTY_SHOP_I
 // История операций гостя для ЛК: чеки + движения зёрен + движения карты,
 // склеенные в один список по времени (новые первыми). Показываем окно
 // HISTORY_WINDOW_MONTHS месяцев — старше гостю не видно (выборка, данные в
-// базе остаются).
+// базе остаются). Строки чеков — без сумм в рублях (пакет №4): гость видит
+// только зёрна; движения депозитной карты (пополнение/оплата) — про его
+// собственный баланс, там суммы остаются.
 export async function fetchGuestHistory(guestId: string, limit = 60): Promise<LoyaltyHistoryItem[]> {
   try {
     const supabase = getBrowserSupabaseClient();
@@ -652,17 +654,19 @@ export async function fetchGuestHistory(guestId: string, limit = 60): Promise<Lo
     const items: LoyaltyHistoryItem[] = [];
     for (const row of (consumptionsRes.data ?? []) as LoyaltyConsumptionRow[]) {
       const c = rowToConsumption(row);
+      // Пакет №4, живой пилот: сумму чека в рублях гостю не показываем —
+      // только движение зёрен, дату и кофейню. Состав оплаты (карта/наличные)
+      // тоже уходит: это раскрытие суммы чека по частям. Начисления/списания,
+      // RPC и БД не меняются — только строка отображения.
       items.push({
         id: `consumption-${c.id}`,
         at: c.createdAt,
         kind: 'consumption',
-        label: `Чек ${c.grossAmount.toLocaleString('ru-RU')} ₽`,
+        label: 'Покупка',
         detail: [
           c.beansEarned > 0 ? `+${c.beansEarned} зёрен` : null,
           c.beansRedeemed > 0 ? `−${c.beansRedeemed} зёрен` : null,
           c.welcomeGranted > 0 ? `приветственные +${c.welcomeGranted}` : null,
-          c.cardAmount > 0 ? `карта ${c.cardAmount.toLocaleString('ru-RU')} ₽` : null,
-          c.cashAmount > 0 ? `наличные ${c.cashAmount.toLocaleString('ru-RU')} ₽` : null,
         ].filter(Boolean).join(' · '),
         shopId: c.shopId,
       });

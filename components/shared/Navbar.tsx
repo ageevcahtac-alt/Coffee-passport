@@ -18,7 +18,11 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // standalone — чтобы второй мобильный ряд не оставлял пустой отступ,
   // когда кнопка установки не рендерится (приложение уже установлено).
-  const { standalone } = useInstallState();
+  const { standalone, installed } = useInstallState();
+  // Скрытие точек входа установки после гидратации — через visibility-
+  // плейсхолдеры (см. ряд ниже и InstallButton), чтобы высота шапки не
+  // менялась после первого кадра (CLS, пакет №4).
+  const hideInstallRow = standalone || installed;
   // GAP 1 (docs/reports/IDENTITY_SESSION_CONTINUITY_IMPLEMENTATION.md) — "Log in" is
   // reachable from every (site) page, including the Public Passport, but
   // used to always drop the guest's return context (no `next`). A guest
@@ -93,8 +97,10 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             🛍 Купить зерно домой
           </a>
           {/* Постоянная точка входа установки PWA — в ряду только на десктопе
-              (на мобильном живёт во втором ряду ниже). */}
-          <div className="hidden md:block">
+              (на мобильном живёт во втором ряду ниже). Обёртка-visibility,
+              как во втором ряду: место кнопки сохраняется, чтобы шапка не
+              меняла высоту после гидратации (CLS, пакет №4). */}
+          <div className={`hidden md:block min-h-11 ${hideInstallRow ? 'invisible' : ''}`}>
             <InstallButton />
           </div>
         </div>
@@ -127,16 +133,26 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
 
       {/* Мобильный второй ряд: чип «Установить» под логотипом, по левому
           краю (решение владельца); у вошедшего сюда же переносится
-          колокольчик — справа. Не рендерим пустую строку, когда ряд нечего
-          показать (standalone без сессии). */}
-      {(!standalone || session) && (
-        <div className="mt-2 flex md:hidden items-center justify-between gap-4">
-          {!standalone && <InstallButton />}
-          {/* ml-auto: когда в ряду один только колокольник (standalone у
-              вошедшего), justify-between не прижимает его вправо. */}
-          {session && <NotificationBell className="ml-auto" />}
+          колокольчик — справа.
+          Стабильная высота (пакет №4, борьба с CLS): серверный снапшот
+          useInstallState — всегда standalone=false, поэтому в SSR ряд
+          рендерится всегда; если после гидратации (или асинхронного
+          getInstalledRelatedApps) выяснится, что приложение установлено,
+          содержимое прячем через visibility, а не unmount — иначе шапка
+          теряла строку (~52px) и вся вёрстка под ней скачком подпрыгивала.
+          Цена — у установивших приложение второй ряд остаётся пустым, но
+          шапка держит высоту с первого кадра. */}
+      <div className="mt-2 flex md:hidden items-center justify-between gap-4">
+        {/* Обёртка держит место кнопки: min-h-11 — даже когда InstallButton
+            сам вернул null (installed), высота ряда не схлопывается;
+            invisible не ловит клики и не трогает поток, в отличие от unmount. */}
+        <div className={`min-h-11 ${hideInstallRow ? 'invisible' : ''}`}>
+          <InstallButton />
         </div>
-      )}
+        {/* ml-auto: когда в ряду один только колокольник (standalone у
+            вошедшего), justify-between не прижимает его вправо. */}
+        {session && <NotificationBell className="ml-auto" />}
+      </div>
 
       {/* Выпадающее меню — поверх контента страницы, но внутри контекста
           шапки (ниже модалок z-50). Бэкдроп ловит клик вне меню. */}
