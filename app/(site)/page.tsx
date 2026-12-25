@@ -104,16 +104,13 @@ export default async function LandingPage({
 
       <section className="flex-1 px-6 pt-12 pb-16 max-w-4xl mx-auto w-full">
         {session ? (
+          // Блок «Вы вошли как» — только подтверждение личности (email). Путь
+          // в кабинет один: CTA первого экрана выше; вторая ссылка дублировала
+          // её и ломала строгий локатор монитора verify-session-state
+          // (strict mode violation: 2 элемента «Перейти в кабинет»).
           <div className="max-w-sm mx-auto w-full rounded-md border border-powder-line bg-surface p-6 text-center">
             <p className="text-base text-ink-dim">Вы вошли как</p>
             <p className="mt-1 font-body text-base font-medium text-ink break-all">{session.email}</p>
-            <Link
-              href={cabinetPathFor(session.role)}
-              className="mt-6 flex items-center justify-center min-h-11 rounded-md bg-coral-cta text-surface
-                         font-body text-base font-medium px-6 py-4 hover:bg-coral-cta-hover transition-colors"
-            >
-              Перейти в кабинет
-            </Link>
           </div>
         ) : (
           <>

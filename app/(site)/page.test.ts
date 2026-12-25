@@ -36,11 +36,31 @@ describe('landing page', () => {
   });
 
   for (const [role, cabinet] of Object.entries(CABINETS)) {
+    if (role === 'enthusiast') {
+      // Энтузиаст: единственный путь — «Перейти в мой паспорт» → /loyalty
+      // (CTA первого экрана), дублирующей ссылки «Перейти в кабинет» в блоке
+      // «Вы вошли как» больше нет.
+      it('with an enthusiast session: «Вы вошли как», «Перейти в мой паспорт» → /loyalty, no forms, no «Перейти в кабинет»', async () => {
+        session.mockResolvedValue({ email: 'someone@example.test', role });
+        const html = await render();
+        expect(html).toContain('Вы вошли как');
+        expect(html).toContain('someone@example.test');
+        expect(html).toMatch(/<a[^>]*href="\/loyalty"[^>]*>Перейти в мой паспорт<\/a>/);
+        expect(html).not.toContain('Перейти в кабинет');
+        expect(html).not.toContain('id="enthusiast-email"');
+        expect(html).not.toContain('Регистрация');
+        expect(html).not.toContain('Стать партнёром');
+      });
+      continue;
+    }
     it(`with a ${role} session: «Вы вошли как», «Перейти в кабинет» → ${cabinet}, no forms`, async () => {
       session.mockResolvedValue({ email: 'someone@example.test', role });
       const html = await render();
       expect(html).toContain('Вы вошли как');
       expect(html).toContain('someone@example.test');
+      // Ссылка ровно одна — CTA первого экрана (дубль из «Вы вошли как»
+      // убран, строгий локатор монитора verify-session-state).
+      expect(html.match(/Перейти в кабинет/g) ?? []).toHaveLength(1);
       expect(html).toMatch(new RegExp(`<a[^>]*href="${cabinet}"[^>]*>Перейти в кабинет</a>`));
       expect(html).not.toContain('id="enthusiast-email"');
       expect(html).not.toContain('Регистрация');
