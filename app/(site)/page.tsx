@@ -104,13 +104,26 @@ export default async function LandingPage({
 
       <section className="flex-1 px-6 pt-12 pb-16 max-w-4xl mx-auto w-full">
         {session ? (
-          // Блок «Вы вошли как» — только подтверждение личности (email). Путь
-          // в кабинет один: CTA первого экрана выше; вторая ссылка дублировала
-          // её и ломала строгий локатор монитора verify-session-state
-          // (strict mode violation: 2 элемента «Перейти в кабинет»).
+          // Блок «Вы вошли как» — подтверждение личности (email). У staff
+          // ссылку «Перейти в кабинет» убрали: она дублировала CTA первого
+          // экрана и ломала строгий локатор монитора verify-session-state
+          // (strict mode violation: 2 элемента). У enthusiast эта ссылка —
+          // единственная с именем «Перейти в кабинет» (CTA первого экрана
+          // называется «Перейти в мой паспорт» и ведёт в /loyalty), и её
+          // ждёт монитор (TEMP_JSON роль enthusiast, cabinet /journey) —
+          // поэтому для enthusiast она остаётся (codex r1, finding 1).
           <div className="max-w-sm mx-auto w-full rounded-md border border-powder-line bg-surface p-6 text-center">
             <p className="text-base text-ink-dim">Вы вошли как</p>
             <p className="mt-1 font-body text-base font-medium text-ink break-all">{session.email}</p>
+            {!isStaffRole(session.role) && (
+              <Link
+                href={cabinetPathFor(session.role)}
+                className="mt-6 flex items-center justify-center min-h-11 rounded-md bg-coral-cta text-surface
+                           font-body text-base font-medium px-6 py-4 hover:bg-coral-cta-hover transition-colors"
+              >
+                Перейти в кабинет
+              </Link>
+            )}
           </div>
         ) : (
           <>
