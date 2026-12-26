@@ -57,9 +57,12 @@ function loadNavExpectations(src = fs.readFileSync(path.join(__dirname, '..', '.
   const nav = src.match(/export function navItemsFor[\s\S]*?\n}/);
   if (!nav) throw new Error('lib/auth/cabinet.ts: navItemsFor не найдена');
   // Личные ссылки энтузиаста — литеральные href внутри navItemsFor (шаблонные со `${}` не
-  // ловим кавычками), «Для партнёров» (/ #partners) личным не является. allHref не
-  // применяем: в navItemsFor есть шаблонные href входа/регистрации и вызов cabinetPathFor.
-  const enthusiast = hrefs(nav[0], 'navItemsFor', false).filter((href) => href.startsWith('/') && href !== '/#partners');
+  // ловим кавычками). «Для партнёров» (/ #partners) личным не является, а «🏠 На главную»
+  // ('/') — общий выход на титульную из меню вошедшего, личным не считается и проверяется
+  // отдельно в menuProblems. allHref не применяем: в navItemsFor есть шаблонные href
+  // входа/регистрации и вызов cabinetPathFor.
+  const enthusiast = hrefs(nav[0], 'navItemsFor', false)
+    .filter((href) => href.startsWith('/') && href !== '/' && href !== '/#partners');
   const roles = ['enthusiast', 'admin', 'roaster_admin', 'cafe_admin', 'barista'];
   const missingCabinet = roles.filter((role) => !cabinet[role]);
   if (missingCabinet.length || shared.length === 0 || enthusiast.length === 0) {
@@ -100,12 +103,14 @@ function menuProblems(items, session) {
       if (extra.length) problems.push(`лишние личные: ${extra.join(', ')}`);
     }
     if (!labels.includes('Выйти')) problems.push('нет «Выйти»');
+    if (!hrefs.includes('/')) problems.push('нет «На главную»');
     for (const label of ['Войти', 'Регистрация']) {
       if (labels.includes(label)) problems.push(`у вошедшего есть «${label}»`);
     }
   } else {
     const personal = personalHrefs(items);
     if (personal.length) problems.push(`у гостя есть личные: ${personal.join(', ')}`);
+    if (hrefs.includes('/')) problems.push('у гостя есть «На главную»');
     for (const label of ['Войти', 'Регистрация', 'Для партнёров']) {
       if (!labels.includes(label)) problems.push(`нет «${label}»`);
     }
@@ -180,6 +185,7 @@ function selftest() {
   });
 
   const staffMenu = [
+    { label: '🏠 На главную', href: '/' },
     { label: '🗺️ Карта кофеен', href: '/map' },
     { label: '🏆 Топовые рецепты', href: '/recipes' },
     { label: '🧑‍🍳 Кабинет бариста', href: '/dashboard/barista' },
@@ -188,6 +194,9 @@ function selftest() {
   expect('меню баристы без лишнего принято', () => {
     assert(menuProblems(staffMenu, { role: 'barista' }).length === 0,
       menuProblems(staffMenu, { role: 'barista' }).join('; '));
+  });
+  expect('меню вошедшего без «На главную» отклонено', () => {
+    rejected(menuProblems(staffMenu.filter((item) => item.href !== '/'), { role: 'barista' }), 'нет «На главную»');
   });
   const extraItemMenu = [...staffMenu.slice(0, 3), { label: '💳 Мои карты', href: '/loyalty' }, staffMenu[3]];
   expect('меню с лишним личным пунктом отклонено', () => {
