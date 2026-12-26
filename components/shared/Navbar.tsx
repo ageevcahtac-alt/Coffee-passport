@@ -116,6 +116,12 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
           <div className="hidden md:block">
             <NotificationBell />
           </div>
+          {/* relative z-20: когда меню открыто, бэкдроп ниже (fixed inset-0
+              z-0) физически перекрывает непозиционированную кнопку и глушит
+              её клики — «Закрыть меню» было недоступно (монитор
+              verify-session-state). z-20 ставит бургер над бэкдропом и
+              панелью (z-10), закрытие по тапу на бургер и по клику мимо
+              (бэкдроп) оба работают. */}
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -123,7 +129,7 @@ export function Navbar({ session }: { session: { role: ProfileRole } | null }) {
             aria-haspopup="true"
             aria-controls="site-nav-menu"
             aria-expanded={menuOpen}
-            className="flex flex-col justify-center gap-1.5 w-11 h-11 items-center rounded-md
+            className="relative z-20 flex flex-col justify-center gap-1.5 w-11 h-11 items-center rounded-md
                        hover:bg-powder-deep transition-colors"
           >
             <span className="block w-6 h-0.5 bg-ink" />
