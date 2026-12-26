@@ -1,0 +1,185 @@
+name: store-recon
+# Read-only разведка контейнера магазина xostore-store-1 на VPS: контейнер Up,
+# но UNHEALTHY уже 2+ недель (с ~04.12), деплой магазина зелёный, порт слушает
+# 127.0.0.1:3100, на xocoffee.ru пока статичная заглушка. Цель — фактура о
+# причине unhealthy: статус/аптайм/порты, State.Health (последние 10 записей
+# лога healthcheck с выводом), команда проверки Config.Healthcheck.Test, env —
+# ТОЛЬКО имена переменных (значения не печатаем), хвост логов приложения,
+# ручной прогон healthcheck внутри контейнера, curl с хоста на :3100 (корень и
+# типовые health-маршруты), vhost-и nginx на порт 3100, ресурсы (stats/free/df),
+# итоговая таблица СТАТУС | ФАКТ | что подозрительно в конце лога.
+# ВСЕ шаги — строго чтение: никаких restart/stop/rm контейнеров, правок файлов
+# на сервере, изменений nginx и БД. Шаг упал — так и пишем, с текстом ошибки.
+# Приватность в логах Actions: весь серверный вывод — через sed-маскировку
+# IPv4/IPv6 + scripts/ops/redact.mjs (секреты, JWT, email, телефоны), как в
+# access-recon.yml. Config.Env печатается только именами (cut до '='), значения
+# секретов не покидают сервер.
+# Запуск (кнопка видна только после мержа копии в main, как #273/#274):
+#   gh workflow run store-recon --ref main
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+# bash явно — с pipefail: падение ssh не прячется за успешным redact; весь вывод — через redact
+defaults:
+  run:
+    shell: bash
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ssh-setup
+        with:
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known_hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: контейнеры xostore* — статус, аптайм, порты
+        # Пустой результат filter — валидный факт (контейнера нет), remote_rc печатается.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          docker ps -a --filter 'name=xostore' --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}' || echo 'docker ps недоступен'
+          echo "remote_rc=$?"
+          REMOTE
+      - name: inspect xostore-store-1 — state, healthcheck, env (имена)
+        # Env — только имена (cut до '='): значения секретов не покидают сервер.
+        # Health.Log — последние 10 записей с выводом проверки (форматирование JSON
+        # через python3, на хосте есть — access-recon его использует); контейнер или
+        # python3 недоступны — шаг печатает пометку и идёт дальше, а не падает.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          name=xostore-store-1
+          if ! docker inspect "$name" >/dev/null 2>&1; then echo "store-recon: $name не найден"; exit 0; fi
+          echo '--- State ---'
+          docker inspect -f 'Status={{.State.Status}} Running={{.State.Running}} Health={{if .State.Health}}{{.State.Health.Status}}{{else}}<none>{{end}} OOMKilled={{.State.OOMKilled}} RestartCount={{.RestartCount}} StartedAt={{.State.StartedAt}} FinishedAt={{.State.FinishedAt}} ExitCode={{.State.ExitCode}}' "$name"
+          echo '--- Config.Healthcheck.Test ---'
+          docker inspect -f '{{json .Config.Healthcheck.Test}}' "$name"
+          echo '--- Config.Env (только имена) ---'
+          docker inspect -f '{{join .Config.Env "\n"}}' "$name" | cut -d= -f1 | sort
+          echo '--- Health.Log: последние 10 ---'
+          docker inspect -f '{{json .State.Health}}' "$name" | python3 -c '
+          import json, sys
+          h = json.load(sys.stdin)
+          if not h:
+              print("Health: <null> (healthcheck не настроен)")
+              sys.exit(0)
+          print("Status:", h.get("Status"))
+          log = h.get("Log") or []
+          print("entries:", len(log))
+          for e in log[-10:]:
+              print("--- start=%s end=%s exit=%s" % (e.get("Start"), e.get("End"), e.get("ExitCode")))
+              print((e.get("Output") or "").strip()[:1500])
+          '
+          echo "remote_rc=$?"
+          REMOTE
+      - name: логи приложения xostore-store-1 (--tail 300)
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          docker logs xostore-store-1 --tail 300 2>&1 || echo 'docker logs недоступен'
+          echo "remote_rc=$?"
+          REMOTE
+      - name: ручной прогон healthcheck внутри контейнера
+        # Та же команда, что в Config.Healthcheck.Test: CMD — exec по аргументам,
+        # CMD-SHELL — через sh -c. rc печатается явно; неудачный docker exec шаг
+        # не роняет (set -e нет), реальный ответ и код видны в выводе.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          name=xostore-store-1
+          if ! docker inspect "$name" >/dev/null 2>&1; then echo "store-recon: $name не найден"; exit 0; fi
+          mapfile -t t < <(docker inspect -f '{{range .Config.Healthcheck.Test}}{{println .}}{{end}}' "$name")
+          echo "Healthcheck.Test: ${t[*]}"
+          case "${t[0]:-NONE}" in
+            NONE) echo 'healthcheck не задан (Test NONE) — ручной прогон не требуется';;
+            CMD) out=$(docker exec "$name" "${t[@]:1}" 2>&1); rc=$?; printf '%s\n' "$out"; echo "exec_rc=$rc";;
+            CMD-SHELL) out=$(docker exec "$name" sh -c "${t[*]:1}" 2>&1); rc=$?; printf '%s\n' "$out"; echo "exec_rc=$rc";;
+            *) echo "неизвестный тип проверки: ${t[0]}";;
+          esac
+          echo "remote_rc=0"
+          REMOTE
+      - name: curl с хоста на 127.0.0.1:3100
+        # Порт слушает сам контейнер (фактура access-recon): проверяем с хоста по
+        # loopback. /health, /healthz, /api/health — типовые health-маршруты: если у
+        # приложения свой, он виден в логах/inspect предыдущих шагов.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          echo '--- curl -sv http://127.0.0.1:3100/ ---'
+          curl -sv --max-time 10 http://127.0.0.1:3100/ -o /dev/null 2>&1 | grep -E '^[<>*] ' || echo 'curl: соединение не установлено'
+          for p in /health /healthz /api/health; do
+            line=$(curl -s -o /dev/null -w "HTTP %{http_code}, %{time_total}s, %{size_download} bytes" --max-time 10 "http://127.0.0.1:3100$p" 2>/dev/null) || line='curl failed'
+            echo "GET $p -> $line"
+          done
+          echo "remote_rc=$?"
+          REMOTE
+      - name: nginx — упоминания порта 3100
+        # Чтение файлов напрямую (без nginx -T — он открывает/создаёт журналы из
+        # конфига), как в access-recon.yml. grep_rc=1 — порт нигде не упомянут,
+        # это валидный факт, а не ошибка.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          grep -rn '3100' /etc/nginx/ 2>/dev/null | head -40
+          echo "grep_rc=$? (1 — порт 3100 в конфигах nginx не упомянут)"
+          echo '--- sites-enabled: ---'
+          ls -la /etc/nginx/sites-enabled/ 2>/dev/null || echo 'sites-enabled недоступен'
+          echo "remote_rc=$?"
+          REMOTE
+      - name: ресурсы — docker stats, память, диск
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          docker stats xostore-store-1 --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.PIDs}}' || echo 'docker stats недоступен'
+          echo '--- free -m: ---'
+          free -m || echo 'free недоступен'
+          echo '--- df -h /: ---'
+          df -h / || echo 'df недоступен'
+          echo "remote_rc=$?"
+          REMOTE
+      - name: итоговая таблица
+        # Факты собираются заново (дёшево, read-only) и сводятся в один блок:
+        # СТАТУС | ФАКТ | что подозрительно. «н/д» — факт не удалось получить.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          name=xostore-store-1
+          fact_status='н/д'; fact_health='н/д'; fact_hc='не прогонялся'; fact_curl='н/д'; fact_nginx='не найден'
+          if docker inspect "$name" >/dev/null 2>&1; then
+            fact_status=$(docker inspect -f '{{.State.Status}}, запущен {{.State.StartedAt}}, рестартов {{.RestartCount}}, OOMKilled={{.State.OOMKilled}}' "$name" 2>/dev/null) || fact_status='inspect не удался'
+            fact_health=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}<none>{{end}}' "$name" 2>/dev/null) || fact_health='н/д'
+            mapfile -t t < <(docker inspect -f '{{range .Config.Healthcheck.Test}}{{println .}}{{end}}' "$name" 2>/dev/null)
+            case "${t[0]:-NONE}" in
+              CMD) docker exec "$name" "${t[@]:1}" >/dev/null 2>&1; fact_hc="exec_rc=$?";;
+              CMD-SHELL) docker exec "$name" sh -c "${t[*]:1}" >/dev/null 2>&1; fact_hc="exec_rc=$?";;
+              NONE) fact_hc='не задан';;
+            esac
+          fi
+          fact_curl=$(curl -s -o /dev/null -w 'HTTP %{http_code}, %{time_total}s' --max-time 10 http://127.0.0.1:3100/ 2>/dev/null) || fact_curl='не отвечает'
+          if grep -rq '3100' /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null; then
+            fact_nginx=$(grep -rl '3100' /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | tr '\n' ' ')
+          fi
+          sus_health='unhealthy при живом процессе — смотреть вывод healthcheck (шаг «ручной прогон»)'
+          [ "$fact_health" = 'healthy' ] && sus_health='ok'
+          [ "$fact_health" = '<none>' ] && sus_health='healthcheck не настроен — откуда unhealthy?'
+          sus_hc=''
+          case "$fact_hc" in
+            exec_rc=0) sus_hc='ok';;
+            exec_rc=*) sus_hc='команда проверки падает — см. ручной прогон и логи приложения';;
+          esac
+          sus_curl='приложение не отвечает на 127.0.0.1:3100'
+          [[ "$fact_curl" == HTTP\ 2* ]] && sus_curl='ok'
+          sus_nginx='vhost на 3100 не активен — снаружи магазин не проксируется (ожидаемо: заглушка)'
+          [ "$fact_nginx" != 'не найден' ] && sus_nginx="порт упомянут в: $fact_nginx"
+          echo '=== store-recon: итог ==='
+          row() { printf '%-12s | %-60s | %s\n' "$1" "$2" "$3"; }
+          row 'СТАТУС' 'ФАКТ' 'что подозрительно'
+          row 'контейнер' "$fact_status" ''
+          row 'health' "$fact_health" "$sus_health"
+          row 'healthcheck' "$fact_hc" "$sus_hc"
+          row 'curl :3100' "$fact_curl" "$sus_curl"
+          row 'nginx' "$fact_nginx" "$sus_nginx"
+          echo "remote_rc=$?"
+          REMOTE
