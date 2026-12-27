@@ -8,6 +8,26 @@ name: store-recon
 # ручной прогон healthcheck внутри контейнера, curl с хоста на :3100 (корень и
 # типовые health-маршруты), vhost-и nginx на порт 3100, ресурсы (stats/free/df),
 # итоговая таблица СТАТУС | ФАКТ | что подозрительно в конце лога.
+#
+# Разведка-2 (расширение): магазин шлёт «[store-catalog] Could not load the
+# catalog from Admin: unavailable (HTTP 500)» — каждый запрос к
+# /api/integrations/xo-store/lots приложения coffee-passport (unit
+# coffee-passport, 127.0.0.1:3000, снаружи https://coffeepassport.ru) падает с
+# 500, гость получает старый файловый снапшот каталога. Новые шаги:
+# журнал unit за 72ч по сигнатурам маршрута (console.error «roaster lookup
+# failed» — ветка app/api/integrations/xo-store/lots/route.ts:55-58, «lots query
+# failed» — та же:83-86; unhandled-ошибки Next.js), set/unset интеграционных
+# имён (XO_STORE_INTEGRATION_SECRET, XO_ADMIN_INTEGRATION_*, исторические
+# ADMIN_INTEGRATION_*, NEXT_PUBLIC_SUPABASE_*) в unit и .env.local — только
+# set/unset, curl маршрута с сервера без секрета (ожидаем 401 — до обработчика
+# доходит) и с секретом, прочитанным на сервере из env-файла в переменную
+# (секрет в лог НЕ попадает: curl без -v, тело — обрезка + маскировка), curl
+# того же URL из контейнера магазина (ADMIN_INTEGRATION_URL печатается только
+# host+путь, query маскируется), итоговая таблица ГИПОТЕЗА | ФАКТ ЗА | ФАКТ
+# ПРОТИВ. БД не трогаем: различие колонок (0001 против 0022: lots.coffee_id/
+# is_demo/q_score против public_id/roaster_id/q_grade/in_roaster_catalog,
+# coffees.process против processing) — по детали PostgREST в журнале/теле 500.
+#
 # ВСЕ шаги — строго чтение: никаких restart/stop/rm контейнеров, правок файлов
 # на сервере, изменений nginx и БД. Шаг упал — так и пишем, с текстом ошибки.
 # Приватность в логах Actions: весь серверный вывод — через sed-маскировку
@@ -181,5 +201,169 @@ jobs:
           row 'healthcheck' "$fact_hc" "$sus_hc"
           row 'curl :3100' "$fact_curl" "$sus_curl"
           row 'nginx' "$fact_nginx" "$sus_nginx"
+          echo "remote_rc=$?"
+          REMOTE
+      # ---------- Разведка-2: почему /api/integrations/xo-store/lots отвечает магазину 500 ----------
+      - name: journalctl coffee-passport — сигнатуры маршрута за 72ч
+        # Счётчики console.error маршрута: «roaster lookup failed» = ветка
+        # app/api/integrations/xo-store/lots/route.ts:55-58 (roaster-xo не
+        # найден / ошибка чтения roasters), «lots query failed» = ветка :83-86
+        # (дрейф схемы lots/coffees — деталь PostgREST в той же строке), плюс
+        # сетевые сбои fetch (unhandled 500 из await без in-band error).
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          log=$(journalctl -u coffee-passport --since "72 hours ago" --no-pager 2>/dev/null)
+          echo '--- счётчики сигнатур за 72ч ---'
+          echo "roaster_lookup_failed=$(printf '%s\n' "$log" | grep -c 'roaster lookup failed' || true)"
+          echo "lots_query_failed=$(printf '%s\n' "$log" | grep -c 'lots query failed' || true)"
+          echo "xo_store_mentions=$(printf '%s\n' "$log" | grep -c 'xo-store' || true)"
+          echo "fetch_failed=$(printf '%s\n' "$log" | grep -ciE 'fetch failed|ECONNREFUSED|ETIMEDOUT|ENOTFOUND' || true)"
+          echo '--- хвост релевантных строк ---'
+          lines=$(printf '%s\n' "$log" | grep -iE 'xo-store|integrations/xo-store|store-catalog|Failed to load lots|roaster lookup failed|lots query failed|HTTP 500|status[:= ]+500|fetch failed|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|unhandled|⨯' | tail -60)
+          grc=$?
+          printf '%s\n' "$lines"
+          echo "grep_rc=$grc (1 — совпадений нет за 72ч)"
+          echo "remote_rc=$?"
+          REMOTE
+      - name: env приложения — интеграционные имена (только set/unset)
+        # Источники env приложения: unit coffee-passport (директивы
+        # EnvironmentFile/Environment из systemctl cat — значения inline-
+        # переменных гасим сразу) и /opt/coffee-passport/app/.env.local
+        # (Next.js читает его сам). Значения нигде не печатаются: только
+        # set/unset по именам семейства интеграций.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          echo '--- unit: EnvironmentFile / Environment (имена, значения гашены) ---'
+          systemctl cat coffee-passport 2>/dev/null | grep -E 'EnvironmentFile|^Environment=' | sed -E '/^Environment=/s/=[^ ]*/=***/g' || echo 'systemctl cat недоступен'
+          echo '--- set/unset по именам (unit + .env.local) ---'
+          unit_names=$(systemctl show coffee-passport -p Environment 2>/dev/null | tr ' ' '\n' | cut -d= -f1)
+          file=/opt/coffee-passport/app/.env.local
+          file_names=''
+          [ -f "$file" ] && file_names=$(sed -nE 's/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' "$file")
+          for n in XO_STORE_INTEGRATION_SECRET XO_ADMIN_INTEGRATION_URL XO_ADMIN_INTEGRATION_SECRET ADMIN_INTEGRATION_URL ADMIN_INTEGRATION_SECRET NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY; do
+            u=0; f=0
+            printf '%s\n' "$unit_names" | grep -qx "$n" && u=1
+            printf '%s\n' "$file_names" | grep -qx "$n" && f=1
+            case "$u$f" in
+              10) echo "$n -> set(unit)";;
+              01) echo "$n -> set(.env.local)";;
+              11) echo "$n -> set(unit)+set(.env.local)";;
+              *) echo "$n -> unset";;
+            esac
+          done
+          echo "remote_rc=$?"
+          REMOTE
+      - name: curl /api/integrations/xo-store/lots — без секрета и с секретом
+        # Два входа: прямой (127.0.0.1:3000) и через nginx (coffeepassport.ru).
+        # Без секрета ожидаем 401 (lib/integrations/xoStoreAuth.ts fail-closed)
+        # — 401 доказывает, что до обработчика доходит и 500 не про auth.
+        # Секрет читается НА СЕРВЕРЕ из .env.local в переменную (приоритет
+        # XO_STORE_INTEGRATION_SECRET, fallback ADMIN_INTEGRATION_SECRET) и не
+        # печатается: curl без -v, set -x нет. Тело ответа — обрезка 600 байт
+        # через маскировку; PostgREST-деталь («column … does not exist») — в нём.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          path=/api/integrations/xo-store/lots
+          file=/opt/coffee-passport/app/.env.local
+          secret=''; secret_src='unset'
+          for n in XO_STORE_INTEGRATION_SECRET ADMIN_INTEGRATION_SECRET; do
+            if [ "$secret_src" = unset ] && [ -f "$file" ]; then
+              v=$(grep -m1 "^$n=" "$file" | cut -d= -f2- | tr -d '"'\'' ')
+              if [ -n "$v" ]; then secret="$v"; secret_src="$n"; fi
+            fi
+          done
+          echo "secret_source=$secret_src"
+          for base in http://127.0.0.1:3000 https://coffeepassport.ru; do
+            echo "--- $base$path ---"
+            line=$(curl -s -o /dev/null -w 'HTTP %{http_code}, %{time_total}s, %{size_download} bytes' --max-time 20 "$base$path" 2>/dev/null) || line='curl failed'
+            echo "no-auth     -> $line"
+            if [ "$secret_src" != unset ]; then
+              out=$(curl -s -w $'\n%{http_code} %{time_total}s' --max-time 20 -H "Authorization: Bearer $secret" "$base$path" 2>/dev/null)
+              crc=$?
+              if [ -n "$out" ]; then
+                echo "with-secret -> HTTP $(printf '%s\n' "$out" | tail -n 1) (curl_rc=$crc)"
+                echo 'body (<=600 байт, замаскировано):'
+                printf '%s\n' "$out" | sed '$d' | head -c 600; echo
+              else
+                echo "with-secret -> curl failed (rc=$crc)"
+              fi
+            fi
+          done
+          echo "remote_rc=$?"
+          REMOTE
+      - name: из контейнера магазина — URL интеграции и curl по сети
+        # ADMIN_INTEGRATION_URL (fallback XO_STORE_INTEGRATION_URL) читается
+        # ВНУТРИ контейнера; печатается только host+путь, query маскируется.
+        # curl из контейнера без auth — проверка сетевой доступности того же
+        # URL, что дёргает store: 401 = сеть и маршрут живы (fail-closed), curl
+        # failed = сеть/DNS из контейнера. Секрет магазина не читаем и в запрос
+        # не подставляем.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          name=xostore-store-1
+          if ! docker inspect "$name" >/dev/null 2>&1; then echo "store-recon: $name не найден"; exit 0; fi
+          docker exec "$name" sh -c '
+            url=""
+            for n in ADMIN_INTEGRATION_URL XO_STORE_INTEGRATION_URL; do
+              [ -z "$url" ] && url=$(printenv "$n" 2>/dev/null || env | sed -n "s/^$n=//p")
+            done
+            if [ -z "$url" ]; then
+              echo "url=unset (ADMIN_INTEGRATION_URL и XO_STORE_INTEGRATION_URL)"
+              exit 0
+            fi
+            masked=$(printf "%s" "$url" | sed -E "s/\?.*$/?[query-замаскирован]/")
+            echo "url(host+path)=$masked"
+            out=$(curl -s -o /dev/null -w "HTTP %{http_code}, %{time_total}s" --max-time 15 "$url" 2>/dev/null)
+            rc=$?
+            echo "no-auth из контейнера -> ${out:-curl-failed} (rc=$rc)"
+          '
+          echo "remote_rc=$?"
+          REMOTE
+      - name: итоговая таблица гипотез
+        # ГИПОТЕЗА | ФАКТ ЗА | ФАКТ ПРОТИВ. Факты собираются заново (дёшево,
+        # read-only): коды/time curl с сервера, счётчики сигнатур журнала за
+        # 72ч, set/unset ключевых имён. «н/д» — получить не удалось. Гипотезы
+        # покрывают все ветки 500 маршрута: auth (401-ветка), шаг 1 (:55-58),
+        # шаг 2 (:83-86, дрейф схемы), unhandled (сеть/Supabase/env), тайминг
+        # ~8с на стороне магазина.
+        run: |
+          ssh prod "bash -s" <<'REMOTE' 2>&1 | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/***ip***/g; s/[0-9a-fA-F:]*::[0-9a-fA-F:]*/***ipv6***/g; s/\b([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/***ipv6***/g; s/(code|access_token|refresh_token|token_hash|token|state)=[^ "&]+/***param***/g' | node scripts/ops/redact.mjs
+          set -o pipefail
+          path=/api/integrations/xo-store/lots
+          log=$(journalctl -u coffee-passport --since "72 hours ago" --no-pager 2>/dev/null)
+          c_lookup=$(printf '%s\n' "$log" | grep -c 'roaster lookup failed' || true)
+          c_lots=$(printf '%s\n' "$log" | grep -c 'lots query failed' || true)
+          c_proc=$(printf '%s\n' "$log" | grep -c 'processing' || true)
+          c_fetch=$(printf '%s\n' "$log" | grep -ciE 'fetch failed|ECONNREFUSED|ETIMEDOUT|ENOTFOUND' || true)
+          file=/opt/coffee-passport/app/.env.local
+          s_set='unset'
+          grep -q '^XO_STORE_INTEGRATION_SECRET=' "$file" 2>/dev/null && s_set='set(XO_STORE_INTEGRATION_SECRET)'
+          grep -q '^ADMIN_INTEGRATION_SECRET=' "$file" 2>/dev/null && s_set='set(ADMIN_INTEGRATION_SECRET)'
+          secret=''
+          [ "$s_set" != unset ] && secret=$(grep -m1 -E '^(XO_STORE_INTEGRATION_SECRET|ADMIN_INTEGRATION_SECRET)=' "$file" | cut -d= -f2- | tr -d '"'\'' ')
+          noauth=$(curl -s -o /dev/null -w '%{http_code} %{time_total}s' --max-time 20 "http://127.0.0.1:3000$path" 2>/dev/null) || noauth='н/д'
+          auth='пропуск (секрет unset)'; snippet='н/д'
+          if [ -n "$secret" ]; then
+            out=$(curl -s -w $'\n%{http_code} %{time_total}s' --max-time 20 -H "Authorization: Bearer $secret" "http://127.0.0.1:3000$path" 2>/dev/null)
+            if [ -n "$out" ]; then
+              auth="HTTP $(printf '%s\n' "$out" | tail -n 1)"
+              snippet=$(printf '%s\n' "$out" | sed '$d' | tr '\n' ' ' | head -c 120)
+            else
+              auth='curl failed'
+            fi
+          fi
+          echo '=== store-recon-2: гипотезы (журнал 72ч, curl 127.0.0.1:3000) ==='
+          row() { printf '%-34s | %-46s | %s\n' "$1" "$2" "$3"; }
+          row 'ГИПОТЕЗА' 'ФАКТ ЗА' 'ФАКТ ПРОТИВ'
+          row 'H1 секрет не задан/не совпадает (ждали бы 401)' "без секрета: HTTP $noauth" "с секретом: $auth; секрет $s_set"
+          row 'H2 roaster-xo нет в roasters (route.ts:55-58)' "«roaster lookup failed» ×$c_lookup" "«lots query failed» ×$c_lots — падает шаг 2, roaster-xo найден"
+          row 'H3 дрейф lots: колонки/связь green_lots (:83-86)' "«lots query failed» ×$c_lots; тело: $snippet" "тело без детали PostgREST / сигнатуры нет"
+          row 'H4 дрейф coffees.processing (:83-86)' "«processing» в журнале ×$c_proc" "деталь PostgREST указывает другую колонку"
+          row 'H5 сеть/Supabase/env: unhandled 500' "fetch-failed ×$c_fetch; с секретом: $auth" "unhandled-ошибок Next.js в хвосте журнала не видно (шаг journalctl)"
+          row 'H6 ~8с — таймаут на стороне магазина' "серверный curl быстрый при 500: $auth" "серверный curl тоже ~8с: $auth"
           echo "remote_rc=$?"
           REMOTE
